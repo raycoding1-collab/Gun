@@ -4,7 +4,7 @@ import numpy as np, math
 FPS = 24
 W, H = 1280, 536
 SHOTS = [  # name, seconds
-    ("still",   4.0), ("rise", 7.0), ("ascend", 5.0), ("detail", 4.0), ("open", 5.0),
+    ("still",   4.0), ("rise", 7.0), ("ascend", 5.0), ("detail", 4.0), ("open", 6.0),
     ("volley",  7.0), ("under", 4.0), ("maw", 5.5), ("after", 5.0)]
 NAMES = [s[0] for s in SHOTS]
 LEN = {n: int(round(s * FPS)) for n, s in SHOTS}
@@ -31,7 +31,7 @@ def state(shot, t):
     elif shot == "rise": s.update(z=lerp(-196, 190, ss(-1.4, 8.6, t)), head=26, core=.35)
     elif shot == "ascend": s.update(z=lerp(60, 306, .5 * t / 5 + .5 * ss(-1, 5.6, t)), head=lerp(27, 22, t / 5), core=.4 + .1 * t / 5, wing=.05 * ss(1, 5, t))
     elif shot == "detail": s.update(z=300 + br, head=lerp(30, 3, ss(.7, 3.3, t)), eyes=ss(1.7, 2.5, t), core=.4, jaw=.10 * ss(2.6, 3.8, t))
-    elif shot == "open": s.update(z=312 + 2 * br, wing=ss(.4, 4.3, t), ribs=ss(1.8, 4.2, t), core=lerp(.4, 1.6, ss(1.8, 4.5, t)), eyes=1, head=lerp(4, -12, ss(.6, 3.5, t)), jaw=.55 * ss(2.4, 4.0, t))
+    elif shot == "open": s.update(z=312 + 2 * br, wing=ss(.2, 5.9, t), ribs=ss(2.2, 5.0, t), core=lerp(.4, 1.6, ss(2.2, 5.4, t)), eyes=1, head=lerp(8, -10, ss(.6, 4.4, t)), jaw=.55 * ss(3.0, 5.0, t))
     elif shot == "volley": s.update(z=330 + 3 * br, wing=1, aim=ss(-.4, .85, t), ribs=1, core=1.6, eyes=1, head=6, jaw=.35 + .05 * br, head_yaw=5 * math.sin(t * .7))
     elif shot == "under": s.update(z=332 + 3 * br, wing=1, aim=1, ribs=1, core=1.6, eyes=1, head=10, jaw=.4)
     elif shot == "maw":
@@ -179,22 +179,22 @@ def camera(shot, t):
         p = np.array([lerp(38, 12, u), lerp(-985, -940, u), 11.0]); lens = 25
         q = np.array([0, 0, lerp(66, 196, ss(.02, 1.0, u))]); sh = .25 * ss(.1, .5, u)
     elif shot == "ascend":
-        a = math.radians(lerp(-52, -80, u)); zc = state("ascend", t)["z"]; e = ss(-.15, 1.05, u); p = np.array([lerp(355, 300, u) * math.cos(a), lerp(355, 300, u) * math.sin(a), zc + lerp(-52, 96, e)])
-        q = np.array([0, -14, zc + lerp(112, 52, e)]); lens = 24; roll = lerp(-7, 3, u); sh = .7
+        a = math.radians(lerp(-66, -8, ss(-.1, 1.15, u))); zc = state("ascend", t)["z"]; e = ss(-.15, 1.05, u); p = np.array([lerp(355, 300, u) * math.cos(a), lerp(355, 300, u) * math.sin(a), zc + lerp(-58, 150, e)])
+        q = np.array([lerp(0, -40, e), lerp(-14, -60, e), zc + lerp(108, 26, e)]); lens = 22; roll = lerp(-7, 3, u); sh = .7
     elif shot == "detail":
         p = np.array([lerp(-150, -96, u), lerp(-318, -300, u), lerp(352, 366, u)]); q = np.array([lerp(6, 0, u), -58, lerp(398, 404, u)]); lens = 42; roll = lerp(-4, -1, u)
     elif shot == "open":
-        p = np.array([lerp(40, 14, u), lerp(-470, -520, u), lerp(120, 96, u)]); q = np.array([0, 0, lerp(330, 318, u)]); lens = lerp(26, 21, ss(0, 1, u)); roll = lerp(3, -2, u); sh = .3 * ss(.3, 1, u)
+        p = np.array([lerp(70, 10, u), lerp(-500, -640, u), lerp(110, 84, u)]); q = np.array([0, 0, lerp(352, 366, u)]); lens = lerp(27, 22, ss(0, 1, u)); roll = lerp(3, -2, u); sh = .3 * ss(.3, 1, u)
     elif shot == "volley":
-        p = np.array([lerp(-300, -235, u), lerp(-1190, -1120, u), lerp(235, 218, u)]); q = np.array([lerp(20, 0, u), 0, lerp(262, 236, u)]); lens = 25
+        p = np.array([lerp(-300, -235, u), lerp(-1190, -1120, u), lerp(235, 218, u)]); q = np.array([lerp(20, 0, u), 0, lerp(290, 276, u)]); lens = 25
         sh = 1.0 * ss(.12, .2, u)
     elif shot == "under":
-        p = np.array([lerp(16, 4, u), lerp(-1160, -1138, u), lerp(42, 47, u)]); q = np.array([0, 0, 236]); lens = 24; sh = 2.6
+        p = np.array([lerp(16, 4, u), lerp(-1160, -1138, u), lerp(42, 47, u)]); q = np.array([0, 0, 268]); lens = 23; sh = 2.6
     elif shot == "maw":
-        p = np.array([lerp(-1010, -960, u), lerp(-1010, -985, u), lerp(330, 350, u)]); q = np.array([95, -40, 330]); lens = 25
+        p = np.array([lerp(-1010, -960, u), lerp(-1010, -985, u), lerp(330, 350, u)]); q = np.array([70, -60, 345]); lens = 33
         sh = .25 + (3.2 * math.exp(-(t - 3.55) * 1.2) if t > 3.55 else 0)
     elif shot == "after":
-        p = np.array([lerp(20, 6, u), lerp(-1010, -1060, u), lerp(16, 22, u)]); q = np.array([0, 0, lerp(250, 238, u)]); lens = 26
+        p = np.array([lerp(20, 6, u), lerp(-1010, -1060, u), lerp(16, 22, u)]); q = np.array([0, 0, lerp(306, 296, u)]); lens = 24
     d = np.linalg.norm(q - p)
     f = 3.2 if shot in ("volley", "under", "maw") else .35
     q = q + d * .0035 * (sh + .10) * np.array([noise1(t, 1, f), 0, noise1(t, 2, f)])

@@ -1,6 +1,6 @@
 """Film finish: camera motion blur, bloom, halation, anamorphic streaks, filmic grade, grain. python post.py IN OUT [--at] """
 import numpy as np, cv2, glob, os, sys, math, timeline as TL
-EXPO = dict(still=1.0, rise=1.0, ascend=1.2, detail=1.7, open=1.35, volley=1.05, under=.84, maw=1.35, after=1.25)
+EXPO = dict(still=1.0, rise=1.0, ascend=1.45, detail=1.7, open=1.4, volley=1.0, under=.66, maw=1.3, after=1.0)
 SHAD = np.array([.80, .98, 1.24]); HIGH = np.array([1.05, .975, .93])
 def tonemap(x): x = np.maximum(x, 0); return np.clip((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0, 1)
 def blur_cam(img, z, shot, t, n=9):

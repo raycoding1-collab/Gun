@@ -7,7 +7,7 @@ fp = lambda a: None if a is None else a.ctypes.data_as(ct.c_void_p)
 SW, SH = 2048, 1100
 LOOK = dict(still=dict(fog=1.5, cover=.60, sun=1.0, amb=.85), rise=dict(fog=1.45, cover=.62, sun=1.15, amb=.85), ascend=dict(fog=1.15, cover=.62, sun=1.15, amb=.85), detail=dict(fog=.9, cover=.62, sun=1.1, amb=1.0), open=dict(fog=1.1, cover=.64, sun=.95, amb=.8),
             volley=dict(fog=1.0, cover=.66, sun=.8, amb=.62), under=dict(fog=1.1, cover=.66, sun=.75, amb=.6), maw=dict(fog=.9, cover=.68, sun=.7, amb=.55), after=dict(fog=1.7, cover=.60, sun=1.2, amb=.75))
-SUNC = np.array([1.30, .50, .185])
+SUNC = np.array([1.22, .40, .135])
 def params(shot, t, w, h, frame, env=False):
     q = P(); L = LOOK[shot]; p, r, u, f, lens = TL.cam_basis(shot, t); q.cam, q.r, q.u, q.f = F3(*p), F3(*r), F3(*u), F3(*f); q.tanx = 18.0 / lens; q.tany = q.tanx * h / w; s = TL.sun_dir(); q.sun = F3(*s); q.sunc = F3(*(SUNC * L["sun"])); q.amb = L["amb"]
     sr = np.cross([0, 0, 1.], s); sr /= np.linalg.norm(sr); su = np.cross(s, sr); q.sr, q.su = F3(*sr), F3(*su); q.smin, q.smax = F2(-1250, -220), F2(1250, 1120); q.sw, q.sh = SW, SH

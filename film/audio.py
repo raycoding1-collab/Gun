@@ -23,12 +23,12 @@ lfo = lambda f, p=0: .5 + .5 * np.sin(6.283 * f * T + p); sea = filt(noise(), 90
 bed(sea, env([(0, .0), (1.2, .16), (rise + 2, .22), (asc, .16), (asc + 4, .04), (vol, .05), (FIRE_, .03), (FIRE_ + 1, .10), (D, .16)])); bed(wind, env([(0, .02), (rise, .04), (asc, .10), (asc + 2.5, .34), (det, .16), (opn, .16), (vol, .10), (maw, .10), (FIRE_, .06), (aft, .16), (D, .08)]), .6)
 # --- score: dread drone in low D with a grinding minor second, swelling to the attack
 def tone(f, det_=.0, h=(1, .5, .33, .22, .16, .1)): return sum(a * np.sin(6.283 * f * (k + 1) * (1 + det_ * (k + 1) * .0004) * T + k) for k, a in enumerate(h))
-dr = tone(36.7) + .7 * tone(36.95, 1) + .45 * tone(55.0) ; dr = filt(dr, None, 420); bed(dr * (.8 + .2 * lfo(.21)), env([(0, 0), (3, .05), (rise, .08), (rise + 6, .13), (asc + 4.6, .17), (det, .08), (det + 3.6, .12), (opn + 4.6, .19), (opn + 4.9, .02), (vol + .9, .02), (vol + 1.1, .16), (maw - .1, .17), (maw + .4, .07), (FIRE_ - .25, .20), (FIRE_ - .2, 0), (FIRE_ + 1.4, .02), (aft + 1, .10), (D - 1, .05), (D, 0)]), .5, .4)
+dr = tone(36.7) + .7 * tone(36.95, 1) + .45 * tone(55.0) ; dr = filt(dr, None, 420); bed(dr * (.8 + .2 * lfo(.21)), env([(0, 0), (3, .05), (rise, .08), (rise + 6, .13), (asc + 4.6, .17), (det, .08), (det + 3.6, .12), (opn + 5.6, .19), (opn + 5.9, .02), (vol + .9, .02), (vol + 1.1, .16), (maw - .1, .17), (maw + .4, .07), (FIRE_ - .25, .20), (FIRE_ - .2, 0), (FIRE_ + 1.4, .02), (aft + 1, .10), (D - 1, .05), (D, 0)]), .5, .4)
 def choir(f0, seed):
     q = np.random.default_rng(seed); x = np.zeros(N)
     for k in range(5): v = f0 * (1 + q.normal(0, .004)); ph = 6.283 * v * T + 2.2 * np.sin(6.283 * (4.6 + q.random()) * T + q.random() * 6) * .6; x += sum(np.sin(ph * h) / h * math.exp(-((v * h - 520) / 420)**2) for h in range(1, 12))
     return x
-cs = env([(0, 0), (rise + 1, 0), (rise + 6, .030), (asc, .034), (asc + 4.4, .085), (det + .5, .02), (opn, .02), (opn + 4.4, .095), (opn + 4.75, 0), (vol + 1.5, 0), (vol + 6, .06), (maw, .05), (maw + .5, 0), (FIRE_ + 1.5, 0), (aft + 1.5, .045), (D - .6, .02), (D, 0)])
+cs = env([(0, 0), (rise + 1, 0), (rise + 6, .030), (asc, .034), (asc + 4.4, .085), (det + .5, .02), (opn, .02), (opn + 5.4, .095), (opn + 5.75, 0), (vol + 1.5, 0), (vol + 6, .06), (maw, .05), (maw + .5, 0), (FIRE_ + 1.5, 0), (aft + 1.5, .045), (D - .6, .02), (D, 0)])
 for f, s_ in ((146.8, 1), (155.6, 2), (220.0, 3), (110.0, 4), (293.7, 5)): bed(choir(f, s_), cs * (.9 if f < 200 else .6), .7, .9)
 # --- hits
 def boom(L=2.4, f0=78, f1=26, dr_=6, n=.6): t = np.arange(int(L * SR)) / SR; f = f1 + (f0 - f1) * np.exp(-t * dr_); b = np.sin(6.283 * np.cumsum(f) / SR) * np.exp(-t * 2.4 / L * 1.6); c = filt(noise(len(t)), None, 900) * np.exp(-t * 9) * n * 3; return np.tanh((b * 1.5 + c) * 1.4)
@@ -42,10 +42,10 @@ put(boom(3.5, 50, 22, 3, .2), 2.6, .55); put(groan(5, 34, 44, 1), rise - .6, .32
 for t0, g in ((rise + .2, .7), (rise + 3.1, .8), (asc, .9), (det, .7), (opn, .75)): put(boom(3.4, 62, 24, 3.5, .35), t0, g, 0, .5)
 fall = filt(noise(), 1200, 9000); bed(fall, env([(0, 0), (3, .0), (rise + 1, .05), (rise + 6, .10), (asc + 1, .13), (asc + 4.8, .05), (det + 1, 0), (D, 0)]), .8)
 put(boom(2.2, 90, 30, 5, .4), det + 1.75, .9, 0, .5); put(metal(3.5, 73, 4), det + 1.75, .16, 0, .9)                      # eyes ignite
-for i in range(54): t0 = opn + .5 + 3.7 * (i / 54)**.9; put(metal(.9, r.uniform(140, 420), 10 + i), t0, .05 + .05 * i / 54, r.uniform(-.9, .9), .4); put(crack(.10, 900, 6000, 60), t0, .20, r.uniform(-.9, .9), .2)     # wings unlocking
-for q_ in range(3): put(groan(1.8, 48 + 9 * q_, 80 + 9 * q_, 20 + q_), opn + .5 + .8 * q_, .30, (-1)**q_ * .4, .5)
+for i in range(54): t0 = opn + .7 + 4.6 * (i / 54)**.9; put(metal(.9, r.uniform(140, 420), 10 + i), t0, .05 + .05 * i / 54, r.uniform(-.9, .9), .4); put(crack(.10, 900, 6000, 60), t0, .20, r.uniform(-.9, .9), .2)     # wings unlocking
+for q_ in range(3): put(groan(1.8, 48 + 9 * q_, 80 + 9 * q_, 20 + q_), opn + .8 + 1.1 * q_, .30, (-1)**q_ * .4, .5)
 def riser(L, a, b): t = np.arange(int(L * SR)) / SR; u = t / L; f = a * (b / a)**u; return (np.sin(6.283 * np.cumsum(f) / SR) + .6 * np.sin(6.283 * np.cumsum(f * 1.06) / SR)) * u**2.2 + filt(noise(len(t)), 800, 8000) * u**3 * .7
-put(riser(4.3, 60, 520), opn + .45, .22, 0, .5)
+put(riser(5.3, 60, 520), opn + .45, .22, 0, .5)
 # --- the barrage: one report per round, taken from the simulation, then impacts with distance delay
 KP = [boom(.9, 120 + 12 * i, 34, 14, 1.0) + np.pad(crack(.3, 500, 6500, 22), (0, int(.9 * SR) - int(.3 * SR))) * 1.1 for i in range(6)]; KC = [crack(.16, 500 + 120 * i, 5200, 42) + np.sin(6.283 * 105 * np.arange(int(.16 * SR)) / SR) * np.exp(-np.arange(int(.16 * SR)) / SR * 40) * .8 for i in range(6)]; KI = [boom(1.6, 70 + 8 * i, 26, 7, 1.2) for i in range(5)]
 for shot in ("volley", "under"):
