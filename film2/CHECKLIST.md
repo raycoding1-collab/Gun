@@ -64,6 +64,13 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A7.3 At least four clear looks: warm day, eclipse, power-cut blue, fire
 - [ ] A7.4 The attack is not one flat orange: cold shadows stay cold beside the fire
 - [ ] A7.5 Light shafts and shadow shafts are visible in the haze as it covers the sun
+- [ ] A7.6 Sun-to-shade contrast is measured and realistic: 4:1 to 8:1 in daylight, under 2:1 once the sun is covered
+- [ ] A7.7 Mara and Ilo stand out from the background in every shot by light, not by outline or glow
+- [ ] A7.8 Highlights and darks keep detail: under 1% pure white outside muzzle flashes, under 5% pure black
+- [ ] A7.9 Wet ground, glass and water reflect the lights that are really in the scene
+- [ ] A7.10 Thin things glow when lit from behind: raincoat, kite, ears, smoke edges
+- [ ] A7.11 When the dark hits, exposure adapts over about 1 s, like an eye or a camera
+- [ ] A7.12 Light on people matches light on the city around them, in colour and direction
 
 ## A8. "Not artificial", "not some demo", "actual movie quality"
 - [ ] A8.1 The devil holds up at 100% zoom: pores, cracks, rust, scratches, wet and dry areas; no clay or plastic
@@ -79,6 +86,12 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 ## A9. "Higher resolution"
 - [ ] A9.1 Rendered at a true 1920x804 or more, over 3 times the pixels really rendered last time (1088x454)
 - [ ] A9.2 Never scaled up; no jagged edges, blotches or smearing at 100% zoom
+- [ ] A9.3 A 2560x1072 test is rendered and timed; that size is used if the machines can finish it, and the decision is logged
+- [ ] A9.4 Surfaces closest to the lens stay sharp: no stretched or blurry texture at 100% zoom
+- [ ] A9.5 Render noise is measured before film grain is added, and is lower than the grain
+- [ ] A9.6 Thin lines (cables, hair, kite string, railings) do not break up or shimmer in motion
+- [ ] A9.7 No colour banding in skies, fog or dark areas of the final file
+- [ ] A9.8 The final video file is compared with its source frames: no visible compression in smoke, dust or dark shots
 
 ## A10. "Sound"
 - [ ] A10.1 Every visible action has a sound, in sync within 1 frame or delayed by true distance
@@ -93,6 +106,16 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A11.1 Same idea: a colossal devil whose body is guns, and an attack nobody has time to react to
 - [ ] A11.2 Its own design, name and story, not a copy of an existing character
 - [ ] A11.3 Its guns look mechanical and usable: breeches, recoil, hinges, heat
+
+## A12. "Shadow"
+- [ ] A12.1 Everything that touches the ground has a contact shadow; nothing looks like it floats
+- [ ] A12.2 Sun shadows are sharp where they start and soften with distance, using the sun's real size (0.53 degrees)
+- [ ] A12.3 The devil's shadow has the devil's shape: horns and wings can be read on the sea and the streets
+- [ ] A12.4 Its shadow edge has a believable softness for something that far away, never a hard cut-out line
+- [ ] A12.5 Shadows carry colour from the sky or fire; none are plain grey or solid black
+- [ ] A12.6 Muzzle flashes and fires throw moving shadows of people, cars and wreckage
+- [ ] A12.7 Smoke and dust shade themselves and darken what is under them
+- [ ] A12.8 No light leaks, blotches or flicker in any shadow from frame to frame
 
 # Part B: Craft checks behind all of it
 
@@ -116,9 +139,9 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 
 # Part C: The order of checks
 - [ ] C1 Rough cut in grey with temporary sound: B2, A5, A6 pass
-- [ ] C2 One finished still per shot at full resolution: A1, A2, A7, A8, A11 pass
+- [ ] C2 One finished still per shot at full resolution: A1, A2, A7, A8, A9, A11, A12 pass
 - [ ] C3 Motion tests of the hardest shots: A3, A4, B1 pass
-- [ ] C4 Ten finished seconds with final sound, checked frame by frame, zero faults
+- [ ] C4 Ten finished seconds with final sound, checked frame by frame, zero faults; A7, A9 and A12 measured again in motion
 - [ ] C5 Three full review passes on different things: picture, motion, sound. Zero faults in each
 - [ ] C6 Only then the full render; no missing or damaged frames
 - [ ] C7 Finished film reviewed at 2 frames per second, zero faults
