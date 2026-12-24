@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6
-          pip install -q numpy==2.5.5 opencv-python-headless==5.1.0.95 OpenEXR==3.5.5 scikit-image==0.26.0 scipy==1.18.1 
+          pip install -q bpy==5.3.1 numpy==2.5.5 opencv-python-headless==5.1.0.95 OpenEXR==3.5.5 scikit-image==0.26.0 scipy==1.18.1 
           g++ -O3 -march=native -ffast-math -fopenmp -shared -fPIC -o "$VOL_SO" film/vol.cpp
       - name: Render
         run: |
