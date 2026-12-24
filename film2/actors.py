@@ -1,0 +1,66 @@
+"""Performance: seamless gait cycles from motion capture, hand-holding, and posed garment meshes."""
+import numpy as np, os, math
+import people as PP, wardrobe as WD
+B = PP.BONES
+def orth(M): U, _, Vt = np.linalg.svd(M); return U @ Vt
+def rz(a): c, s = math.cos(a), math.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
+class Cycle:
+    """best loop inside a clip, travelling along -Y at its own speed"""
+    def __init__(s, clip, body, lo=.55, hi=1.6, fps=60):
+        t = np.arange(0, clip.n / clip.fps - .02, 1 / fps); W, P = PP.retarget(clip, body, t); s.slide = PP.ik_feet(W, P, body, fps=fps); F = np.concatenate([W[b].reshape(len(t), -1) for b in B if "Hand" not in b], 1); dF = np.gradient(F, axis=0) * 6; X = np.concatenate([F, dF], 1); best = (1e9, 0, 0); n = len(t)
+        for a in range(int(.12 * fps), n):
+            for b in range(a + int(lo * fps), min(a + int(hi * fps), n - 2)):
+                e = np.linalg.norm(X[a] - X[b])
+                if e < best[0]: best = (e, a, b)
+        s.err, s.a, s.b = best; s.L = s.b - s.a; s.fps, s.W, s.P = fps, W, P; D = P["Hips"][s.b] - P["Hips"][s.a]; D[2] = 0; s.R = rz(-math.pi / 2 - math.atan2(D[1], D[0])); s.D = D; s.speed = np.linalg.norm(D) / s.L * fps; s.body = body; s.m = min(int(.2 * s.L), s.a)
+    def pose(s, t, speed=None):
+        x = (t * s.fps * ((speed / s.speed) if speed else 1)) % s.L; i = s.a + int(x); f = x - int(x); g = lambda A, i: A[i] * (1 - f) + A[i + 1] * f; w = max(0, (x - (s.L - s.m)) / max(s.m, 1)); w = w * w * (3 - 2 * w); W, P = {}, {}
+        for b in B: M = g(s.W[b], i) * (1 - w) + (g(s.W[b], i - s.L) if w > 0 else 0) * w; W[b] = s.R @ orth(M)
+        h = lambda i, x: g(s.P["Hips"], i) - s.P["Hips"][s.a] * [1, 1, 0] - s.D * x / s.L; q = h(i, x) * (1 - w) + (h(i - s.L, x - s.L) if w > 0 else 0) * w; P["Hips"] = s.R @ q; return fk(s.body, W, P["Hips"])
+def fk(body, W, hip):
+    P = {"Hips": hip}
+    for b in B[1:]: P[b] = P[PP.PAR[b]] + W[PP.PAR[b]] @ (body.J[b] - body.J[PP.PAR[b]])
+    return W, P
+def stand(body, t, seed=0, look=0., lean=0.):
+    """relaxed standing with breath and weight shift; look = head pitch up in degrees"""
+    rx = lambda d: np.array([[1, 0, 0], [0, math.cos(math.radians(d)), -math.sin(math.radians(d))], [0, math.sin(math.radians(d)), math.cos(math.radians(d))]]); ry = lambda d: np.array([[math.cos(math.radians(d)), 0, math.sin(math.radians(d))], [0, 1, 0], [-math.sin(math.radians(d)), 0, math.cos(math.radians(d))]]); br = math.sin(t * 1.7 + seed); W = {b: np.eye(3) for b in B}; chest = rx(lean + .8 * br)
+    for b in ("Spine", "Spine1"): W[b] = chest
+    W["Neck"] = rx(-look * .45) @ chest; W["Head"] = rx(-look) @ chest
+    for s, q in (("Left", 1), ("Right", -1)):
+        W[s + "Shoulder"] = chest; ax = body.J[s + "Hand"] - body.J[s + "Arm"]; A = PP.between(ax, np.array([q * .10, .02, -1.])); W[s + "Arm"] = A; W[s + "ForeArm"] = rx(-14 - 2 * br) @ A; W[s + "Hand"] = W[s + "ForeArm"]
+    return fk(body, W, body.J["Hips"] + [.012 * math.sin(t * .6 + seed), 0, .003 * br])
+def reach(body, W, P, side, target):
+    """two-bone arm IK to a world-space (body-local) wrist target"""
+    a, e, h = [P[side + k] for k in ("Arm", "ForeArm", "Hand")]; L1, L2 = np.linalg.norm(body.J[side + "ForeArm"] - body.J[side + "Arm"]), np.linalg.norm(body.J[side + "Hand"] - body.J[side + "ForeArm"]); v = target - a; D = min(np.linalg.norm(v), (L1 + L2) * .998); u = v / np.linalg.norm(v); pole = np.array([0, .6, -.5]); pole -= u * (pole @ u); pole /= np.linalg.norm(pole); x = (L1**2 - L2**2 + D**2) / (2 * D); y = math.sqrt(max(L1**2 - x * x, 0)); ne = a + u * x + pole * y; nh = a + u * D
+    W[side + "Arm"] = PP.between(e - a, ne - a) @ W[side + "Arm"]; W[side + "ForeArm"] = PP.between(h - e, nh - ne) @ W[side + "ForeArm"]; W[side + "Hand"] = W[side + "ForeArm"]; P[side + "ForeArm"], P[side + "Hand"] = ne, nh; return np.linalg.norm(nh - target)
+class Cast:
+    """both leads with cached wardrobe"""
+    def __init__(s, A):
+        s.A = A; s.g, s.b, s.c = {}, {}, {}; w = PP.raised(PP.Body(A + "/woman.npz")); s.b = dict(mara=w, ilo=WD.child(PP.Body(A + "/man.npz")))
+        for who, b in s.b.items():
+            fn = f"{A}/wardrobe2_{who}.npz"
+            if not os.path.exists(fn):
+                import bpy
+                bpy.ops.wm.read_factory_settings(use_empty=True); g = WD.make(WD.Field(b), who); np.savez(fn, g=np.array([g], object))
+            s.g[who] = np.load(fn, allow_pickle=True)["g"][0]; s.c[who] = {k: Cycle(PP.Clip(f"{A}/bvh/{n}.bvh"), b) for k, n in (("walk", "35_01" if who == "mara" else "07_01"), ("run", "09_01" if who == "mara" else "09_05"))}
+    SPEED = dict(walk=1.15, run=3.3, stumble=1.1)
+    def eye(s):
+        """Ilo's right-eye centre in body space, from the base model's own eye position"""
+        m = PP.Body(s.A + "/man.npz"); hip = m.J["LeftUpLeg"][2]; f = lambda p: np.array([p[0], p[1], p[2] * .9 if p[2] < hip else p[2] - hip + hip * .9]); c = f(m.J["Head"]); k = 1.27 / (c[2] + (f(m.v[m.v[:, 2].argmax()])[2] - c[2]) * 1.24); return (c + (f(np.array([.033, -.122, 1.574])) - c) * 1.24) * k
+    def joints(s, who, act, t, look=0.):
+        b = s.b[who]
+        if act == "stand": return stand(b, t, 0 if who == "mara" else 2, look)
+        return s.c[who]["run" if act in ("run", "stumble") else "walk"].pose(t, s.SPEED[act])
+    def pair(s, P, hold=True, look=0.):
+        """world joints for both; P = story.people(); hands meet halfway when holding"""
+        out = {}; s.mid = None
+        for who in ("mara", "ilo"): p, hd, act, t = P[who]; W, J = s.joints(who, act, t, look); W, J = dict(W), dict(J); out[who] = [W, J, rz(math.radians(180 - hd)), p]
+        gap = np.nan
+        if hold:
+            east = "mara" if P["mara"][0][0] > P["ilo"][0][0] else "ilo"; tgt = {}
+            for who in out: W, J, R, p = out[who]; q = 1 if who != east else -1; side = max(("Left", "Right"), key=lambda k: q * (R @ J[k + "Arm"])[0]); tgt[who] = (side, R @ J[side + "Arm"] + p)
+            a, c = tgt["mara"][1], tgt["ilo"][1]; mid = np.array([(a[0] * .42 + c[0] * .58), (a[1] + c[1]) / 2, min(a[2] - .53, c[2] - .20)]); gap = 0; s.mid = mid
+            for who in out: W, J, R, p = out[who]; gap = max(gap, reach(s.b[who], W, J, tgt[who][0], R.T @ (mid - p)))
+        return out, gap
+    def mesh(s, who, o):
+        W, J, R, p = o; b = s.b[who]; W1, P1 = {k: v[None] for k, v in W.items()}, {k: v[None] for k, v in J.items()}; return {n: (WD.lbs(v, w, b.J, W1, P1, 0) @ R.T + p, f) for n, (v, f, w, pin) in s.g[who].items()}

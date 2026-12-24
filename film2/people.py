@@ -28,7 +28,7 @@ class Clip:
             R = np.broadcast_to(np.eye(3), (s.n, 3, 3)); p = np.broadcast_to(s.off[j], (s.n, 3)).copy()
             for c in ch[j]:
                 v = M[:, k]; k += 1
-                if c.endswith("position"): p["XYZ".index(c[0]) if False else slice(None), "XYZ".index(c[0])] = v
+                if c.endswith("position"): p[:, "XYZ".index(c[0])] = v
                 else: R = R @ rot(c[0], np.radians(v))
             q = s.par[j]
             if q: s.P[j] = s.P[q] + np.einsum("nij,nj->ni", s.R[q], p); R = s.R[q] @ R
@@ -43,12 +43,21 @@ class Body:
         """child proportions: overall scale, larger head, shorter legs"""
         import copy; o = copy.copy(s); hz = s.J["Neck"][2]; hip = s.J["LeftUpLeg"][2]; f = lambda p: np.column_stack([p[:, 0], p[:, 1], np.where(p[:, 2] < hip, p[:, 2] * leg, p[:, 2] - hip + hip * leg)]); v, J = f(s.v), {b: f(p[None])[0] for b, p in s.J.items()}
         w = s.w[:, BONES.index("Head")][:, None]; c = J["Head"]; v = v + w * (v - c) * (head - 1); o.v = v * k; o.J = {b: p * k for b, p in J.items()}; return o
+def raised(body, deg=36):
+    """same body with the arms lifted clear of the sides, so sleeves never fuse with the coat"""
+    import copy; W = {b: np.eye(3) for b in BONES}; ry = lambda d: np.array([[math.cos(d), 0, math.sin(d)], [0, 1, 0], [-math.sin(d), 0, math.cos(d)]])
+    for s, q in (("Left", -1), ("Right", 1)):
+        W[s + "Shoulder"] = ry(q * math.radians(deg * .2))
+        for b in ("Arm", "ForeArm", "Hand"): W[s + b] = ry(q * math.radians(deg))
+    P = {"Hips": body.J["Hips"]}
+    for b in BONES[1:]: P[b] = P[PAR[b]] + W[PAR[b]] @ (body.J[b] - body.J[PAR[b]])
+    o = copy.copy(body); o.v = skin(body, {k: v[None] for k, v in W.items()}, {k: v[None] for k, v in P.items()}, 0); o.J = P; return o
 def retarget(clip, body, t, loop=None):
     """joint world rotations/positions for body at clip times t (s)"""
     x = np.clip(np.asarray(t, float) * clip.fps, 0, clip.n - 1.001); i = x.astype(int); f = (x - i)[:, None]; k = (body.J["LeftUpLeg"][2] - body.J["LeftFoot"][2]) / np.median(np.linalg.norm(clip.P["LeftUpLeg"] - clip.P["LeftLeg"], axis=1) + np.linalg.norm(clip.P["LeftLeg"] - clip.P["LeftFoot"], axis=1)); W, P = {}, {}
     for b in BONES:
         R = C @ clip.R[b][i] @ C.T; R2 = C @ clip.R[b][i + 1] @ C.T; M = R * (1 - f[..., None]) + R2 * f[..., None]; U, _, Vt = np.linalg.svd(M); R = U @ Vt
-        if b in TIP and not b.startswith("Hips"): m = body.J[TIP[b]] - body.J[b]; q = C @ (clip.rest[TIP[b]] - clip.rest[b]); A = between(m, q) if np.linalg.norm(q) > 1e-6 else np.eye(3)
+        if b in TIP and not b.endswith("Shoulder") and b not in ("Hips", "LowerBack", "Spine", "Spine1", "Neck"): m = body.J[TIP[b]] - body.J[b]; q = C @ (clip.rest[TIP[b]] - clip.rest[b]); A = between(m, q) if np.linalg.norm(q) > 1e-6 else np.eye(3)
         elif b.endswith("Hand"): A = W_A[b[:-4] + "ForeArm"]
         elif b.endswith("ToeBase"): A = W_A[b[:-7] + "Foot"]
         else: A = np.eye(3)

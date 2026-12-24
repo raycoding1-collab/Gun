@@ -1,0 +1,98 @@
+"""Soundtrack for the scene. python sound.py SFX_DIR OUT.wav  (recordings: Mixkit Sound Effects Free License; never stored in the repo)
+Everything is placed from story.py, so picture and sound share one clock. Sound travels at 340 m/s."""
+import numpy as np, sys, os, math, glob, subprocess, json, story as ST
+from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
+from scipy.io import wavfile
+SR = 48000; D = ST.TOTAL / ST.FPS; N = int(D * SR); T = np.arange(N) / SR; r = np.random.default_rng(7); AT = {n: ST.start(n) for n in ST.NAMES}; SFX = sys.argv[1]; C = 340.0; C_ = {}
+def filt(x, lo=None, hi=None, o=2): return sosfilt(butter(o, [lo, hi], "band", fs=SR, output="sos") if lo and hi else butter(o, lo or hi, "high" if lo else "low", fs=SR, output="sos"), x, axis=0)
+def rec(i, a=0, b=None, speed=1.0, lo=None, hi=None, fi=.004, fo=.08, rev=False):
+    """a recording, trimmed, played at another speed (slower = bigger), loudness-matched"""
+    if i not in C_: f = glob.glob(f"{SFX}/{i}.*")[0]; x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, "f4").astype(float); C_[i] = filt(x, 18)
+    x = C_[i][int(a * SR):int(b * SR) if b else None]; x = x[::-1] if rev else x
+    if speed != 1: x = np.interp(np.arange(int(len(x) / speed)) * speed, np.arange(len(x)), x)
+    if lo or hi: x = filt(x, lo, hi)
+    n = int(.4 * SR); e = np.sqrt((lambda c: (c[n:] - c[:-n]).max() / n)(np.concatenate([[0], np.cumsum(x**2)])) if len(x) > n else (x**2).mean() + 1e-12); x = x / (e + 1e-9) * .2; k = np.ones(len(x)); q = min(int(fi * SR), len(x) // 2); p = min(int(fo * SR), len(x) // 2); k[:q] = np.linspace(0, 1, q) if q else 1; k[len(x) - p:] = np.linspace(1, 0, p) if p else 1; return x * k
+def loop(i, L, xf=.6, **k):
+    x = rec(i, fi=.001, fo=.001, **k); f = int(xf * SR); f = min(f, len(x) // 3); out = np.zeros(int(L * SR) + len(x)); w = np.ones(len(x)); w[:f] = np.sqrt(np.linspace(0, 1, f)); w[-f:] = np.sqrt(np.linspace(1, 0, f)); p = 0
+    while p < L * SR: out[p:p + len(x)] += x * w; p += len(x) - f
+    return out[:int(L * SR)]
+class Bus:
+    def __init__(s): s.d, s.w = np.zeros((N, 2)), np.zeros((N, 2))
+    def put(s, x, t, g=1., pan=0., send=.2, wide=0.):
+        i = int(round(t * SR)); x = x[max(-i, 0):]; i = max(i, 0)
+        if i >= N: return
+        x = x[:N - i]; a = (np.clip(pan, -1, 1) + 1) * math.pi / 4; L, R = x * math.cos(a), x * math.sin(a)
+        if wide: q = int(.017 * SR); R = R * (1 - wide) + np.pad(L, (q, 0))[:len(L)] * wide
+        y = np.stack([L, R], 1) * g; s.d[i:i + len(x)] += y; s.w[i:i + len(x)] += y * send
+def env(*p): t, v = zip(*p); return np.interp(T, t, v)
+def bed(bus, x, e, wide=.5, send=.1): x = np.pad(x, (0, max(0, N - len(x))))[:N] * e; q = int(.019 * SR); y = np.stack([x, np.roll(x, q) * wide + x * (1 - wide)], 1); bus.d += y; bus.w += y * send
+day, world, near, beast, score = Bus(), Bus(), Bus(), Bus(), Bus(); H = ST.hits(); v = AT["volley"]
+# ---- the normal day, stripped away layer by layer before anything is seen
+bed(day, loop(1185, 22), env((0, 0), (.6, .50), (12.2, .55), (13.0, .60), (13.25, 0), (D, 0)))                      # gulls stop all at once
+bed(day, loop(2932, 24, a=4), env((0, .55), (5.9, .45), (6.1, .22), (13, .20), (16.8, .0), (D, 0)))                 # traffic thins out
+bed(day, loop(375, 14), env((0, .10), (6, .22), (11.9, .18), (12.2, 0), (D, 0)))
+bed(day, loop(1208, 40, a=5), env((0, .10), (6, .30), (12, .40), (12.1, .75), (14.2, .55), (16.8, .12), (21, .03), (24, 0), (D, 0)), .7)
+for i, k in enumerate((0, .09, .16, .22, .31, .42, .55)): day.put(rec(2432, .8, 2.2, 1 - .05 * (i % 3), lo=600), 13.0 + k, .35, -.5 + .12 * i, .2); day.put(rec(2653, 0, .7, 1.5 + .1 * i, lo=500, fo=.3), 13.02 + k, .16, -.6 + .1 * i)
+day.put(rec(3126, 5, 9.5, .55, hi=900, fi=1.2, fo=1.4), 13.6, .55, -.3, .3); day.put(rec(1190, 95, 99, .5, hi=500, fi=1.5, fo=1.5, rev=True), 13.8, .40, .3, .3)      # the sea draws back
+kf = (.5 + .5 * np.sin(6.283 * 11 * T + 3 * np.sin(6.283 * .7 * T))) * np.clip(.6 + .5 * np.sin(6.283 * .45 * T), 0, 1); bed(near, loop(2653, 60, lo=350), kf * env((0, 0), (6, 0), (6.1, .10), (12, .10), (12.1, .03), (17, .10), (18, .07), (20.2, 0), (40.4, 0), (42, .22), (46.4, .30), (47.5, 0), (81, 0), (81.4, .05), (85, 0), (D, 0)), .3)
+fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), "steps.json"); steps = json.load(open(fn)) if os.path.exists(fn) else []
+for t, who, kind in steps: k = int(r.integers(4)); w = who == "ilo"; near.put(rec(1269, .2 + 1.05 * k, .5 + 1.05 * k, 1.25 if w else .95, lo=140, fo=.12) + 0, t, (.10 if kind == "walk" else .22) * (.7 if w else 1), .25 if w else -.25, .15); near.put(rec(1975, 0, .25, 1.6 if w else 1.2, fo=.15), t, (.05 if kind == "walk" else .13) * (.6 if w else 1), 0, .1)
+# ---- it rises: seen first, heard 1.8 s later
+R0 = AT["rise"]; far = lambda g: np.linalg.norm(ST.where(g) - ST.V(.5, 157, 4)) / C; a0 = R0 + far(R0)
+score.put(rec(1177, 20, 34, .7, fi=3, fo=3), 17.4, .10, 0, .3, .6); score.put(rec(2297, 0, 7, .5, fi=2, fo=4), 21.0, .22, 0, .4, .6)
+beast.put(rec(90, .6, 4.4, .30, fi=1.0, fo=2.5), a0, .62, .05, .8, .5); beast.put(rec(2958, 0, 6, .42, hi=260, fi=.6, fo=3), a0 + .4, .55, 0, .6, .6); beast.put(rec(2231, .4, 1.9, .28, hi=900, fi=.8, fo=1.6), a0 + 4.6, .30, 0, .9, .5); beast.put(rec(1972, 0, 4, .33, hi=420, fi=1.0, fo=4), 29.6, .60, .1, .9, .6); beast.put(rec(1976, .3, 4, .27, hi=350, fi=1.5, fo=4), 35.4, .45, -.1, .9, .6)
+bed(world, loop(1190, 34, a=60, b=115, speed=.62, hi=1500), np.roll(env((0, 0), (a0 + .2, 0), (a0 + 2.5, .30), (29, .42), (32.5, .34), (33, .10), (36, .12), (40, .20), (46, .05), (48, .02), (D, 0)), 0), .8, .4)
+bed(day, loop(2658, 70), env((0, .05), (6, .12), (17, .10), (20, .05), (25, .07), (29, .30), (32.4, .12), (33, .015), (36, .02), (D, .0)), .7)          # the wind drops as the light goes
+score.put(rec(2599, 0, 6.6, .55, hi=120, fi=2.5, fo=4), 27.2, .50, 0, .3, .6)
+# ---- his eye: only his breath
+near.put(rec(2238, 0, 2.4, .95, lo=180, fo=.4), 33.35, .20, .05, .05); near.put(rec(2237, 0, 1.7, .9, lo=180, fo=.4), 35.0, .16, .05, .05); near.put(rec(494, .4, 3.6, 1), 33.1, .20, 0, 0)
+# ---- the city loses power, district by district, near to far
+B0 = AT["blackout"]; hum = loop(2138, 5, a=5); e = env((0, 0), (B0 + .2, 0), (B0 + .5, .16), (B0 + 1.5, .16), (B0 + 3.3, 0), (D, 0)); bed(world, np.concatenate([np.zeros(int(B0 * SR)), hum]), e, .6, .2)
+for i in range(9): world.put(rec((2595, 2594, 1455)[i % 3], 0, .9, 1.0 - .04 * i), B0 + .32 + .07 * i, .12, r.uniform(-.8, .8), .3)
+for i in range(8): t = B0 + 1.5 + .235 * i; g = .62 * .86**i; q = (-1)**i * .55; world.put(rec(1686, 0, 1.6, .75 - .03 * i, fo=.8), t, g, q, .7); world.put(rec(2856, 0, .8, .45), t - .03, g * .35, q, .6); world.put(rec(2939, .2, 1.8, .7 - .03 * i, fo=1), t + .05, g * .20, q, .5)
+# ---- flying up with the kite: the wind climbs, then nothing
+A0 = AT["ascent"]; top = A0 + 7.25
+for f0, f1, g in ((180, 700, .55), (500, 2200, .42)):
+    x = loop(2658, 8.2, a=2) if f0 < 300 else loop(1175, 8.2); m = 12; out = np.zeros(len(x)); u = np.arange(len(x)) / SR / 7.25
+    for k in range(m): fc = f0 * (f1 / f0)**(k / (m - 1)); y = filt(x, fc * .6, min(fc * 1.7, 20000)); out += y * np.exp(-((np.clip(u, 0, 1) * (m - 1) - k) / 1.1)**2)
+    world.put(out * np.interp(u * 7.25, [0, .8, 4, 6.9, 7.25, 7.33, 9], [0, .12, .5, 1.25, 1.35, 0, 0]), A0, g, 0, .15, .7)
+beast.put(rec(3117, 0, 2.5, .30, hi=1200, fi=1, fo=2), A0 + 2.4, .30, .3, .7, .4); beast.put(rec(1976, .3, 4, .36, hi=700, fi=.6, fo=1), A0 + 4.2, .55, 0, .5, .5); beast.d[int(top * SR):int((A0 + 8) * SR)] *= .05; beast.w[int(top * SR):int((A0 + 8) * SR)] *= .05
+# ---- wings: huge locks opening one after another, a street of people beneath
+U0 = AT["unfold"]; d0 = .9
+for i in range(15): t = U0 + .3 + d0 + 4.3 * (i / 15)**.85; s = (-1)**i * r.uniform(.3, .9); beast.put(rec((201, 2980, 200, 2857, 2858)[i % 5], 0, 2, r.uniform(.28, .46), hi=2600, fo=.6), t, r.uniform(.26, .42), s, .9); beast.put(rec(1975, 0, 1.2, .6, fo=.6), t, .30, s * .5, .6)
+beast.put(rec(2958, 0, 6, .55, hi=700, fi=1, fo=2), U0 + 1.4, .34, 0, .8, .6); bed(world, loop(364, 9, a=6, hi=1500), env((0, 0), (U0, .10), (U0 + 2.5, .16), (U0 + 4.8, .05), (U0 + 6, 0), (D, 0)) * 0 + 0, .6); world.put(rec(364, 5, 11, 1, hi=1700, fi=.4, fo=1.6), U0, .13, 0, .3, .7); world.put(rec(349, 1.2, 4.2, 1, fi=.3, fo=1.4), U0 + 3.2, .11, -.4, .5, .6)
+# ---- near-silence: cloth, a breath, 162 guns settling
+near.put(rec(2653, 1.6, 2.2, 1.7, lo=700, fo=.3), AT["hands"] + .55, .020, .1, 0); near.put(rec(2237, 0, 1.2, 1.05, lo=250, fo=.4), AT["hands"] + 1.0, .016, .1, 0); beast.put(rec(2858, 0, .5, .8, hi=3000), AT["hands"] + .35, .012, 0, .3)
+# ---- the attack. rounds outrun their own sound: impact first, then the guns
+EX = [1687, 1703, 1562, 1701, 2777, 2782, 1278, 1693]
+def blast(t, d, s, pan, k):
+    """crack, body, low and debris, each delayed and dulled by distance"""
+    q = t + d / C; g = min(1.15, 15 / (d + 9)) * (s / 4.5)**.5; hi = max(1200, 15000 * math.exp(-d / 55)); e = EX[k % 8]; near.put(rec(1693, 0, .5, r.uniform(.8, 1.1), lo=500, hi=hi, fo=.3), q, .75 * g, pan, .25); world.put(rec(e, .0, 4, r.uniform(.72, .95), hi=hi, fi=.001, fo=1.5), q, 1.15 * g, pan, .45); world.put(rec(1686, 0, 2, .55, hi=95, fi=.001, fo=.8), q, .95 * g, pan * .3, .2); world.put(rec((403, 402, 1703)[k % 3], (1.7, .2, 1.2)[k % 3], (5, 3, 5)[k % 3], r.uniform(.8, 1), lo=250, fi=.2, fo=1.5), q + .35, .24 * g, pan * .8, .3)
+    if k % 2 == 0: world.put(rec((759, 1701)[k % 4 // 2], 0, 1.4 if k % 4 == 0 else 3, r.uniform(.9, 1.15), lo=1500, fo=.6), q + .06, .30 * g, pan, .35)
+for k, (t, x, y, z, s) in enumerate(H): cp, rt, _, _, _ = ST.basis(*next(((n, t - AT[n]) for n in ST.NAMES if AT[n] <= t < AT[n] + ST.LEN[n] / 24))); q = ST.V(x, y, z + 3) - cp; d = np.linalg.norm(q); blast(t, d, s, float(q @ rt) / d * .9, k)
+g0 = np.linalg.norm(ST.where(v) - ST.V(0, -76, 4)) / C; dur = AT["dust"] - v - g0 + 2.5                                        # the guns themselves arrive as a wall
+for i in range(int(dur * 9)): t = v + g0 + i / 9 + r.uniform(0, .05); beast.put(rec(EX[i % 8], 0, 1.6, r.uniform(.45, .62), hi=1500, fi=.001, fo=.8), t, .30 * (1.7 if i < 4 else 1), r.uniform(-.8, .8), .6)
+bed(beast, loop(1296, 22, a=.1, speed=.6), env((0, 0), (v + g0 - .02, 0), (v + g0 + .05, .50), (AT["tower"] + 3, .55), (AT["dust"] + 1, .30), (AT["found"], .10), (AT["end"], .06), (D, 0)) * 1.0, .7, .3); beast.put(rec(1972, 0, 4, .45, fi=.02, fo=2), v + g0 + .3, .60, 0, .8, .5)
+world.put(rec(349, 1.2, 9, 1, fi=.05, fo=2), v + .5, .34, -.3, .3, .6); world.put(rec(376, 6, 16, 1, hi=5000, fi=1, fo=3), AT["run"] + .4, .20, .3, .4, .6); world.put(rec(1652, 2, 20, .92, hi=2200, fi=2, fo=5), AT["run"] + 3, .10, .5, .8, .5)
+for t in np.arange(AT["run"] + .3, AT["tower"] + 2, .62): near.put(rec(2232, .1 + 1.2 * (int(t * 10) % 3), 1.0 + 1.2 * (int(t * 10) % 3), 1.35, lo=250, fo=.2), t, .22, -.1, .03)
+W0 = AT["tower"]; world.put(rec(2958, 0, 6, .62, fi=.4, fo=1.5), W0 + .3, .95, .4, .5, .4); world.put(rec(2958, 0, 6, .38, hi=400, fi=.3, fo=3), W0 + .7, .90, 0, .5, .6)
+for i in range(7): world.put(rec((1703, 1562, 403)[i % 3], .05, 5, .5 + .05 * i, fi=.01, fo=2), W0 + 1.9 + .36 * i, .55 + .08 * i, r.uniform(-.6, .6), .5, .4)
+for q, a in ((1687, .0), (1278, .05), (2804, .10)): world.put(rec(q, 0, 4, .5, fi=.001, fo=2), W0 + 4.3 + a, 1.0, 0, .7, .5)
+# ---- inside the dust: ears ringing, heart, one voice of breath
+Du = AT["dust"]; world.put(rec(404, 0, 2, .6, fi=.3, fo=1), Du + .2, .22, .3, .2); near.put(rec(493, .1, 6.8, .92), Du + .1, .52, 0, .0)
+for i, t in enumerate((.6, 1.7, 2.7, 4.3, 5.4)): near.put(rec(2232 if i < 3 else 2238, .1, 1.6, 1.15 if i < 3 else 1, lo=220, fo=.4), Du + t, .24 - .02 * i, -.1 if i < 3 else .2, .05)
+bed(world, loop(1330, 14, a=2.8, lo=900), env((0, 0), (Du + 2, 0), (AT["found"], .07), (AT["end"], .16), (D, .16)), .7); bed(world, loop(1331, 16, hi=500), env((0, 0), (AT["found"] - 1, 0), (AT["end"], .20), (D, .22)), .6)
+E0 = AT["end"]; beast.put(rec(3117, 0, 2.5, .26, hi=900, fi=.6, fo=2), E0 + 1.2, .22, 0, .9, .4); beast.put(rec(90, .6, 4.4, .24, hi=500, fi=.5, fo=1), E0 + 2.0, .70, 0, .9, .5); score.put(rec(2297, 0, 7, .42, fi=.8, fo=1), E0 + 2.0, .60, 0, .4, .5)
+# ---- point of view: the near miss deafens her, hearing returns slowly, the dust shuts it off again
+mf = env((0, 0), (AT["run"] + .9, 0), (AT["run"] + .96, .97), (AT["run"] + 2.6, .85), (AT["run"] + 5.2, .15), (W0 + .4, 0), (W0 + 4.7, 0), (Du + .05, .96), (AT["found"], .80), (E0, .35), (E0 + 2, .1), (D, 0)); rg = filt(r.standard_normal(N), 5200, 5900, 3) * .5 + filt(r.standard_normal(N), 3050, 3180, 2) * .8
+def canyon(L, dcy, hi, seed): t = np.arange(int(L * SR)) / SR; q = np.random.default_rng(seed); i = q.standard_normal(len(t)) * np.exp(-t * dcy) * (1 - np.exp(-t * 90)); [i.__setitem__(slice(int(k * SR), int(k * SR) + 200), i[int(k * SR):int(k * SR) + 200] + q.standard_normal(200) * 2.2 * math.exp(-k * 3)) for k in q.uniform(.03, .5, 9)]; i = filt(i, 55, hi); return i / np.sqrt((i**2).sum())
+IR = [canyon(3.6, 1.9, 3800, 90 + c) for c in (0, 1)]
+def render(b, w): return np.stack([b.d[:, c] + w * fftconvolve(b.w[:, c], IR[c])[:N] for c in (0, 1)], 1)
+def muffle(x, m, f=330): return x * (1 - m[:, None]) + filt(x, None, f, 3) * m[:, None] * .75
+hush = env((0, 1), (U0 + 5.7, 1), (AT["hands"] + .1, .0), (v + .035, .0), (v + .04, 1), (D, 1)); W_ = render(world, .8) + render(beast, .9) + render(score, .5); W_ *= hush[:, None]; W_ = muffle(W_, mf); n_ = render(near, .4); n_ = muffle(n_, mf * .45, 900); out = render(day, .4) * hush[:, None] + W_ + n_; tin = np.stack([rg, np.roll(rg, 900)], 1); out += tin * (mf**2 * env((0, 1), (Du + 3, 1), (E0, .5), (D, .2)))[:, None] * .035
+room = filt(r.standard_normal((N, 2)), 60, 900) * .0009; out += room
+# ---- master: ride the level gently, then a look-ahead limiter; the silence stays silent
+out = filt(out, 22) * 1.15; n = int(.004 * SR); pk = np.abs(out).max(1); from scipy.ndimage import maximum_filter1d, uniform_filter1d; pk = np.sqrt(uniform_filter1d(out.mean(1)**2, int(.35 * SR)).clip(1e-12)); out /= np.maximum(1, pk / .20)[:, None]**.62; pk = maximum_filter1d(np.abs(out).max(1), 2 * n + 1); gn = uniform_filter1d(np.minimum(1, .80 / np.maximum(pk, 1e-9)), n); out *= gn[:, None]; out *= np.interp(T, [0, .5, D - .05, D], [0, 1, 1, 0])[:, None]; tp = max(np.abs(resample_poly(out[:, c], 4, 1)).max() for c in (0, 1)); out *= min(1, .86 / tp)
+wavfile.write(sys.argv[2], SR, (out * 32767 + r.uniform(-.5, .5, out.shape)).astype(np.int16)); db = lambda a, b: 20 * np.log10(np.sqrt((out[int(a * SR):int(b * SR)]**2).mean()) + 1e-9)
+print("true peak %.2f dB" % (20 * np.log10(min(tp, .86)))); print("silence %.1f dB (last 1.5 s before the volley), first volley %.1f dB, difference %.1f dB" % (db(v - 1.5, v - .02), db(v + .04, v + 1.2), db(v + .04, v + 1.2) - db(v - 1.5, v - .02)))
+for n in ST.NAMES: print("%-9s %6.1f dB" % (n, db(AT[n], AT[n] + ST.LEN[n] / 24)))
