@@ -1,57 +1,127 @@
 # Pass list
-Rules: an item is ticked only with evidence written next to it (a frame, clip or measurement). Partly true is a fail.
-A failed item is fixed and tested again. No gate starts until the one before it is 100% ticked.
-Items marked (YOU) need a human eye or ear. They are never ticked on your behalf.
+**Rules.** Tick an item only with proof written next to it: a frame, a clip or a measurement. Partly true is a fail.
+A failed item is fixed and tested again, and every attempt is logged in LOG.md. Gates run in order, each at 100% before the next.
+Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 
-## Gate 1: Rough cut (grey shapes, temp sound)
-- [ ] 1.1 Every shot in STORY.md is present, in order, 70 to 80 s in total
-- [ ] 1.2 With the sound off, each shot still shows its story beat
-- [ ] 1.3 The creature is not visible before shot 5, and never fully in frame before shot 9
-- [ ] 1.4 A person or a human-scale object is in every shot that shows the creature
-- [ ] 1.5 No camera sits at an impossible or drone-like height once the attack starts, except shot 16
-- [ ] 1.6 No two shots in a row share the same framing, size and direction
-- [ ] 1.7 Mara and Ilo keep the same screen direction from shot to shot
-- [ ] 1.8 The rise lasts at least 7 s before the first shadow reaches a person
-- [ ] 1.9 At least 1.5 s of silence comes right before the first volley
+# Part A: What you asked for
 
-## Gate 2: One finished still per shot, at final resolution
-- [ ] 2.1 Shots 1-4 read as real daylight: blue-white sky, sun-lit colour, clean shadows
-- [ ] 2.2 Average brightness falls by at least 75% between shot 5 and shot 8
-- [ ] 2.3 The two palettes are clearly different; the attack is not one flat orange
-- [ ] 2.4 People have correct proportions, clothes with folds, hair, feet touching the ground
-- [ ] 2.5 No mannequin faces: no face is lit and sharp for longer than 1 s
-- [ ] 2.6 No bare or repeated surfaces: dirt, wear, signs, cables and clutter at human scale
-- [ ] 2.7 The creature holds up in close-up: no clay look, no smooth blobs
-- [ ] 2.8 Atmosphere separates near, middle and far in every wide shot
-- [ ] 2.9 No blown-out sun strip, smoke rings, hard sun disc or repeated clouds
-- [ ] 2.10 Depth of field, lens and exposure match a real camera in every shot
-- [ ] 2.11 Viewed at 100%, there are no artefacts, noise blotches or jagged edges
+## A1. "Rising slowly on the sky, with the perfect dramatic effect"
+- [ ] A1.1 The rise takes at least 12 s of screen time across several shots, never sped up
+- [ ] A1.2 It is revealed in stages: horns, crown of guns, skull, shoulders, folded wings. Never all at once
+- [ ] A1.3 It rises at one steady, heavy speed; no bobbing, no sudden stops
+- [ ] A1.4 Water pours off it in sheets that break into spray, falling at real speed for its height
+- [ ] A1.5 Every rise shot holds something of known size: a person, a car, a crane or a ferry
 
-## Gate 3: Motion tests
-- [ ] 3.1 Walks and runs use motion capture; feet slide less than 2 cm per step
-- [ ] 3.2 Creature movement shows its weight: slow starts, overlap, parts that lag behind
-- [ ] 3.3 Cloth, hair and the kite react to wind and to shockwaves
-- [ ] 3.4 The tower breaks into pieces and falls at real speed for its height
-- [ ] 3.5 Smoke and dust roll and expand; no visible puffs popping in or out
-- [ ] 3.6 Handheld camera has human rhythm, not random jitter
-- [ ] 3.7 Motion blur is right for a 180-degree shutter, on objects as well as the camera
-- [ ] 3.8 No flicker: frame-to-frame noise in still areas is below the grain
+## A2. "Things suddenly go dark as the devil comes up slowly"
+- [ ] A2.1 The scene starts in full, bright daylight
+- [ ] A2.2 The devil itself causes the dark: it is seen covering the sun
+- [ ] A2.3 The shadow's edge visibly crosses the sea, the pier, the street and a face
+- [ ] A2.4 From sunlit to dark in under 3 s at any one spot, while the rise stays slow
+- [ ] A2.5 Average brightness drops by at least 75%
+- [ ] A2.6 The world reacts: birds leave, wind drops, streetlights come on, then districts lose power one by one
+- [ ] A2.7 In the dark, faces and shapes still read; it is never just a black screen
 
-## Gate 4: Ten seconds at full quality with final sound (shots 5 to 8)
-- [ ] 4.1 Every Gate 2 and Gate 3 item holds in the finished clip
-- [ ] 4.2 Rendered at true output resolution, not scaled up
-- [ ] 4.3 Watched frame by frame, start to end, with zero faults noted
+## A3. "The dramatic feeling of flying up"
+- [ ] A3.1 One unbroken ascent shot of at least 6 s, following the kite up the devil's body
+- [ ] A3.2 The ground clearly drops away: people become dots, streets become a map
+- [ ] A3.3 Near things rush past fast, the body slides by slowly, the city hardly moves
+- [ ] A3.4 The camera passes through spray and cloud on the way up
+- [ ] A3.5 Wind rises in pitch and level with height, then cuts out at the top
 
-## Gate 5: Sound
-- [ ] 5.1 Every visible action has its sound, within 1 frame, or delayed by true distance
-- [ ] 5.2 At least 20 dB between the silence and the first volley
-- [ ] 5.3 True peak below -1 dB, no clipping
-- [ ] 5.4 Sound changes with point of view: muffled ringing after the blast, dry close breathing
-- [ ] 5.5 No bare synth tones left exposed; every hit has layers of low, body and debris
+## A4. "Start a full attack", "incredibly cinematic and loud"
+- [ ] A4.1 At least 1.5 s of near-silence, then the attack starts with no warning
+- [ ] A4.2 First volley at least 20 dB louder than the silence before it
+- [ ] A4.3 The attack grows in three clear steps: first volley, full barrage, the building falling
+- [ ] A4.4 Rounds are too fast to follow: flash, impact, then the sound arrives by distance
+- [ ] A4.5 Each hit does visible damage that stays: holes, broken glass, fires, fallen walls
+- [ ] A4.6 Muzzle flashes light the smoke, the wings, the streets and the people, on the same frame
+- [ ] A4.7 Shockwaves are seen: dust jumps, windows burst in sequence, coats and hair whip
+- [ ] A4.8 No fireworks look: no lazy arcs, no even spray, no identical bursts
+- [ ] A4.9 At least half of the attack is seen from the ground, among people
+- [ ] A4.10 Violence shows danger and loss without gore
 
-## Gate 6: Finished film
-- [ ] 6.1 Full render complete, no missing or damaged frames
-- [ ] 6.2 Whole film reviewed at 2 frames per second, with zero faults noted
-- [ ] 6.3 Everything borrowed has a licence that allows this use, listed in CREDITS.md
-- [ ] 6.4 (YOU) It feels like a movie scene, not a demo
-- [ ] 6.5 (YOU) The sound hits the way it should
+## A5. "Stakes", "reaction of characters", "parts of a story"
+- [ ] A5.1 Mara and Ilo are on screen and likeable before anything goes wrong
+- [ ] A5.2 Within 15 s, with no dialogue, it is clear they are mother and son
+- [ ] A5.3 Ilo notices first, then Mara, then the crowd
+- [ ] A5.4 Each reaction is a body action: he stops, she looks up, she grabs his hand, they run
+- [ ] A5.5 At least 25 other people react, not all in the same way or at the same moment
+- [ ] A5.6 There is a clear want (get home), a loss (the hands part) and an answer (the hand found)
+- [ ] A5.7 The kite carries the story: happy, slack, torn away, seen again at the end
+- [ ] A5.8 The last shot leaves a question open
+
+## A6. "Camera direction, movement"
+- [ ] A6.1 Every shot has a written reason for its camera position
+- [ ] A6.2 At least five kinds of move: locked, handheld follow, slow push, tilt up, rising, whip pan
+- [ ] A6.3 The camera style changes with the story: calm and steady, uneasy, then fighting to keep up
+- [ ] A6.4 The devil is seen from below in at least 70% of its shots
+- [ ] A6.5 Something close to the lens gives depth in at least 10 shots
+- [ ] A6.6 No floating, gliding demo camera at any point
+
+## A7. "Lights"
+- [ ] A7.1 Daylight comes from one sun, with matching shadows on everything
+- [ ] A7.2 After the dark, light has real sources: streetlamps, headlights, fire, muzzle flashes, its heart
+- [ ] A7.3 At least four clear looks: warm day, eclipse, power-cut blue, fire
+- [ ] A7.4 The attack is not one flat orange: cold shadows stay cold beside the fire
+- [ ] A7.5 Light shafts and shadow shafts are visible in the haze as it covers the sun
+
+## A8. "Not artificial", "not some demo", "actual movie quality"
+- [ ] A8.1 The devil holds up at 100% zoom: pores, cracks, rust, scratches, wet and dry areas; no clay or plastic
+- [ ] A8.2 People have right proportions, folded clothes, hair and shoes that touch the ground
+- [ ] A8.3 No face is both sharp and brightly lit for more than 1 s
+- [ ] A8.4 The city feels lived in: signs, cables, bins, cars, laundry, cracks, stains; no bare boxes
+- [ ] A8.5 No copy is noticeable: buildings, cars, people, clouds and smoke all vary
+- [ ] A8.6 Haze separates near, middle and far in every wide shot
+- [ ] A8.7 Lens behaves like a real one: focus, slight distortion, grain, soft highlights
+- [ ] A8.8 No blown-out sun strip, smoke rings, hard sun disc or floating glow blobs
+- [ ] A8.9 Compared side by side with the first film, every shot is clearly better
+
+## A9. "Higher resolution"
+- [ ] A9.1 Rendered at a true 1920x804 or more, over 3 times the pixels really rendered last time (1088x454)
+- [ ] A9.2 Never scaled up; no jagged edges, blotches or smearing at 100% zoom
+
+## A10. "Sound"
+- [ ] A10.1 Every visible action has a sound, in sync within 1 frame or delayed by true distance
+- [ ] A10.2 The devil has its own voice: a deep groan with metal and breath in it, heard before it is seen
+- [ ] A10.3 Sound follows point of view: ringing and muffled after the blast, close breathing in the dust
+- [ ] A10.4 Every big hit has a low, a body, a crack and falling debris
+- [ ] A10.5 The city's sound is stripped away layer by layer before the attack
+- [ ] A10.6 Music holds back; it never covers the silence
+- [ ] A10.7 No bare computer tones, no clipping, true peak below -1 dB
+
+## A11. "A devil of a similar concept"
+- [ ] A11.1 Same idea: a colossal devil whose body is guns, and an attack nobody has time to react to
+- [ ] A11.2 Its own design, name and story, not a copy of an existing character
+- [ ] A11.3 Its guns look mechanical and usable: breeches, recoil, hinges, heat
+
+# Part B: Craft checks behind all of it
+
+## B1. Motion
+- [ ] B1.1 Walks and runs come from motion capture; planted feet slide less than 2 cm
+- [ ] B1.2 The devil moves with weight: slow starts, parts that lag, nothing stopping dead
+- [ ] B1.3 Cloth, hair and kite react to wind and shockwaves
+- [ ] B1.4 The tower breaks into pieces and falls at real speed for its height
+- [ ] B1.5 Smoke and dust roll and grow; nothing pops in or out
+- [ ] B1.6 Handheld movement has human rhythm, not random shaking
+- [ ] B1.7 Motion blur is correct on objects as well as the camera
+- [ ] B1.8 No flicker in still areas
+
+## B2. Timing and editing
+- [ ] B2.1 75 to 90 s in total, all planned shots present and in order
+- [ ] B2.2 Each shot tells its beat with the sound off
+- [ ] B2.3 The devil is not seen before shot 5, or whole before the ascent
+- [ ] B2.4 No two shots in a row share the same framing
+- [ ] B2.5 Mara and Ilo keep the same screen direction
+- [ ] B2.6 Shot length tightens as danger grows, then slows for the loss
+
+# Part C: The order of checks
+- [ ] C1 Rough cut in grey with temporary sound: B2, A5, A6 pass
+- [ ] C2 One finished still per shot at full resolution: A1, A2, A7, A8, A11 pass
+- [ ] C3 Motion tests of the hardest shots: A3, A4, B1 pass
+- [ ] C4 Ten finished seconds with final sound, checked frame by frame, zero faults
+- [ ] C5 Three full review passes on different things: picture, motion, sound. Zero faults in each
+- [ ] C6 Only then the full render; no missing or damaged frames
+- [ ] C7 Finished film reviewed at 2 frames per second, zero faults
+- [ ] C8 Every borrowed asset licensed and listed in CREDITS.md
+- [ ] C9 (YOU) It feels like a movie scene, not a demo
+- [ ] C10 (YOU) The sound hits the way it should
