@@ -1,0 +1,67 @@
+# Renders Gravemouth on 20 runners. Starts only when this file itself changes on the branch.
+name: Render film
+on:
+  push:
+    branches: [claude/sharp-albattani-pkz5va]
+    paths: [.github/workflows/render-film.yml]
+permissions:
+  contents: write
+concurrency:
+  group: render-film
+  cancel-in-progress: true
+env:
+  TAG: render-frames
+  FIRST: 400
+  LAST: 1140
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create a pre-release to hold the frames
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Render frames (temporary)" --notes "Finished frames of the Gravemouth film, stored here while the video is assembled."
+  frames:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      PART: ${{ matrix.part }}
+      VOL_SO: ${{ github.workspace }}/vol.so
+      OMP_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6
+          pip install -q numpy==2.5.5 opencv-python-headless==5.1.0.95 OpenEXR==3.5.5 scikit-image==0.26.0 scipy==1.18.1 
+          g++ -O3 -march=native -ffast-math -fopenmp -shared -fPIC -o "$VOL_SO" film/vol.cpp
+      - name: Render
+        run: |
+          a=$((FIRST + PART)); b=$((a + 20))
+          python -W ignore film/render.py hdr --scale .85 --spp 10 --threads 2 --frames $a:$LAST:40 > a.log 2>&1 & p=$!
+          python -W ignore film/render.py hdr --scale .85 --spp 10 --threads 2 --frames $b:$LAST:40 > b.log 2>&1 & q=$!
+          ok=0; wait $p || ok=1; wait $q || ok=1
+          grep -h -E "^ready|^[a-z]+ [0-9.]+ f|Traceback|Error:" a.log b.log || true
+          if [ $ok -ne 0 ]; then tail -20 a.log b.log; exit 1; fi
+      - name: Finish and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python -W ignore film/post.py hdr png
+          want=$(( (LAST - FIRST - PART + 19) / 20 )); got=$(ls png/f*.png | wc -l); echo "frames $got of $want"; [ "$got" -eq "$want" ]
+          tar -cf "frames_$PART.tar" -C png .
+          gh release upload "$TAG" "frames_$PART.tar" --clobber
