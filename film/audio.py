@@ -63,5 +63,5 @@ put(groan(4.2, 46, 26, 50), aft + .8, .30, 0, .8); put(boom(4, 46, 20, 2, .2), a
 # --- space + master
 L = int(4.2 * SR); t = np.arange(L) / SR; out = dry.copy()
 for c in (0, 1): ir = np.random.default_rng(70 + c).standard_normal(L) * np.exp(-t * 1.65) * (1 - np.exp(-t * 60)); ir = filt(ir, 60, 4200); ir /= np.sqrt((ir**2).sum()); out[:, c] += fftconvolve(wet[:, c], ir)[:N] * .85
-out = filt(out, 22); lv = np.sqrt(filt(np.mean(out**2, 1), None, 3, 1).clip(1e-9)); out /= np.maximum(1, lv / .23)[:, None]**.55; out = np.tanh(out * 1.25) * .93; f = np.minimum(1, np.minimum(T / .4, (D - T) / 1.1).clip(0)); out *= f[:, None]; pk = np.abs(out).max(); out *= min(1, .95 / pk)
+out = filt(out, 22); lv = np.sqrt(filt(np.mean(out**2, 1), None, 3, 1).clip(1e-9)); out /= np.maximum(1, lv / .23)[:, None]**.55; out = np.tanh(out * 1.25) * .93; f = np.minimum(1, np.minimum(T / .4, (D - T) / 1.1).clip(0)); out *= f[:, None]; hush = np.interp(T, [0, FIRE_ - .42, FIRE_ - .16, FIRE_ - .004, FIRE_, D], [1, 1, .02, .02, 1, 1]); out *= hush[:, None]; pk = np.abs(out).max(); out *= min(1, .66 / pk)
 wavfile.write(sys.argv[1], SR, (out * 32767).astype(np.int16)); w = int(SR); print("peak %.2f" % np.abs(out).max(), "rms/s", [round(float(np.sqrt((out[i:i + w]**2).mean())), 3) for i in range(0, N - w, w)])
