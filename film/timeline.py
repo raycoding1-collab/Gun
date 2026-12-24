@@ -1,11 +1,11 @@
-"""THE CARILLON - shared timeline: shots, cameras, creature kinematics, ballistics.
+"""GRAVEMOUTH - shared timeline: shots, cameras, creature kinematics, ballistics.
 World: metres, Z up, sea level z=0. Creature axis at x=y=0. City on the -Y side, sun low on +Y."""
 import numpy as np, math
 FPS = 24
 W, H = 1280, 536
 SHOTS = [  # name, seconds
-    ("still",   4.0), ("rise", 8.5), ("detail", 4.0), ("open", 5.0),
-    ("volley",  7.0), ("under", 4.0), ("toll", 5.5), ("after", 5.0)]
+    ("still",   4.0), ("rise", 7.0), ("ascend", 5.0), ("detail", 4.0), ("open", 5.0),
+    ("volley",  7.0), ("under", 4.0), ("maw", 5.5), ("after", 5.0)]
 NAMES = [s[0] for s in SHOTS]
 LEN = {n: int(round(s * FPS)) for n, s in SHOTS}
 TOTAL = sum(LEN.values())
@@ -20,65 +20,70 @@ def ss(a, b, x):
     x = np.clip((x - a) / (b - a), 0, 1); return x * x * x * (x * (x * 6 - 15) + 10)
 def lerp(a, b, t): return a + (b - a) * t
 
-# ---------------------------------------------------------------- creature dimensions
-N_TUR, N_PET, N_GAT = 24, 36, 24
-R_TUR, Z_TUR, L_TUR = 121.0, 21.0, 46.0
-R_PET, Z_PET, L_PET = 84.0, -8.0, 132.0
-R_GAT, Z_GAT, L_GAT = 58.0, -10.0, 62.0
-L_CLAP, Z_CLAP = 235.0, -4.0
-
+# ---------------------------------------------------------------- GRAVEMOUTH kinematics (faces -Y, root = chest)
+N_PRI, N_COV = 15, 12
+HEAD = np.array([0, -34, 96.0])
 def state(shot, t):
     """creature pose at local time t (s)"""
-    s = dict(z=300.0, yaw=0.0, ring=0.0, halo1=0.0, halo2=0.0, petal=0.0, iris=0.0, core=0.0,
-             clap=0.0, clap_az=-90.0, vent=0.0, tur_el=8.0, recoil=0.0, sway=0.0)
-    if shot == "still":
-        s.update(z=lerp(-262, -196, ss(1.0, 5.0, t)), yaw=2 * t, core=0.35 + .1 * math.sin(t * 5))
-    elif shot == "rise":
-        s.update(z=lerp(-205, 262, (ss(-1.5, 10.5, t))), yaw=8 + 2.2 * t, ring=-2 * t,
-                 halo1=5 * t, halo2=-4 * t, core=0.3)
-    elif shot == "detail":
-        s.update(z=300, yaw=1.2 * t, ring=0, halo1=20 + 5 * t, halo2=-30 - 4 * t, core=0.25,
-                 tur_el=lerp(26, -7, ss(1.0, 3.0, t)))
-    elif shot == "open":
-        s.update(z=330, yaw=30 + 3 * t, ring=lerp(0, 60, ss(0.5, 5, t)), halo1=40 + 14 * t, halo2=-50 - 11 * t,
-                 petal=ss(0.9, 3.9, t), iris=ss(2.2, 4.3, t), core=lerp(.3, 1.6, ss(2.2, 4.6, t)), vent=ss(3, 5, t) * .5)
-    elif shot == "volley":
-        s.update(z=360 + 3 * math.sin(t), yaw=45 + 5 * t, ring=60 + 9 * t, halo1=100 + 16 * t, halo2=-100 - 13 * t,
-                 petal=1, iris=1, core=1.5, vent=.5, tur_el=-10)
-    elif shot == "under":
-        s.update(z=365, yaw=80 + 5 * t, ring=120 + 9 * t, halo1=200 + 16 * t, halo2=-200 - 13 * t,
-                 petal=1, iris=1, core=1.5, vent=.6, tur_el=-12)
-    elif shot == "toll":
-        k = ss(0.0, 2.3, t); fire = 3.0
-        kick = math.exp(-(t - fire) * 1.3) * math.cos((t - fire) * 3.0) if t > fire else 0
-        s.update(z=375 + 10 * kick, yaw=100 + 1.0 * t, ring=150 + 2 * t, halo1=260 + 22 * t, halo2=-260 - 20 * t,
-                 petal=1.0, iris=1, core=lerp(1.4, 3.2, ss(.8, 2.9, t)) if t < fire else 0.5 + 2.2 * math.exp(-(t - fire)),
-                 clap=78 * k - 9 * max(kick, 0), clap_az=-62.0, vent=ss(0.6, 2.9, t) * 3.0 if t < fire else 3 * math.exp(-(t - fire) * .8),
-                 tur_el=-5, recoil=16 * max(kick, 0), sway=-5 * kick)
-    elif shot == "after":
-        s.update(z=385 + 4 * math.sin(t * .6), yaw=120 + 1.5 * t, ring=170, halo1=30 + 4 * t, halo2=-20 - 3 * t,
-                 petal=1 - .8 * ss(0, 5.5, t), iris=1 - ss(1.2, 4.2, t), core=1.3 * (1 - ss(1.2, 4.0, t)) + .02, clap=30 * (1 - ss(0, 4, t)), clap_az=-62)
+    s = dict(z=300.0, yaw=0.0, wing=0.0, aim=0.0, ribs=0.0, jaw=0.0, core=.3, eyes=0.0, head=24.0, head_yaw=0.0, gun=0.0, charge=0.0, recoil=0.0, sway=0.0, t=t)
+    br = math.sin(t * 1.1)
+    if shot == "still": s.update(z=lerp(-300, -168, ss(.6, 4.6, t)), head=20)
+    elif shot == "rise": s.update(z=lerp(-196, 190, ss(-1.4, 8.6, t)), head=26, core=.35)
+    elif shot == "ascend": s.update(z=lerp(60, 306, .5 * t / 5 + .5 * ss(-1, 5.6, t)), head=lerp(27, 22, t / 5), core=.4 + .1 * t / 5, wing=.05 * ss(1, 5, t))
+    elif shot == "detail": s.update(z=300 + br, head=lerp(30, 3, ss(.7, 3.3, t)), eyes=ss(1.7, 2.5, t), core=.4, jaw=.10 * ss(2.6, 3.8, t))
+    elif shot == "open": s.update(z=312 + 2 * br, wing=ss(.4, 4.3, t), ribs=ss(1.8, 4.2, t), core=lerp(.4, 1.6, ss(1.8, 4.5, t)), eyes=1, head=lerp(4, -12, ss(.6, 3.5, t)), jaw=.55 * ss(2.4, 4.0, t))
+    elif shot == "volley": s.update(z=330 + 3 * br, wing=1, aim=ss(-.4, .85, t), ribs=1, core=1.6, eyes=1, head=6, jaw=.35 + .05 * br, head_yaw=5 * math.sin(t * .7))
+    elif shot == "under": s.update(z=332 + 3 * br, wing=1, aim=1, ribs=1, core=1.6, eyes=1, head=10, jaw=.4)
+    elif shot == "maw":
+        F = 3.0; k = math.exp(-(t - F) * 1.3) * math.cos((t - F) * 3) if t > F else 0
+        s.update(z=340 + 9 * k, wing=1, aim=1 - ss(0, 1.8, t), ribs=1, eyes=1.4, head=lerp(4, 9, ss(0, 2, t)) - 14 * max(k, 0), jaw=lerp(.35, 1, ss(.2, 1.6, t)), gun=ss(.7, 2.2, t),
+                 core=lerp(1.5, 3.2, ss(.8, 2.9, t)) if t < F else .5 + 2 * math.exp(-(t - F)), charge=ss(1.0, 2.9, t) if t < F else math.exp(-(t - F) * .8), recoil=26 * max(k, 0), sway=-5 * k)
+    elif shot == "after": s.update(z=338 + 3 * math.sin(t * .6), wing=1 - .75 * ss(.2, 5.5, t), ribs=1 - ss(1, 4, t), core=1.2 * (1 - ss(1.2, 4.2, t)) + .05, eyes=1 - ss(3.4, 4.3, t), head=lerp(6, 24, ss(.8, 4, t)), jaw=.3 * (1 - ss(.5, 3, t)))
     return s
 
 def rotz(d):
     c, s_ = math.cos(math.radians(d)), math.sin(math.radians(d)); return np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1.]])
-def petal_angle(p, i=0, t=0): return lerp(-7.0, 74.0, p)          # degrees from straight down, outward positive
+def rotx(d):
+    c, s_ = math.cos(math.radians(d)), math.sin(math.radians(d)); return np.array([[1., 0, 0], [0, c, -s_], [0, s_, c]])
+def unit(v): return v / np.linalg.norm(v, axis=-1, keepdims=True)
 
-def muzzles(shot, t):
-    """world muzzle positions + directions: dict group -> (P[n,3], D[n,3])"""
-    s = state(shot, t); o = np.array([0, 0, s["z"]]); out = {}
-    def ringpts(n, R, Z, L, ang_fn, rot, off=0.0):
-        P, D = [], []
-        for i in range(n):
-            M = rotz(rot + 360.0 * i / n + off); a = ang_fn(i)
-            d = M @ np.array([math.sin(a), 0, -math.cos(a)]); P.append(o + M @ np.array([R, 0, Z]) + d * L); D.append(d)
-        return np.array(P), np.array(D)
-    out["pet"] = ringpts(N_PET, R_PET, Z_PET, L_PET, lambda i: math.radians(petal_angle(s["petal"])), s["yaw"])
-    out["tur"] = ringpts(N_TUR, R_TUR, Z_TUR, L_TUR, lambda i: math.radians(90 + s["tur_el"]), s["yaw"] + s["ring"])
-    out["gat"] = ringpts(N_GAT, R_GAT, Z_GAT, L_GAT, lambda i: math.radians(12), s["yaw"], 7.5)
-    a = math.radians(s["clap"]); M = rotz(s["clap_az"]); d = M @ np.array([math.sin(a), 0, -math.cos(a)])
-    out["clap"] = (np.array([o + [0, 0, Z_CLAP] + d * (L_CLAP - s["recoil"])]), np.array([d]))
+ARM = [((70, 0, 52), (95, 4, 12), (34, 4, -6)), ((78, 2, 10), (92, 4, -6), (30, 4, -8)), ((56, 4, -26), (62, 4, -32), (22, 4, -14))]
+def wing_joints(s, side, k):
+    """shoulder, elbow, wrist, tip in root space (closed shroud -> unfurled)"""
+    w = float(ss(.12 * k, .70 + .12 * k, s["wing"])); flap = 5 * math.sin(s["t"] * 1.1 - k * .5) * w; sh = np.array([side * 25., 16, 52 - 25. * k]); J = [sh]
+    for q, d in enumerate(ARM[k]): J.append(J[-1] + np.array([side * d[0], d[1], d[2] + flap * (q + 1) * .5]))
+    C = [sh]
+    for u in (.12, .58, 1.0): al = math.radians(-90 + side * (5 + 55 * k + 57 * u)); C.append(np.array([(47 + 7 * k) * math.cos(al), (43 + 7 * k) * math.sin(al) + 4, 74 - 15 * k - 10 * u]))
+    mid = math.sin(math.pi * w); return [lerp(c, j, w) + np.array([side * 14 * mid, -26 * mid * (q > 0), 12 * mid * (q > 0)]) for q, (c, j) in enumerate(zip(C, J))], w
+PHI = [(12, 118), (8, 94), (0, 64)]; PLEN = [(95, 190), (85, 165), (75, 130)]
+def feathers(s):
+    """every wing gun: base, direction, length, side, pair, layer (0 primary, 1 covert) in root space"""
+    out = []
+    for side in (-1, 1):
+        for k in range(3):
+            J, w = wing_joints(s, side, k); J = np.array(J); cum = np.array([0, .36, .82, 1.0])
+            for layer, n in ((0, N_PRI), (1, N_COV)):
+                for i in range(n):
+                    u = (i + .35) / (n - .3); b = np.array([np.interp(u * .97 + .03, cum, J[:, c]) for c in range(3)]) + np.array([0, -4.5 * layer, 0])
+                    ph = math.radians(lerp(*PHI[k], u ** 1.15) + 7 * layer); op = np.array([side * math.sin(ph), -.10 - .10 * layer, -math.cos(ph)])
+                    al = math.radians(-90 + side * (5 + 55 * k + 57 * u)); cl = np.array([-.12 * math.cos(al), -.12 * math.sin(al), -1.0])
+                    d = unit(lerp(unit(cl), unit(op), w)); a = float(ss(.25 * u, .75 + .25 * u, s["aim"])) if s["aim"] < 1 else 1.0
+                    am = unit(np.array([side * (.02 + .62 * u), -1.0, -.34 - .10 * k + .22 * u + .10 * layer])); d = unit(lerp(d, am, a * (1.0 if layer else .93)))
+                    L = lerp(*PLEN[k], math.sin(min(u * 1.25, 1) * math.pi / 2)) * (.52 if layer else 1); out.append((b, d, L, side, k, layer))
     return out
+def root_rot(s): return rotz(s["yaw"]) @ rotx(-s["sway"])
+def head_frame(s):
+    """head origin (root space) and rotation; skull looks along local -Y"""
+    return HEAD, rotz(s["head_yaw"]) @ rotx(s["head"])
+def muzzles(shot, t):
+    s = state(shot, t); o = np.array([0, 0, s["z"]]); M = root_rot(s); F = feathers(s); out = {}
+    for name, ly in (("pri", 0), ("cov", 1)):
+        q = [f for f in F if f[5] == ly]; out[name] = (np.array([o + M @ (f[0] + f[1] * f[2]) for f in q]), np.array([M @ f[1] for f in q]))
+    hp, hr = head_frame(s); d = hr @ np.array([0, -1., -.06]); out["throat"] = (np.array([o + M @ (hp + hr @ np.array([0, -30, -11.]) + d * (28 + 62 * s["gun"]) - d * s["recoil"])]), np.array([M @ unit(d)])); return out
+def tail_points(s, n=40):
+    """vertebra centres from the pelvis down, slow serpentine sway"""
+    u = np.linspace(0, 1, n); t = s["t"]; amp = 46 * u ** 1.25
+    return np.stack([amp * np.sin(5.2 * u - t * .8), 8 + 34 * np.sin(u * 2.6) + .5 * amp * np.cos(4.1 * u - t * .6), -62 - 292 * u + 26 * u ** 3], 1)
 
 # ---------------------------------------------------------------- drowned city
 def city():
@@ -106,7 +111,7 @@ def collapse(shot, t, i):
         k = max(0, t - 1.25); return (4.0 * k * k, 0.0, 3.3 * k * k)
     if shot == "under" and i == 3:
         k = max(0, t - 2.3); return (5.0 * k * k, 2.0 * k * k, -2.0 * k * k)
-    if shot in ("toll", "after") and i in (0, 3): return (500, 0, 0)
+    if shot in ("maw", "after") and i in (0, 3): return (500, 0, 0)
     return (0, 0, 0)
 
 def hit_city(p, d, L):
@@ -133,7 +138,7 @@ def volleys(shot):
         P, D = MZ(t)[g]; p, d = P[i], D[i].copy()
         az = math.atan2(d[1], d[0]) + r.normal(0, spread)
         prog = np.clip((t - T0) / 5.0, 0, 1)
-        rad = r.uniform(260, 420 + 900 * prog) if kind != "pet" else r.uniform(330, 520 + 900 * prog)
+        rad = r.uniform(260, 420 + 900 * prog) if kind != "pri" else r.uniform(330, 520 + 900 * prog)
         tgt = np.array([math.cos(az) * rad, math.sin(az) * rad, 0.0])
         if cam_bias and r.random() < .30 and d[1] < -.2: tgt = np.array([r.uniform(-330, 330), r.uniform(-1050, -520), 0])
         v = tgt - p; L = np.linalg.norm(v); d = v / L
@@ -144,23 +149,19 @@ def volleys(shot):
         k = round(t * FPS)
         if k not in cache: cache[k] = muzzles(shot, max(t, 0))
         return cache[k]
-    # petals: spiral wave running round the flower, accelerating
+    NP, NC = 6 * N_PRI, 6 * N_COV
+    # primaries: a wave running from the body out to the wing tips, both sides, accelerating
     t = T0; i = 0
     while t < T1:
-        add(t, "pet", i % N_PET, "pet", .05); add(t, "pet", (i + 18) % N_PET, "pet", .05)
-        if t > T0 + 2: add(t, "pet", (i + 9) % N_PET, "pet", .05)
-        i += 5; t += lerp(.075, .042, np.clip((t - T0) / 3, 0, 1))
-    # rim turrets: rippling broadsides
-    t = T0 + .8
+        for sd in (0, 1):
+            for k in range(3):
+                if k == 0 or t > T0 + .7 * k: add(t + .012 * k + r.uniform(0, .02), "pri", sd * 3 * N_PRI + k * N_PRI + (i + 5 * k) % N_PRI, "pri", .05)
+        i += 1; t += lerp(.085, .045, np.clip((t - T0) / 3, 0, 1))
+    # coverts: continuous rain of tracer
+    t = T0 + .5
     while t < T1:
-        for q in range(N_TUR):
-            if r.random() < .42: add(t + r.uniform(0, .16), "tur", q, "tur", .05)
-        t += .40
-    # rotary guns: continuous rain of tracer
-    t = T0 + .35
-    while t < T1:
-        for q in range(N_GAT):
-            if r.random() < .62: add(t + r.uniform(0, .05), "gat", q, "gat", .5)
+        for q in range(NC):
+            if r.random() < .32: add(t + r.uniform(0, .05), "cov", q, "cov", .09)
         t += .05
     return sorted(out, key=lambda e: e["t0"])
 
@@ -176,24 +177,26 @@ def camera(shot, t):
         p = np.array([-14, lerp(-1185, -1150, u), 7.0]); q = np.array([4, 0, lerp(38, 44, u)]); lens = 32
     elif shot == "rise":
         p = np.array([lerp(38, 12, u), lerp(-985, -940, u), 11.0]); lens = 25
-        q = np.array([0, 0, lerp(70, 262, ss(.02, 1.0, u))]); sh = .25 * ss(.1, .5, u)
+        q = np.array([0, 0, lerp(66, 196, ss(.02, 1.0, u))]); sh = .25 * ss(.1, .5, u)
+    elif shot == "ascend":
+        a = math.radians(lerp(-52, -80, u)); zc = state("ascend", t)["z"]; e = ss(-.15, 1.05, u); p = np.array([lerp(355, 300, u) * math.cos(a), lerp(355, 300, u) * math.sin(a), zc + lerp(-52, 96, e)])
+        q = np.array([0, -14, zc + lerp(112, 52, e)]); lens = 24; roll = lerp(-7, 3, u); sh = .7
     elif shot == "detail":
-        a = math.radians(lerp(-124, -108, u)); p = np.array([262 * math.cos(a), 262 * math.sin(a), lerp(286, 316, u)])
-        b = math.radians(lerp(-98, -86, u)); q = np.array([112 * math.cos(b), 112 * math.sin(b), lerp(333, 338, u)]); lens = 42; roll = -3
+        p = np.array([lerp(-150, -96, u), lerp(-318, -300, u), lerp(352, 366, u)]); q = np.array([lerp(6, 0, u), -58, lerp(398, 404, u)]); lens = 42; roll = lerp(-4, -1, u)
     elif shot == "open":
-        p = np.array([lerp(118, 70, u), lerp(-285, -235, u), lerp(24, 34, u)]); q = np.array([0, 10, lerp(318, 330, u)]); lens = 21; roll = lerp(4, -5, u); sh = .3 * ss(.3, 1, u)
+        p = np.array([lerp(40, 14, u), lerp(-470, -520, u), lerp(120, 96, u)]); q = np.array([0, 0, lerp(330, 318, u)]); lens = lerp(26, 21, ss(0, 1, u)); roll = lerp(3, -2, u); sh = .3 * ss(.3, 1, u)
     elif shot == "volley":
         p = np.array([lerp(-300, -235, u), lerp(-1190, -1120, u), lerp(235, 218, u)]); q = np.array([lerp(20, 0, u), 0, lerp(262, 236, u)]); lens = 25
         sh = 1.0 * ss(.12, .2, u)
     elif shot == "under":
         p = np.array([lerp(16, 4, u), lerp(-1160, -1138, u), lerp(42, 47, u)]); q = np.array([0, 0, 236]); lens = 24; sh = 2.6
-    elif shot == "toll":
+    elif shot == "maw":
         p = np.array([lerp(-1010, -960, u), lerp(-1010, -985, u), lerp(330, 350, u)]); q = np.array([95, -40, 330]); lens = 25
         sh = .25 + (3.2 * math.exp(-(t - 3.55) * 1.2) if t > 3.55 else 0)
     elif shot == "after":
         p = np.array([lerp(20, 6, u), lerp(-1010, -1060, u), lerp(16, 22, u)]); q = np.array([0, 0, lerp(250, 238, u)]); lens = 26
     d = np.linalg.norm(q - p)
-    f = 3.2 if shot in ("volley", "under", "toll") else .35
+    f = 3.2 if shot in ("volley", "under", "maw") else .35
     q = q + d * .0035 * (sh + .10) * np.array([noise1(t, 1, f), 0, noise1(t, 2, f)])
     roll += (sh * .35 + .05) * noise1(t, 3, f)
     return p, q, lens, roll
@@ -208,4 +211,4 @@ SUN_EL, SUN_AZ = 5.5, 86.0     # degrees; azimuth from +X
 def sun_dir():
     e, a = math.radians(SUN_EL), math.radians(SUN_AZ); return np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)])
 if __name__ == "__main__":
-    print(TOTAL, TOTAL / FPS, len(CITY)); v = volleys("volley"); print(len(v), sum(e["hit"] >= 0 for e in v)); print(len(volleys("under")))
+    print(TOTAL, TOTAL / FPS, len(CITY)); v = volleys("volley"); print(len(v), sum(e["hit"] >= 0 for e in v), len(volleys("under"))); print(len(feathers(state("open", 2))))

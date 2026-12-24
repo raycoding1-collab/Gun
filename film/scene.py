@@ -1,4 +1,4 @@
-"""Blender scene for THE CARILLON (original design): bell of black iron and verdigris bronze, crowned and skirted with guns."""
+"""Blender scene for GRAVEMOUTH: mesh helpers, materials, gun barrels, drowned city, render setup."""
 import bpy, numpy as np, math, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import timeline as TL
@@ -101,15 +101,6 @@ def metal(name, base, base2, patina, pat_lo, pat_hi, rough=(.28, .6), scale=.06,
 def emis(name, col, strength):
     m = NT(name); m.b.inputs["Base Color"].default_value = (.02, .02, .02, 1); m.b.inputs["Emission Color"].default_value = (*col, 1); m.b.inputs["Emission Strength"].default_value = strength; return m.mat
 
-def materials():
-    G = {}
-    G["iron"] = metal("iron", (.045, .048, .052), (.085, .088, .092), (.075, .038, .02), .56, .70, (.26, .55), .09)
-    G["bronze"] = metal("bronze", (.16, .105, .05), (.07, .05, .03), (.085, .20, .165), .43, .57, (.3, .6), .035)
-    G["wear"] = metal("wear", (.36, .33, .28), (.22, .2, .18), (.10, .13, .11), .6, .8, (.22, .42), .3)
-    G["bore"] = NT("bore").mat; b = G["bore"].node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (.004, .004, .004, 1); b.inputs["Roughness"].default_value = .9
-    G["core"] = emis("core", (1.0, .50, .16), 20); G["vent"] = emis("vent", (1.0, .34, .07), 0)
-    return G
-
 # ------------------------------------------------------------------ guns
 def barrel(L, r, brake=1.45, bands=5, n=18, flute=True):
     """profile along +X-forward after rotation; built on Z, muzzle at z=L"""
@@ -121,129 +112,6 @@ def barrel(L, r, brake=1.45, bands=5, n=18, flute=True):
     p += [(r * .93, b, 2), (r * brake, b + r * .25, 0), (r * brake, b + r * 1.0, 2), (r * 1.0, b + r * 1.1, 3), (r * 1.0, b + r * 1.5, 0), (r * brake, b + r * 1.6, 0), (r * brake, b + r * 2.4, 2),
           (r * 1.0, b + r * 2.5, 3), (r * 1.0, b + r * 2.9, 0), (r * brake * 1.04, b + r * 3.0, 0), (r * brake * 1.04, L, 2), (r * .74, L, 3), (r * .70, L - r * 5, 3), (0, L - r * 5.2, 3)]
     m = MB(); m.lathe(p, n); return m
-MATS = lambda G: [G["iron"], G["bronze"], G["wear"], G["bore"], G["vent"]]
-
-def build_creature(G):
-    M = MATS(G); C = {}; root = C["root"] = empty("root"); hide = []
-    # ---- bell: hero bronze shell
-    prof = [(100, 0, 1), (111, -2, 2), (115, 1, 1), (115, 7, 2), (111, 9, 0), (109, 14, 1), (103, 22, 2), (104.5, 23, 1), (104.5, 27, 2), (101, 28, 1), (92, 45, 1), (84, 62, 2), (86, 63, 1), (86, 68, 2), (82.5, 69, 1),
-            (76, 88, 1), (69, 106, 2), (71, 107, 1), (71, 112, 2), (67, 113, 1), (59, 128, 1), (48, 141, 2), (50, 142, 1), (50, 147, 2), (45, 148, 0), (30, 154, 0), (22, 158, 0), (0, 158, 0)]
-    b = MB(); b.lathe(prof, 144)
-    b.lathe([(100, 0, 0), (94, 12, 0), (84, 40, 0), (70, 70, 0), (50, 92, 0), (0, 98, 0)], 72)                     # inside
-    rb = lambda z: float(np.interp(z, [9, 28, 45, 62, 88, 106, 128, 141], [109, 101, 92, 84, 76, 69, 59, 48]))
-    for i in range(24):                                                                                          # big ribs following the shell
-        a = 360 / 24 * i + 7.5; Mz = TL.rotz(a)
-        zs = np.linspace(9, 146, 12)
-        for z0, z1 in zip(zs[:-1], zs[1:]):
-            r0, r1 = rb(z0), rb(z1); c = np.array([(r0 + r1) / 2 + 1.0, 0, (z0 + z1) / 2]); L = math.hypot(z1 - z0, r1 - r0); t = math.atan2(r1 - r0, z1 - z0)
-            Ry = np.array([[math.cos(t), 0, math.sin(t)], [0, 1, 0], [-math.sin(t), 0, math.cos(t)]]); b.box(Mz @ c, (4.4, 2.6, L * .985), 0, Mz @ Ry)
-    for k in range(1500):                                                                                         # armour plates + greebles
-        z = rng.uniform(12, 142); a = rng.uniform(0, 360); r = rb(z); t = math.atan2(rb(z + 1) - rb(z - 1), 2)
-        Ry = np.array([[math.cos(t), 0, math.sin(t)], [0, 1, 0], [-math.sin(t), 0, math.cos(t)]]); Mz = TL.rotz(a); s = rng.random()
-        d = (rng.uniform(.8, 1.8), rng.uniform(3, 9), rng.uniform(4, 13)) if s < .55 else (rng.uniform(1.4, 3.6), rng.uniform(.7, 2.4), rng.uniform(.8, 5))
-        b.box(Mz @ np.array([r + d[0] * .25, 0, z]), d, int(rng.choice([0, 1, 1, 1, 2] if s < .55 else [0, 0, 2])), Mz @ Ry, .86)
-    C["bell"] = b.obj("bell", M, .32, 32, 2); C["bell"].parent = root
-    # ---- casemate guns: four belts punched through the bell
-    cg = barrel(27, 1.75, 1.35, 3, 14); cg.lathe([(0, -4, 0), (5.2, -4, 0), (5.2, 3, 2), (4.0, 6, 0), (2.6, 7, 0), (0, 7, 0)], 16); cg = cg.obj("caseGun", M, .1, 35, 2); hide.append(cg)
-    C["case"] = []
-    for z, n, off in ((36, 36, 0), (54, 36, 5), (78, 30, 0), (97, 30, 6), (120, 24, 0), (134, 18, 5)):
-        for i in range(n):
-            a = 360 * i / n + off; e = rng.uniform(80, 98); C["case"].append(inst(cg, "case", root, R("Z", a) @ T(rb(z) - 4, 0, z) @ R("Y", e) @ T(0, 0, rng.uniform(-3, 2))))
-    # ---- crown of upright barrels, like broken organ pipes
-    pipes = []
-    for L, rr in ((60, 2.5), (92, 3.1), (128, 3.7)):
-        q = barrel(L, rr, 1.4, 6, 18).obj(f"pipe{L}", M, .12, 35, 2); hide.append(q); pipes.append(q)
-    for ring, (n, r, tilt, w) in enumerate(((6, 9, 2, (2, 2, 1)), (13, 22, 6, (1, 2, 1, 0)), (20, 35, 13, (0, 1, 0, 1)), (28, 46, 24, (0, 0, 1)))):
-        for i in range(n):
-            a = 360 * i / n + rng.uniform(-3, 3); inst(pipes[w[i % len(w)]], "pipe", root, R("Z", a) @ T(r, 0, 146 - ring * 6 + rng.uniform(-8, 6)) @ R("Y", tilt + rng.uniform(-2.5, 2.5)))
-    # ---- rim deck + triple turrets
-    ringA = C["ring"] = empty("ringA", root)
-    d = MB(); d.lathe([(106, 10, 0), (133, 10, 2), (134, 11, 0), (134, 14.5, 2), (133, 15.5, 0), (108, 16, 0)], 144)
-    for i in range(96):
-        Mz = TL.rotz(i * 3.75); d.box(Mz @ np.array([134.2, 0, 12.6]), (1.6, 3.4, 4.6), int(i % 3 == 0) * 2, Mz)
-        if i % 2: d.box(Mz @ np.array([121, 0, 9.0]), (20, 1.5, 2.6), 0, Mz)
-    d = d.obj("deck", M, .18, 32, 2); d.parent = ringA
-    h = MB(); h.lathe([(0, -4, 0), (10, -4, 0), (10, -1, 2), (9.4, 0, 0), (0, 0, 0)], 32)
-    h.box((-1.5, 0, 4), (21, 17, 8), 0, None, .82); h.box((-6, 0, 9), (9, 8, 2.6), 1, None, .8); h.box((8.5, 0, 3.8), (3, 14.5, 5), 1, None, .9)
-    for y in (-7.6, 7.6): h.box((-2, y, 5.2), (11, 1.4, 3), 2)
-    for k in range(16): h.box((rng.uniform(-10, 5), rng.uniform(-6, 6), 8.4), tuple(rng.uniform(.6, 2.4, 3)), int(rng.choice([0, 1, 2])))
-    h = h.obj("turret", M, .22, 32, 2); hide.append(h); tb = barrel(L_ := TL.L_TUR, 1.55, 1.4, 6, 16).obj("turBarrel", M, .08, 35, 2); hide.append(tb); C["tur"] = []
-    for i in range(TL.N_TUR):
-        e = empty("tur", ringA); e.matrix_local = R("Z", 360 / TL.N_TUR * i) @ T(TL.R_TUR, 0, 16.5); inst(h, "th", e, Matrix()); g = empty("tg", e); C["tur"].append(g); g.location = (0, 0, TL.Z_TUR - 16.5)
-        for y in (-4.4, 0, 4.4): inst(tb, "tb", g, T(0, y, 0))
-    # ---- petals: hinged cannon skirt
-    pb = barrel(TL.L_PET, 2.5, 1.5, 9, 20)
-    for y in (-4.1, 4.1): pb.lathe([(0, 2, 0), (1.3, 2, 0), (1.3, 58, 2), (.75, 58.5, 2), (.75, 82, 2), (0, 82, 0)], 12, o=(0, y, 0))      # recoil cylinders
-    pb.box((0, 0, 16), (8, 11, 34), 1, None, .8); pb.box((3.6, 0, 40), (2.6, 5, 40), 0, None, .7); pb.box((-3.6, 0, 40), (2.6, 5, 46), 0, None, .7)
-    for k in range(9): pb.box((0, 0, 24 + 6.2 * k), (7.6, 9.6, 1.1), 2 if k % 3 == 0 else 0)
-    for x in (-4.9, 4.9): pb.box((x, 0, 14), (.5, 1.6, 20), 4)
-    pb.lathe([(0, -7, 0), (4.6, -7, 2), (4.6, 7, 2), (0, 7, 0)], 24, M=np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0.]]))
-    pb = pb.obj("petal", M, .13, 35, 2); hide.append(pb); C["pet"] = []
-    for i in range(TL.N_PET):
-        e = empty("pe", root); e.matrix_local = R("Z", 360 / TL.N_PET * i) @ T(TL.R_PET, 0, TL.Z_PET); g = empty("pg", e); C["pet"].append(g); inst(pb, "pb", g, Matrix())
-    u = MB(); u.lathe([(98, -1, 0), (94, -9, 2), (76, -11, 0), (70, -6, 2), (66, -13, 0), (50, -14, 2), (47, -8, 0), (47, 4, 0), (98, 2, 0)], 144); u = u.obj("underDeck", M, .15, 32, 2); u.parent = root
-    # ---- rotary clusters
-    gm = MB()
-    for k in range(8):
-        a = math.pi / 4 * k; o = (3.3 * math.cos(a), 3.3 * math.sin(a), 0); gm.lathe([(0, 0, 0), (1.05, 0, 0), (1.05, TL.L_GAT, 2), (.62, TL.L_GAT, 3), (.6, TL.L_GAT - 5, 3), (0, TL.L_GAT - 5, 3)], 10, o=o)
-    for z in (4, 18, 34, 52): gm.lathe([(0, z, 0), (5.1, z, 2), (5.1, z + 2.6, 2), (0, z + 2.6, 0)], 24)
-    gm.lathe([(0, -8, 0), (6.5, -8, 2), (6.5, 6, 2), (5, 9, 0), (0, 9, 0)], 24); gm = gm.obj("gat", M, .1, 35, 2); hide.append(gm); C["gat"] = []
-    for i in range(TL.N_GAT):
-        e = empty("ge", root); e.matrix_local = R("Z", 360 / TL.N_GAT * i + 7.5) @ T(TL.R_GAT, 0, TL.Z_GAT) @ R("Y", 180 - 12); C["gat"].append(inst(gm, "gb", e, Matrix()))
-    # ---- clapper: the great gun
-    L = TL.L_CLAP; cp = [(0, 0, 0), (17, 0, 2), (18.5, 3, 0), (18.5, 30, 2), (16, 33, 0), (16, 38, 4), (15.2, 38.5, 4), (15.2, 41, 0), (16, 42, 0), (16, 64, 2), (14, 67, 0), (14, 71, 4), (13.3, 71.5, 4), (13.3, 74, 0), (14, 75, 0), (14, 98, 2), (12.2, 101, 0),
-        (12.2, 105, 4), (11.6, 105.5, 4), (11.6, 108, 0), (12.2, 109, 0), (12.2, 136, 2), (10.8, 139, 0), (10.6, 192, 2), (17.5, 195, 0), (17.5, 202, 2), (11.5, 203, 3), (11.5, 206, 0), (18, 207, 0), (18, 214, 2), (11.5, 215, 3), (11.5, 218, 0), (19, 219, 0), (20, 232, 2), (19, L, 2), (8.4, L, 3), (8.0, L - 60, 4), (0, L - 62, 4)]
-    cm = MB(); cm.lathe(cp, 48)
-    for i in range(8):
-        Mz = TL.rotz(45 * i); cm.box(Mz @ np.array([14.6, 0, 88]), (3.2, 3.4, 170), 0, Mz, .72); cm.box(Mz @ np.array([18.6, 0, 16]), (2.4, 6, 24), 1, Mz, .85)
-        for k in range(11): cm.box(Mz @ np.array([15.6 - .24 * k, 0, 36 + 13 * k]), (4, 5, 2.4), 2, Mz)
-    clap = C["clap"] = empty("clap", root); c = cm.obj("clapper", M, .3, 35, 2); c.parent = clap; C["clapm"] = c
-    # ---- core + iris
-    k = MB(); k.lathe([(29 * math.sin(a), -29 * math.cos(a), 0) for a in np.linspace(.001, math.pi - .001, 24)], 48); k = k.obj("coreS", [G["core"]], 0, 60); k.parent = root; k.location = (0, 0, 24); C["core"] = k
-    bl = MB(); n = 16; ang = np.radians(np.linspace(0, 58, 9)); o = np.stack([54 * np.cos(ang), 54 * np.sin(ang), ang * 0], 1); i_ = np.stack([17 * np.cos(ang * .7 + .5), 17 * np.sin(ang * .7 + .5), ang * 0], 1)
-    v = np.concatenate([o, i_, o + [0, 0, 1.4], i_ + [0, 0, 1.4]]); f = []
-    for q in range(8): f += [(q, q + 1, q + 10, q + 9), (q + 18, q + 27, q + 28, q + 19), (q, q + 18, q + 19, q + 1), (q + 9, q + 10, q + 28, q + 27)]
-    f += [(0, 9, 27, 18), (8, 26, 35, 17)]; v[:, 0] -= 54; bl.add(v, f, 0); bl = bl.obj("blade", M, .15, 35, 2); hide.append(bl); C["iris"] = []
-    for i in range(n): e = empty("ie", root); e.matrix_local = R("Z", 360 / n * i) @ T(54, 0, -5 + .16 * (i % 2)) @ R("X", 3); g = empty("ig", e); C["iris"].append(g); inst(bl, "ib", g, Matrix())
-    # ---- broken halos: curved armour with outward guns
-    hb = barrel(24, 1.0, 1.4, 3, 12).obj("haloGun", M, .06, 35, 2); hide.append(hb); C["halo"] = []
-    for (R0, Z0, ht, slots, gone, tx, ty) in ((168, 62, 15, 18, {2, 3, 8, 13}, 8, 3), (204, 112, 9, 22, {0, 1, 5, 6, 7, 12, 16, 17}, -11, 6)):
-        ax = empty("haloAx", root); ax.matrix_local = T(0, 0, Z0) @ R("X", tx) @ R("Y", ty); sp = empty("halo", ax); C["halo"].append(sp); st = 360 / slots
-        for i in range(slots):
-            if i in gone: continue
-            q = MB(); a0, a1 = st * i + rng.uniform(.4, 1.6), st * (i + 1) - rng.uniform(.4, 1.6); hz = ht * rng.uniform(.8, 1.1)
-            q.lathe([(R0 - 3, -hz / 2, 0), (R0 + 1.5, -hz / 2, 2), (R0 + 3, -hz * .3, 1), (R0 + 3, hz * .3, 2), (R0 + 1.5, hz / 2, 0), (R0 - 3, hz / 2, 2), (R0 - 4, hz * .3, 0), (R0 - 4, -hz * .3, 0), (R0 - 3, -hz / 2, 0)], 12, a0=a0, a1=a1)
-            for a in (a0, a1):
-                pr = [(R0 - 3, -hz / 2), (R0 + 1.5, -hz / 2), (R0 + 3, -hz * .3), (R0 + 3, hz * .3), (R0 + 1.5, hz / 2), (R0 - 3, hz / 2), (R0 - 4, hz * .3), (R0 - 4, -hz * .3)]
-                q.add([(r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z) for r, z in pr], [tuple(range(8))], 0)
-            for g in range(26):
-                a = rng.uniform(a0 + 1, a1 - 1); Mz = TL.rotz(a); q.box(Mz @ np.array([R0 + rng.choice([3.2, -4.2]), 0, rng.uniform(-hz * .28, hz * .28)]), (rng.uniform(.6, 2.6), rng.uniform(1, 6), rng.uniform(.8, 4)), int(rng.choice([0, 1, 2])), Mz)
-            q = q.obj("haloSeg", M, .15, 32, 2); q.parent = sp; Mj = T(0, 0, rng.uniform(-5, 5)) @ R("X", rng.uniform(-2, 2)); q.matrix_local = Mj
-            for g in np.linspace(a0 + 2.5, a1 - 2.5, 4 if ht > 10 else 3): inst(hb, "hg", sp, Mj @ R("Z", g) @ T(R0, 0, 0) @ R("Y", 90 + rng.uniform(-6, 14)))
-    for o in hide: bpy.data.objects.remove(o)
-    return C
-
-def pose(C, G, shot, t):
-    s = TL.state(shot, t); r = C["root"]; r.matrix_world = T(0, 0, s["z"]) @ R("Y", s["sway"] * .4) @ R("Z", s["yaw"]); C["ring"].rotation_euler.z = math.radians(s["ring"])
-    for g in C["tur"]: g.rotation_euler = (0, math.radians(90 - s["tur_el"]), 0)
-    ev = EVENTS.get(shot, {}); a = TL.petal_angle(s["petal"])
-    for i, g in enumerate(C["pet"]):
-        kick = sum(9 * math.exp(-(t - q) * 6) for q in ev.get(("pet", i), []) if 0 <= t - q < 1.0); g.rotation_euler = (0, math.radians(180 - a), 0); g.children[0].location = (0, 0, -min(kick, 12))
-    for i, g in enumerate(C["gat"]): g.rotation_euler.z = t * (22 if shot in ("volley", "under") else 1.2) + i
-    for i, g in enumerate(C["tur"]):
-        kick = sum(6 * math.exp(-(t - q) * 6) for q in ev.get(("tur", i), []) if 0 <= t - q < 1.0)
-        for c in g.children: c.location.z = -min(kick, 8)
-    for g in C["iris"]: g.rotation_euler.z = math.radians(lerp_(2, -74, s["iris"]))
-    C["halo"][0].rotation_euler.z = math.radians(s["halo1"]); C["halo"][1].rotation_euler.z = math.radians(s["halo2"])
-    inv = R("Z", -s["yaw"]); C["clap"].matrix_local = inv @ T(0, 0, TL.Z_CLAP) @ R("Z", s["clap_az"]) @ R("Y", 180 - s["clap"]) @ T(0, 0, -s["recoil"])
-    G["core"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 26 * s["core"]; G["vent"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 9 * s["vent"]
-    return s
-def lerp_(a, b, t): return a + (b - a) * t
-EVENTS = {}
-def load_events(shot):
-    d = {}
-    for e in TL.volleys(shot): d.setdefault((e["kind"], e["idx"]), []).append(e["t0"])
-    EVENTS[shot] = d
 
 # ------------------------------------------------------------------ drowned towers
 def city_materials():
@@ -301,7 +169,7 @@ def build_city():
 # ------------------------------------------------------------------ setup
 def setup(samples=32, w=TL.W, h=TL.H):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = "CYCLES"; c = sc.cycles; c.device = "CPU"; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .03
-    c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"; c.denoising_quality = "FAST"
     c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 0; c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False; c.sample_clamp_indirect = 6; c.blur_glossy = .6
     sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.render.resolution_percentage = 100; sc.render.use_persistent_data = True; sc.render.threads_mode = "AUTO"
     sc.view_settings.view_transform = "Raw"; sc.view_layers[0].use_pass_z = True
