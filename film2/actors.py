@@ -43,7 +43,7 @@ class Cast:
             if not os.path.exists(fn):
                 import bpy
                 bpy.ops.wm.read_factory_settings(use_empty=True); g = WD.make(WD.Field(b), who); np.savez(fn, g=np.array([g], object))
-            s.g[who] = np.load(fn, allow_pickle=True)["g"][0]; s.c[who] = {k: Cycle(PP.Clip(f"{A}/bvh/{n}.bvh"), b) for k, n in (("walk", "35_01" if who == "mara" else "07_01"), ("run", "09_01" if who == "mara" else "09_05"))}
+            s.g[who] = WD.tidy(np.load(fn, allow_pickle=True)["g"][0], b); s.c[who] = {k: Cycle(PP.Clip(f"{A}/bvh/{n}.bvh"), b) for k, n in (("walk", "35_01" if who == "mara" else "07_01"), ("run", "09_01" if who == "mara" else "09_05"))}
         s.h = {w: {d: HD.Hand(*s.g[w]["skin"][:2], s.b[w].J, d) for d in ("Left", "Right")} for w in s.b}; s.pose = {}; s.fist = {}
         for w in s.h:
             for h in s.h[w].values(): q = h.v[h.ids]; a = (q - h.w) @ h.fwd; k = .54 if w == "mara" else .40; m = (a > .20 * h.L) & (a < .36 * h.L); c = q[m].mean(0); h.hp = np.percentile((q[m] - c) @ h.palm, 80); h.pc = c + h.fwd * (k - .28) * h.L; h.rest = np.stack([h.fwd, np.cross(h.palm, h.fwd), h.palm], 1)

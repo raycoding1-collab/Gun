@@ -27,7 +27,7 @@ class Wreck:
             else: o = bpy.data.objects.new("crater", s.rm[i % 7]); link(o); o.location = (x, y, ST.DECK - .05); o.scale = (S * .55, S * .5, .14); s.W.append((o, t0))
             nd = s.ND if abs(x) < 18 and y > -150 else 4
             for j in range(nd):
-                sz = .16 + .75 * r.random() ** 3.2; o = bpy.data.objects.new("debris", s.rm[int(r.integers(10))]); link(o); o.scale = (sz, sz * r.uniform(.6, 1), sz * r.uniform(.5, .9)); d = r.normal(0, 1, 3); d[2] = abs(d[2]) * .9 + .3; d /= np.linalg.norm(d); v = d * r.uniform(4, 17) / (1 + sz) + np.array([-np.sign(x) * (6 if wall else 0), 0, 0]); s.D.append((o, t0 + .02, X + r.normal(0, .3, 3) + [-np.sign(x) * .5 if wall else 0, 0, .4], v, r.normal(0, 7, 3), sz))
+                sz = .16 + .75 * r.random() ** 3.2; q_ = int(r.integers(10)); sz = min(sz, .30) if q_ > 6 else sz; o = bpy.data.objects.new("debris", s.rm[q_]); link(o); o.scale = (sz, sz * r.uniform(.6, 1), sz * r.uniform(.5, .9)); d = r.normal(0, 1, 3); d[2] = abs(d[2]) * .9 + .3; d /= np.linalg.norm(d); v = d * r.uniform(4, 17) / (1 + sz) + np.array([-np.sign(x) * (6 if wall else 0), 0, 0]); s.D.append((o, t0 + .02, X + r.normal(0, .3, 3) + [-np.sign(x) * .5 if wall else 0, 0, .4], v, r.normal(0, 7, 3), sz))
         s.T, s.tower = s.shatter(tower, con), tower
     def shatter(s, ob, con):
         """cut the real tower mesh into uneven blocks along floors and bays"""
@@ -71,7 +71,7 @@ class Wreck:
                 M = np.array(o.matrix_world)[:3, :3]; lo = float((s.hull(o.data) @ M[2]).min()); heap = max(0, 1 - abs(p[1] - FX.FALL["y"]) / 24) * (p[0] > -4); o.matrix_world.translation = Vector((p[0], p[1], ST.DECK - .15 - lo + heap * c["r"] * c["pile"] * 1.6))
 class Lamps:
     """a fixed pool of real lights that follows the brightest events"""
-    def __init__(s, n=12): s.O = []; [s.O.append(bpy.data.objects.new("evl", bpy.data.lights.new("evl", "POINT"))) or link(s.O[-1]) for _ in range(n)]
+    def __init__(s, n=20): s.O = []; [s.O.append(bpy.data.objects.new("evl", bpy.data.lights.new("evl", "POINT"))) or link(s.O[-1]) for _ in range(n)]
     def update(s, L):
         for i, o in enumerate(s.O):
             o.hide_render = i >= len(L)

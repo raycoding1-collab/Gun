@@ -84,7 +84,15 @@ def lbs(v, w, J, W, P, i):
         m = w[:, k] > 1e-4
         if m.any(): o[m] += w[m, k, None] * ((v[m] - J[b]) @ W[b][i].T + P[b][i])
     return o
-def preroll(body, W, P, n=16, hold=6, base=None):
+def tidy(garm, body):
+    """trim scraps hanging below the coat's hem, and let the shoulders carry the coat so it never hangs from its collar"""
+    if "coat" not in garm: return garm
+    v, f, w, pin = garm["coat"]; pin = np.array(pin, float); cnt = {}
+    for q in f:
+        for i in range(len(q)): e = (min(q[i], q[(i + 1) % len(q)]), max(q[i], q[(i + 1) % len(q)])); cnt[e] = cnt.get(e, 0) + 1
+    b = np.unique([e for e, k in cnt.items() if k == 1]); hem = np.median(v[b[v[b, 2] < body.J["Hips"][2] + .1], 2]); low = v[:, 2] < hem - .012; f = [q for q in f if not low[list(q)].any()]; used = np.zeros(len(v), bool); used[np.unique([i for q in f for i in q])] = True; pin[~used] = 1.
+    sh = (body.J["LeftArm"][2] + body.J["RightArm"][2]) / 2; k = (body.J["Head"][2] - body.J["Hips"][2]) / .58; aw = w[:, [ix[a + b_] for a in ("Left", "Right") for b_ in ("Arm", "ForeArm", "Hand")]].sum(1); yoke = np.clip((v[:, 2] - (sh - .055 * k)) / (.075 * k), 0, 1) * np.clip((.9 - aw) / .3, 0, 1); pin = np.maximum(pin, (.62 + .36 * np.clip((v[:, 2] - sh - .01 * k) / (.03 * k), 0, 1)) * yoke); return dict(garm, coat=(v, f, w, pin))
+def preroll(body, W, P, n=26, hold=16, base=None):
     """ease from the rest pose into the clip so cloth starts clean"""
     e = np.linspace(0, 1, n)**2 * (3 - 2 * np.linspace(0, 1, n)); W2, P2 = {}, {}
     for b in B: W2[b] = np.concatenate([Slerp([0, 1], Ro.from_matrix(np.stack([np.eye(3) if base is None else base, W[b][0]])))(e).as_matrix(), np.repeat(W[b][:1], hold, 0), W[b]])
@@ -95,11 +103,11 @@ def preroll(body, W, P, n=16, hold=6, base=None):
     for b in B: P2[b][m:] = P[b]
     return W2, P2, m
 def pc2(path, a): open(path, "wb").write(struct.pack("<12siiffi", b"POINTCACHE2\0", 1, a.shape[1], 1., 1., a.shape[0]) + a.astype("<f4").tobytes())
-def simulate(body, garm, W, P, skip, tmp, tag, wind=0., shock=()):
+def simulate(body, garm, W, P, skip, tmp, tag, wind=0., shock=(), shrink=-.05):
     """two passes: trousers over the body, then coat and hood over body plus finished trousers. Arms steer sleeves by pinning, never by collision.
     returns name -> (frames, verts, 3); shock = [(frame, strength, (dx, dy, dz))] gusts"""
     import bpy
-    n = len(P["Hips"]); sc = bpy.context.scene; sc.render.fps = 24; sc.frame_start, sc.frame_end = 1, n; sc.gravity = (0, 0, -9.81); res = {}; skinned = lambda v, w: np.stack([lbs(v, w, body.J, W, P, i) for i in range(n)]); arm = body.w[:, [ix[a + b] for a in ("Left", "Right") for b in ("Arm", "ForeArm", "Hand")]].sum(1); keep = [q for q in body.f if arm[list(q)].max() < .45]
+    n = len(P["Hips"]); sc = bpy.context.scene; sc.render.fps = 24; sc.frame_start, sc.frame_end = 1, n; sc.gravity = (0, 0, -9.81); res = {}; skinned = lambda v, w: np.stack([lbs(v, w, body.J, W, P, i) for i in range(n)]); arm = body.w[:, [ix[a + b] for a in ("Left", "Right") for b in ("Arm", "ForeArm", "Hand")]].sum(1); hd = body.w[:, ix["Head"]]; keep = [q for q in body.f if arm[list(q)].max() < .45 and hd[list(q)].max() < .35]                    # the chin must not trap the collar
     def cached(nm, v, f, a): p = f"{tmp}/{tag}_{nm}.pc2"; pc2(p, a); me = bpy.data.meshes.new(nm); me.from_pydata(v.tolist(), [], f); o = bpy.data.objects.new(nm, me); sc.collection.objects.link(o); m = o.modifiers.new("mc", "MESH_CACHE"); m.cache_format = "PC2"; m.filepath = p; m.frame_start = 1; m.forward_axis, m.up_axis = "POS_Y", "POS_Z"; return o
     def solid(nm, v, f, a, th): o = cached(nm, v, f, a); o.modifiers.new("col", "COLLISION"); o.collision.thickness_outer = th; o.collision.cloth_friction = 10; return o
     base = {k: skinned(v, w) for k, (v, f, w, pin) in garm.items()}; bodyA = skinned(body.v, body.w)
@@ -110,10 +118,12 @@ def simulate(body, garm, W, P, skip, tmp, tag, wind=0., shock=()):
             e = bpy.data.objects.new("wind", None); sc.collection.objects.link(e); obs.append(e); bpy.context.view_layer.objects.active = e; bpy.ops.object.select_all(action="DESELECT"); e.select_set(True); bpy.ops.object.forcefield_toggle(); e.field.type = "WIND"; e.field.noise = 2.5
         for nm in names:
             v, f, w, pin = garm[nm]; o = cached(nm, v, f, base[nm]); obs.append(o); aw = w[:, [ix[a + b] for a in ("Left", "Right") for b in ("Arm", "ForeArm", "Hand")]].sum(1); pin = np.maximum(pin, np.clip((aw - .45) / .4, 0, 1) * .34) if nm == "coat" else pin; g = o.vertex_groups.new(name="pin"); [g.add([int(i)], float(pin[i]), "REPLACE") for i in np.flatnonzero(pin > .001)]; m = o.modifiers.new("cloth", "CLOTH"); q, k = m.settings, m.collision_settings
-            q.quality = 9; q.mass = .32; q.tension_stiffness = q.compression_stiffness = 18; q.shear_stiffness = 6; q.bending_stiffness = 1.4 if nm == "coat" else .7; q.tension_damping = q.compression_damping = 6; q.air_damping = 1.5; q.vertex_group_mass = "pin"; q.pin_stiffness = 1.; q.shrink_min = -.05 if nm == "coat" else -.07; k.distance_min = .003 if nm == "trousers" else .009; k.collision_quality = 4; k.use_self_collision = False; m.point_cache.frame_start, m.point_cache.frame_end = 1, n; cl[nm] = (o, [])
+            q.quality = 9; q.mass = .32; q.tension_stiffness = q.compression_stiffness = 18; q.shear_stiffness = 6; q.bending_stiffness = 1.4 if nm == "coat" else .7; q.tension_damping = q.compression_damping = 6; q.air_damping = 1.5; q.vertex_group_mass = "pin"; q.pin_stiffness = 1.; q.shrink_min = shrink if nm == "coat" else -.07; k.distance_min = .003 if nm == "trousers" else .009; k.collision_quality = 4; k.use_self_collision = False; m.point_cache.frame_start, m.point_cache.frame_end = 1, n; cl[nm] = (o, [])
         for i in range(1, n + 1):
+            for o in obs:
+                if o.name.startswith("c_"): o.collision.cloth_friction = 0. if i < skip - 5 else 10. * min((i - skip + 6) / 6, 1)      # slides freely into place, then grips
             if wind or shock:
-                gu = wind * (1 + .5 * np.sin(i * .21) + .3 * np.sin(i * .57)); d = np.array([.25, -1., .1]); 
+                gu = min(max((i - skip + 10) / 10, 0), 1) * wind * (1 + .5 * np.sin(i * .21) + .3 * np.sin(i * .57)); d = np.array([.25, -1., .1]); 
                 for fr, st, dr in shock: k_ = i - (fr + skip); gu, d = (st * np.exp(-k_ / 4.), np.array(dr, float)) if 0 <= k_ < 14 else (gu, d)
                 from mathutils import Vector; e.field.strength = float(gu); e.rotation_mode = "QUATERNION"; e.rotation_quaternion = Vector(d).to_track_quat("Z", "Y")
             sc.frame_set(i); dg = bpy.context.evaluated_depsgraph_get()
