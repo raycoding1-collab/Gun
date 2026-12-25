@@ -109,6 +109,6 @@ gaps = {}
 for shot in (a.shots.split(",") if a.shots else ST.NAMES):
     n = ST.LEN[shot]; fr = [int((n - 1) * (i + .5) / a.n) for i in range(a.n)] if a.n else range(0, n, a.step)
     for i in fr:
-        fn = f"{a.out}/r{int(ST.start(shot) * 24) + i:05d}_{shot}.png"
+        fn = f"{a.out}/r{ST.frame(shot) + i:05d}_{shot}.png"
         if not os.path.exists(fn): gaps[shot] = np.nanmax([gaps.get(shot, 0), frame(shot, i / 24, fn)])
     print(shot, len(fr), "frames, %.0fs so far, hand gap %.3f" % (time.time() - t0, gaps.get(shot, float("nan"))), flush=True)

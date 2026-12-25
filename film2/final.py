@@ -31,7 +31,7 @@ for _m in EM: slit_eye(_m)
 def four_eyes(g):
     """they open one after another, each with a hard strike of light"""
     z = ST.start('gaze')
-    for k, m in enumerate(EM): q = g - (z + .75 + .46 * k); GM.emi(m, 13 * (.010 * ST.ss(37, 40, g) + (0 if q < 0 else 1 + 2.2 * math.exp(-q * 7))))
+    for k, m in enumerate(EM): q = g - (z + .75 + .46 * k); GM.emi(m, 4.6 * (.028 * ST.ss(37, 40, g) + (0 if q < 0 else 1 + 2.2 * math.exp(-q * 7))))
 _c = 28.; GM.pose(C, G, "rise", _c); bpy.context.view_layer.update(); _r = np.array(C["root"].matrix_world.translation); _E = []
 for _o in bpy.data.objects:
     _p = _o
@@ -141,5 +141,5 @@ J = []
 if a.at: J += [(k.split(":")[0], float(k.split(":")[1])) for k in a.at.split(",")]
 if a.frames: J += [ST.locate(i) for i in range(*map(int, a.frames.split(":")))]
 for s, t in J:
-    fid = int(round((ST.start(s) + t) * 24)); fn = f"{a.out}/f{fid:05d}_{s}.npz"
+    fid = ST.frame(s, t); fn = f"{a.out}/f{fid:05d}_{s}.npz"
     if not os.path.exists(fn): frame(s, t, fid, fn)

@@ -29,4 +29,4 @@ def finish(img, z, shot, t, fid, vel=None):
 if __name__ == "__main__":
     os.makedirs(sys.argv[2], exist_ok=True)
     for f in sorted(glob.glob(sys.argv[1] + "/f*.npz")):
-        b = os.path.basename(f)[:-4]; fid, shot = int(b[1:6]), b[7:]; d = np.load(f); im = finish(d["img"], d["z"], shot, fid / 24 - ST.start(shot), fid, d["v"].astype("f4") if "v" in d else None); cv2.imwrite(f"{sys.argv[2]}/{b}.png", im[..., ::-1]); l = (im / 255.)**2.2 @ [.2126, .7152, .0722]; print(b, "mean %.3f  white %.2f%%  black %.2f%%" % (l.mean(), 100 * (cv2.blur(im.min(-1).astype('f4'), (5, 5)) >= 232).mean(), 100 * (im.max(-1) <= 2).mean()))
+        b = os.path.basename(f)[:-4]; fid, shot = int(b[1:6]), b[7:]; d = np.load(f); im = finish(d["img"], d["z"], shot, fid / 24 + ST.T0 - ST.start(shot), fid, d["v"].astype("f4") if "v" in d else None); cv2.imwrite(f"{sys.argv[2]}/{b}.png", im[..., ::-1]); l = (im / 255.)**2.2 @ [.2126, .7152, .0722]; print(b, "mean %.3f  white %.2f%%  black %.2f%%" % (l.mean(), 100 * (cv2.blur(im.min(-1).astype('f4'), (5, 5)) >= 232).mean(), 100 * (im.max(-1) <= 2).mean()))

@@ -2,9 +2,11 @@
 World: metres, Z up. Sea is +Y, city is -Y, quay edge y=0, pier runs out along x=0. Every camera until the tower looks toward +Y, so left and right never flip."""
 import numpy as np, math
 FPS, W, H = 24, 1920, 804
-SHOTS = [("city", 6), ("pier", 6), ("birds", 5), ("stop", 4), ("rise", 8), ("shadow", 4), ("eye", 3), ("blackout", 4), ("ascent", 8), ("unfold", 6), ("gaze", 4), ("face", 4), ("hands", 3), ("volley", 3), ("wide", 6), ("run", 4), ("side", 4), ("tower", 5), ("dust", 4), ("found", 4), ("end", 5)]
-NAMES = [n for n, _ in SHOTS]; LEN = {n: s * FPS for n, s in SHOTS}; TOTAL = sum(LEN.values())
-def start(n): return sum(LEN[m] for m in NAMES[:NAMES.index(n)]) / FPS
+SHOTS = [("city", 5), ("pier", 5), ("birds", 4), ("stop", 3.5), ("rise", 8), ("shadow", 4), ("eye", 3), ("blackout", 4), ("ascent", 8), ("unfold", 5), ("gaze", 4), ("face", 4), ("hands", 2.5), ("volley", 3), ("wide", 5), ("run", 3), ("side", 3.5), ("tower", 5), ("dust", 3), ("found", 3.5), ("end", 4)]
+T0 = 3.5                                                                    # story time of the first picture; the rise starts at 21 s on this clock whatever the opening does
+NAMES = [n for n, _ in SHOTS]; LEN = {n: int(s * FPS) for n, s in SHOTS}; TOTAL = sum(LEN.values())
+def start(n): return T0 + sum(LEN[m] for m in NAMES[:NAMES.index(n)]) / FPS
+def frame(n, t=0.): return int(round((start(n) - T0 + t) * FPS))             # picture number in the film
 def locate(f):
     for n in NAMES:
         if f < LEN[n]: return n, f / FPS
@@ -16,12 +18,12 @@ SUN_EL, SUN_AZ = 15.0, 88.0
 def sun_dir(): e, a = math.radians(SUN_EL), math.radians(SUN_AZ); return V(math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))
 DECK, PIER_END, EYE = 3.0, 168.0, 1.52
 CLOCK = dict(shadow=25.0, eye=27.3)                                        # these two cut back a few seconds so we see the shadow arrive
-CLOCK["wide"] = sum(s for n, s in SHOTS[:NAMES.index("volley")]) - .2                          # the first volley again, seen from a kilometre away
+CLOCK["wide"] = start("volley") - .2                          # the first volley again, seen from a kilometre away
 def clock(shot, t): return CLOCK.get(shot, start(shot)) + t
 # ---------------------------------------------------------------- the creature: one continuous performance over film time g
 RISE = 30.0
 def where(g):
-    zl = -250 + RISE * (g - start("rise")); s = 38.0; z = 330 - s * math.log1p(math.exp(min((330 - zl) / s, 40))); br = ss(40, 48, g); bk = ss(start('dust') - .5, start('end') + .5, g); return V(20 * ss(34, 50, g) - 8 * bk, 760 - 470 * ss(33, 51, g) + 170 * bk, z + br * 4 * math.sin(g * .55) - 150 * bk)
+    zl = -250 + RISE * (g - start("rise")); s = 38.0; z = 330 - s * math.log1p(math.exp(min((330 - zl) / s, 40))); br = ss(40, 48, g); bk = ss(start('dust') - .5, start('end') + 2.6, g); return V(20 * ss(34, 50, g) - 8 * bk, 760 - 470 * ss(33, 51, g) + 170 * bk, z + br * 4 * math.sin(g * .55) - 150 * bk)
 def state(g):
     """same fields as the first film's creature rig"""
     v, r, tw, en = start("volley"), start("run"), start("tower"), start("end"); z0 = start("gaze"); p = where(g); fire = 1.0 if v + .02 < g < en - 1 else 0.0; kick = math.exp(-(g - v) * 2.2) if g > v else 0
@@ -35,7 +37,7 @@ def people(shot, t):
     if shot in ("unfold", "gaze", "face", "hands"): return dict(mara=(V(-.42, -74, DECK), 0, "stand", t), ilo=(V(.34, -73.8, DECK), 0, "stand", t))
     if shot == "wide": return dict(mara=(V(-.42, -82, DECK), 180, "run", t), ilo=(V(.34, -81.6, DECK), 180, "run", t))
     if shot == "volley": return dict(mara=(V(-.42, -74 - 3.3 * max(t - 1.1, 0), DECK), 180 * ss(.6, 1.3, t), "stand" if t < 1.1 else "run", max(t - 1.1, 0)), ilo=(V(.34, -73.8 - 3.3 * max(t - 1.2, 0), DECK), 180 * ss(.7, 1.4, t), "stand" if t < 1.2 else "run", max(t - 1.2, 0)))
-    if shot in ("run", "side"): t = t + (4 if shot == "side" else 0); y = -86 - 3.3 * t; return dict(mara=(V(-.34, y, DECK), 180, "run", t), ilo=(V(.24 if shot == "side" else .29, y + (.60 if shot == "side" else .16), DECK), 180, "run", t))
+    if shot in ("run", "side"): t = t + (4 if shot == "side" else 1); y = -86 - 3.3 * t; return dict(mara=(V(-.34, y, DECK), 180, "run", t), ilo=(V(.24 if shot == "side" else .29, y + (.60 if shot == "side" else .16), DECK), 180, "run", t))
     if shot == "tower": y = -118 - 3.3 * min(t, 2.0); return dict(mara=(V(-.34, y, DECK), 180, "run" if t < 2 else "stand", min(t, 2)), ilo=(V(.29, y + .16, DECK), 180, "run" if t < 2 else "stand", min(t, 2)))
     if shot == "dust": return dict(mara=(V(-.5, -126, DECK), 180, "stumble", t), ilo=(V(.5 + .5 * ss(1, 2.5, t), -125.4 + 1.6 * ss(1.0, 2.6, t), DECK), 180, "stumble", t))
     if shot == "found": return dict(mara=(V(-.75 + .62 * ss(1.0, 2.6, t), -127.9, DECK), 60, "stand", t), ilo=(V(.55, -127.3, DECK), 200, "stand", t))
@@ -68,18 +70,18 @@ def camera(shot, t):
     if shot == "blackout": return V(-10, 186, 4.6), V(6, -60, 34), 30, 0, 0, 0
     if shot == "ascent":
         k = kite(shot, t); q = ss(.2, 2.8, t); a = V(.2, 153.6, DECK + 1.3); b = k + V(9, -27, lerp(5, -13, ss(1.5, 4, t))); return a * (1 - q) + b * q, lerp(V(.6, 175, DECK + 3.2), V(c[0], c[1], k[2] + 22 - 60 * ss(6, 8, t)), q), lerp(32, 24, q), lerp(0, 5, ss(2, 6, t)) - 4 * ss(6, 8, t), .3 + .5 * q, 0
-    if shot == "unfold": return V(1.3, -79.5, DECK + 1.35), V(c[0] * .6, c[1], lerp(14, 372, ss(.6, 5.4, t))), 24, 0, .3, 0
+    if shot == "unfold": return V(1.3, -79.5, DECK + 1.35), V(c[0] * .6, c[1], lerp(14, 372, ss(.5, 4.7, t))), 24, 0, .3, 0
     if shot == "hands": h = HAND + V(-.02, -73.9, DECK); return h + V(.10, lerp(-.80, -.70, u), -.34), h + V(-.02, 1.0, .235), 24, 0, .22, 0
-    if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 98 - 12 * e), 44, 0, .35, 0
+    if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 106 - 12 * e), 37, 0, .35, 0
     if shot == "face": e = ss(-.5, 4.5, t); return m + V(.36 - .12 * e, lerp(1.36, 1.16, e), 1.49), m + V(.015, .10, 1.515), 85, 0, .30, 0
-    if shot == "wide": e = ss(-1, 7, t); return V(lerp(930, 900, e), lerp(424, 398, e), 12 + 3 * e), V(-13, lerp(52, 40, e), 218), 18, 0, .25, 0
+    if shot == "wide": e = ss(-1, 7, t); return V(lerp(930, 900, e), lerp(424, 398, e), 12 + 3 * e), V(-13, lerp(52, 40, e), 262), 16.5, 0, .25, 0
     if shot == "volley": k = ss(.26, .72, t); return V(1.0, -78.6 + 1.0 * ss(.05, .5, t), DECK + 1.1), V(4, 60, DECK + lerp(92, lerp(34, 26, u), k)), lerp(18, 24, k), 0, 1.0 + 3.0 * math.exp(-max(t - .04, 0) * 2.5) * (t > .04), 0
     if shot == "run": return V(1.5 + .3 * math.sin(t), m[1] - 4.4 - .7 * math.sin(t * .8), DECK + 1.15), V(-.1, m[1] + 14, DECK + 3.6 + 1.0 * math.sin(t * .9)), 26, 2 * math.sin(t * 1.3), 2.0, 2.9
     if shot == "side": y = lerp(m[1], i[1], .5) - .15 + .45 * math.sin(t * 1.1 + .4); return V(3.55 - .25 * math.sin(t * .9), y - .35, DECK + 1.12), V(-.2, y + .25 + .3 * math.sin(t * 1.4), DECK + 1.18), 27, 1.5 * math.sin(t * 1.7), 2.2, 2.9
     if shot == "tower": k = ss(.26, .80, t); a = V(-.1, m[1] + 8, DECK + 1.4); b = V(9, m[1] - 70, DECK + 34); d = ss(2.35, 3.35, t); b = lerp(b, V(-3, m[1] - 70, DECK + 10.5), d); return V(1.7, m[1] + 5.0, DECK + lerp(.75, 1.05, d)), lerp(V(-8, m[1] - 14, DECK + 2), b, k), 24, -4 * k * (1 - d), 1.8, 2.9 if t < 2 else 0
     if shot == "dust": return V(lerp(.1, .3, u), m[1] - 1.7, DECK + 1.0), V(.15, m[1] + 1, DECK + .85), 40, 5 * math.sin(t * 1.1), 2.2, 0
     if shot == "found": return V(-.5, lerp(-131.6, -130.4, ss(0, 4, t)), DECK + 1.0), V(.55, -127.2, DECK + .72), 50, 0, .4, 0
-    e = ss(-.4, 5.2, t); y = lerp(-134.4, -141.5, e); return V(.35, y, DECK + .50), V(lerp(5, 8, e), 60, DECK + .5 + .305 * (60 - y)), lerp(21, 19, e), 0, .2, 0
+    e = ss(-.4, 4.3, t); y = lerp(-134.4, -141.5, e); return V(.35, y, DECK + .50), V(lerp(5, 8, e), 60, DECK + .5 + .305 * (60 - y)), lerp(21, 19, e), 0, .2, 0
 HAND, EYE_ILO = V(0, 0, .80), V(0, .10, 1.13)                                # set by the cast once bodies are loaded
 def hand(t, seed, f): r = np.random.default_rng(seed); ph = r.uniform(0, 6.28, 6); return sum(a * math.sin(6.283 * q * t + p) for a, q, p in zip((1, .55, .30, .16, .07), (.23, .61, 1.07, 1.9, 3.3), ph)) / 1.5
 _J = []
@@ -98,9 +100,9 @@ def basis(shot, t):
 def hits():
     """every impact near the camera: (time, x, y, height, size). Shared by picture and sound"""
     r = np.random.default_rng(12); v, n, w = start("volley"), start("run"), start("tower"); H = [(v + .04 + .06 * i, r.uniform(-15, 15), r.uniform(-52, -8) if i % 2 else r.uniform(-60, -30), r.uniform(0, 20), r.uniform(3, 6)) for i in range(14)]; g = v + 1
-    while g < w + 3: u = (g - v) / 14; y = -86 - 3.3 * (g - n) if g > n else -80; sd = r.choice([-1, 1]); H.append((g, sd * r.uniform(9, 17), y + r.uniform(6, 46) * (1 if r.random() < .8 else -.7), r.uniform(0, 14), r.uniform(2.5, 6))); g += lerp(.34, .13, u)
-    q, s0 = np.random.default_rng(8), start("side"); H += [(s0 + .10 + .42 * k + q.uniform(-.06, .06), -q.uniform(14, 16), -86 - 3.3 * (s0 + .42 * k - n) + q.uniform(.6, 6.5), q.uniform(2.5, 11), q.uniform(2.8, 4.8)) for k in range(9)]; O = []
-    for h in sorted(H): sh, t = locate(int(h[0] * FPS)); c = camera(sh, t)[0]; O.append((*h[:4], min(h[4], .27 * float(np.hypot(c[0] - h[1], c[1] - h[2])))))       # nothing bigger than a third of its distance to the lens
+    while g < w + 3: u = (g - v) / 14; y = -86 - 3.3 * (g - n + 1) if g > n else -80; sd = r.choice([-1, 1]); H.append((g, sd * r.uniform(9, 17), y + r.uniform(6, 46) * (1 if r.random() < .8 else -.7), r.uniform(0, 14), r.uniform(2.5, 6))); g += lerp(.34, .13, u)
+    q, s0 = np.random.default_rng(8), start("side"); H += [(s0 + .10 + .42 * k + q.uniform(-.06, .06), -q.uniform(14, 16), -86 - 3.3 * (s0 + .42 * k - n + 1) + q.uniform(.6, 6.5), q.uniform(2.5, 11), q.uniform(2.8, 4.8)) for k in range(8)]; O = []
+    for h in sorted(H): sh, t = locate(int((h[0] - T0) * FPS)); c = camera(sh, t)[0]; O.append((*h[:4], min(h[4], .27 * float(np.hypot(c[0] - h[1], c[1] - h[2])))))       # nothing bigger than a third of its distance to the lens
     return O
 if __name__ == "__main__":
     print("shots", len(SHOTS), "frames", TOTAL, "seconds", TOTAL / FPS); sd = sun_dir(); eye = V(.5, 157.9, DECK + EYE); el = lambda h, g: math.degrees(math.atan2(where(g)[2] + h - eye[2], where(g)[1] - eye[1]))

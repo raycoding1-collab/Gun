@@ -1,6 +1,6 @@
 """Solid damage: holes that stay in the walls, rubble that lands and lies there, and the tower as pieces with their own weight."""
 import bpy, bmesh, numpy as np, math, story as ST, fx2 as FX, world2 as W2
-from scene import MB, NT; from mathutils import Matrix, Vector, Quaternion, noise as mnoise
+from scene import MB, NT; from mathutils import Matrix, Euler, Vector, Quaternion, noise as mnoise
 link = lambda o: bpy.context.scene.collection.objects.link(o)
 def rock(name, seed, mats, sub=2, amp=.35):
     """a broken lump: hull of random corners, fine edges, crumbled surface"""
@@ -45,6 +45,11 @@ class Wreck:
                 hx.free()
             sl.free()
         src.free(); return P
+    def hull(s, me):
+        """the corners of a lump that can touch the ground"""
+        if not hasattr(s, "_h"): s._h = {}; r = np.random.default_rng(2); q = r.normal(0, 1, (160, 3)); s._q = q / np.linalg.norm(q, axis=1)[:, None]
+        if me.name not in s._h: V = np.array([v.co for v in me.vertices]); s._h[me.name] = V[np.unique((V @ s._q.T).argmax(0))]
+        return s._h[me.name]
     def update(s, shot, t):
         g = ST.start(shot) + t; tw = g - FX.TW; whole = tw < -1.2; s.tower.hide_render = not whole
         for o, t0 in s.W: o.hide_render = g < t0 + .03; o.color = (max(0, min(1, 1.3 - (g - t0) * .10)) if g > t0 else 0, 0, 0, 1)
@@ -54,11 +59,16 @@ class Wreck:
             zf = ST.DECK + sz * .22 + (.16 if abs(X[0]) > 11 else 0); tl = (v[2] + math.sqrt(max(v[2]**2 + 2 * 9.81 * (X[2] - zf), 0))) / 9.81
             if a < tl: p = X + v * a - np.array([0, 0, 4.905 * a * a]); ang = a
             else: b = a - tl; vz = min(abs(v[2] - 9.81 * tl) * .28, 3.2); th = 2 * vz / 9.81; k = .4 * (1 - math.exp(-b * 2.6)); p = X + v * (tl + k); p[2] = zf + (max(vz * b - 4.905 * b * b, 0) if b < th else 0); ang = tl + k
-            p[0] = max(min(p[0], 15.4), -15.4); o.location = p; o.rotation_euler = tuple(w * ang)
+            p[0] = max(min(p[0], 15.4), -15.4); o.rotation_euler = e_ = tuple(w * ang)
+            if a >= tl:                                                          # rests on its real lowest corner, a little sunk in
+                E = s.hull(o.data) * np.array(o.scale); lo = float((E @ np.array(Euler(e_).to_matrix())[2]).min()); k = min((a - tl) / .12, 1); up = p[2] - zf; p[2] = p[2] * (1 - k) + k * (ST.DECK + (.165 if abs(p[0]) > 11 else 0) - .02 - .05 * sz - lo + up)
+            o.location = p
         for o, c in s.T:
             o.hide_render = whole; [setattr(k, "hide_render", whole) for k in o.children]
             if whole: continue
             p, a, w = FX.chunk_pose(c, tw); o.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(-a, 4, "Y") @ Matrix(np.eye(3).tolist()).to_4x4() @ Quaternion(Vector(w).normalized() if np.linalg.norm(w) > 1e-6 else Vector((0, 0, 1)), float(np.linalg.norm(w))).to_matrix().to_4x4()
+            if tw > c["tb"] and abs(p[2] - ST.DECK - c["r"] * c["pile"]) < 1e-4:       # landed: on the street, or on the heap where the tower stood
+                M = np.array(o.matrix_world)[:3, :3]; lo = float((s.hull(o.data) @ M[2]).min()); heap = max(0, 1 - abs(p[1] - FX.FALL["y"]) / 24) * (p[0] > -4); o.matrix_world.translation = Vector((p[0], p[1], ST.DECK - .15 - lo + heap * c["r"] * c["pile"] * 1.6))
 class Lamps:
     """a fixed pool of real lights that follows the brightest events"""
     def __init__(s, n=12): s.O = []; [s.O.append(bpy.data.objects.new("evl", bpy.data.lights.new("evl", "POINT"))) or link(s.O[-1]) for _ in range(n)]
