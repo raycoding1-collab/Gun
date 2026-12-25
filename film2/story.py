@@ -29,18 +29,30 @@ def state(g):
     v, r, tw, en = start("volley"), start("run"), start("tower"), start("end"); z0 = start("gaze"); p = where(g); fire = 1.0 if v + .02 < g < en - 1 else 0.0; kick = math.exp(-(g - v) * 2.2) if g > v else 0
     return dict(z=p[2], yaw=0., wing=ss(start("unfold") + .3, start("gaze") + .4, g), aim=ss(start("hands") - .2, start("hands") + 1.3, g), ribs=ss(50, 55, g), jaw=.30 * ss(49, 54, g) + .55 * ss(z0 + 2.0, z0 + 3.7, g) + .15 * kick, core=.35 + 1.0 * ss(49, 56, g), eyes=.12 * ss(37, 40, g), head=lerp(26, 6, ss(42, 53, g)) + 11 * ss(z0 - .6, z0 + 1.7, g) + 12 * ss(en, en + 3, g), head_yaw=-14 * ss(en + .4, en + 3.4, g), gun=ss(r + 3, tw, g), charge=.8 * ss(z0 + 2.2, z0 + 3.9, g) + .5 * fire, recoil=0., sway=-3 * kick, t=g, fire=fire)
 # ---------------------------------------------------------------- people: position, heading (0 = facing the sea, 180 = facing the city), action
+def setoff(t, t0, dur):
+    """seconds' worth of travel when speed grows smoothly from nothing at t0 to full at t0 + dur"""
+    x = min(max((t - t0) / dur, 0), 1); return dur * (x ** 3 - x ** 4 / 2) + max(t - t0 - dur, 0)
+def slow(t, t1, dur): return t - setoff(t, t1 - dur / 2, dur)                 # full speed, then to rest, having travelled t1
+def doing(act): return act if isinstance(act, str) else (act[1] if act[2] > .5 else act[0])
+def hold(shot, t):
+    """how firmly they hold hands, 0 to 1. In the volley she lets go as she turns and takes his other hand"""
+    if shot in ("stop", "rise", "shadow", "eye", "blackout", "ascent", "dust"): return 0.
+    if shot == "volley": return float(1 - ss(.50, .85, t) + ss(1.32, 1.72, t))
+    return float(ss(2.2, 2.9, t)) if shot == "found" else 1.
+def look(shot, t): return lerp(0, 24, ss(1.5, 6, t)) if shot == "rise" else 26 if shot in ("shadow", "eye", "ascent") else 30 * ss(1, 5, t) if shot == "unfold" else 18 if shot == "end" else 0
+def tight(shot, t): return ss(.55, 1.05, t) * .8 + .2 if shot == "hands" else 1.
 def people(shot, t):
     y0, d = dict(city=(20, 1), pier=(62, 1), birds=(104, 1)).get(shot, (0, 1)); w = 1.15
     if shot in ("city", "pier", "birds"): y = y0 + w * t; return dict(mara=(V(-.42, y, DECK), 0, "walk", t), ilo=(V(.36, y + .15, DECK), 0, "walk", t))
-    if shot == "stop": return dict(mara=(V(-1.0, 152.5 + 1.0 * min(t, 2.6), DECK), 0, "walk" if t < 2.6 else "stand", min(t, 2.6)), ilo=(V(.55, 157.0 + .9 * min(t, .9), DECK), 0, "walk" if t < .9 else "stand", min(t, .9)))
+    if shot == "stop": a, b = slow(t, 2.6, .8), slow(t, .9, .7); return dict(mara=(V(-1.0, 152.5 + 1.0 * a, DECK), 0, ("stand", "walk", 1 - ss(2.25, 3.0, t), t, a, 0), t), ilo=(V(.55, 157.0 + .9 * b, DECK), 0, ("stand", "walk", 1 - ss(.60, 1.3, t), t, b, 0), t))
     if shot in ("rise", "shadow", "eye", "blackout", "ascent"): return dict(mara=(V(-.55, 157.2, DECK), 0, "stand", t), ilo=(V(.55, 157.9, DECK), 0, "stand", t))
     if shot in ("unfold", "gaze", "face", "hands"): return dict(mara=(V(-.42, -74, DECK), 0, "stand", t), ilo=(V(.34, -73.8, DECK), 0, "stand", t))
     if shot == "wide": return dict(mara=(V(-.42, -82, DECK), 180, "run", t), ilo=(V(.34, -81.6, DECK), 180, "run", t))
-    if shot == "volley": return dict(mara=(V(-.42, -74 - 3.3 * max(t - 1.1, 0), DECK), 180 * ss(.6, 1.3, t), "stand" if t < 1.1 else "run", max(t - 1.1, 0)), ilo=(V(.34, -73.8 - 3.3 * max(t - 1.2, 0), DECK), 180 * ss(.7, 1.4, t), "stand" if t < 1.2 else "run", max(t - 1.2, 0)))
+    if shot == "volley": q = lambda d: ("stand", "run", ss(.85 + d, 1.35 + d, t), t, setoff(t, .85 + d, .3), 12 * ss(.85 + d, 1.3 + d, t) * (1 - .75 * ss(1.6 + d, 2.6 + d, t))); return dict(mara=(V(-.42, -74 - 3.3 * setoff(t, .90, .8), DECK), 180 * ss(.50, 1.25, t), q(0), t), ilo=(V(.34, -73.8 - 3.3 * setoff(t, 1.0, .8), DECK), 180 * ss(.62, 1.40, t), q(.1), t))
     if shot in ("run", "side"): t = t + (4 if shot == "side" else 1); y = -86 - 3.3 * t; return dict(mara=(V(-.34, y, DECK), 180, "run", t), ilo=(V(.24 if shot == "side" else .29, y + (.60 if shot == "side" else .16), DECK), 180, "run", t))
-    if shot == "tower": y = -118 - 3.3 * min(t, 2.0); return dict(mara=(V(-.34, y, DECK), 180, "run" if t < 2 else "stand", min(t, 2)), ilo=(V(.29, y + .16, DECK), 180, "run" if t < 2 else "stand", min(t, 2)))
+    if shot == "tower": a = slow(t, 2.0, .9); y = -118 - 3.3 * a; q = lambda d: ("stand", "run", 1 - ss(1.70 + d, 2.45 + d, t), t, a, -7 * ss(1.6, 2.0, t) * (1 - ss(2.2, 2.9, t))); return dict(mara=(V(-.34, y, DECK), 180, q(0), t), ilo=(V(.29, y + .16, DECK), 180, q(.08), t))
     if shot == "dust": return dict(mara=(V(-.5, -126, DECK), 180, "stumble", t), ilo=(V(.5 + .5 * ss(1, 2.5, t), -125.4 + 1.6 * ss(1.0, 2.6, t), DECK), 180, "stumble", t))
-    if shot == "found": return dict(mara=(V(-.75 + .62 * ss(1.0, 2.6, t), -127.9, DECK), 60, "stand", t), ilo=(V(.55, -127.3, DECK), 200, "stand", t))
+    if shot == "found": return dict(mara=(V(-.75 + .62 * ss(1.0, 2.6, t), -127.9, DECK), 60, ("stand", "walk", .85 * ss(.9, 1.3, t) * (1 - ss(2.1, 2.7, t)), t, t * .8, 0), t), ilo=(V(.55, -127.3, DECK), 200, "stand", t))
     return dict(mara=(V(-.40, -131, DECK), 0, "stand", t), ilo=(V(.32, -130.9, DECK), 0, "stand", t))
 def kite(shot, t):
     """kite position; None when it is out of the story"""
@@ -50,7 +62,7 @@ def kite(shot, t):
     if shot == "stop": k = ss(.8, 3.4, t); return p + V(1.2, 6.2, lerp(5.3, 1.0, k)) + fl * .4 * (1 - k)
     if shot in ("rise", "eye", "blackout", "shadow"): return p + V(1.25, 2.3, .72) + .12 * fl
     if shot == "ascent":
-        c = where(g); u = ss(.5, 8.3, t); a = math.radians(lerp(-96, -22, u)); r = 152 - 40 * math.sin(math.pi * min(u * 1.05, 1)) ** 2; ring = V(c[0] + r * math.cos(a), c[1] + r * math.sin(a), lerp(8, c[2] + 238, u ** .92)); k = ss(.5, 3.4, t); return (p + V(1.25, 2.3, .9)) * (1 - k) + ring * k + fl * (1 + 1.6 * k)
+        c = where(g); u = ss(.5, 8.3, t); a = math.radians(lerp(-96, -60, u)); r = 152 - 40 * math.sin(math.pi * min(u * 1.05, 1)) ** 2; ring = V(c[0] + r * math.cos(a), c[1] + r * math.sin(a), lerp(8, c[2] + 238, u ** .92)); k = ss(.5, 3.4, t); return (p + V(1.25, 2.3, .9)) * (1 - k) + ring * k + fl * (1 + 1.6 * k)
     if shot == "end": return V(1.9 - .5 * t + .4 * math.sin(t * 2.1), -126.5 - .25 * t, DECK + 5.4 - .95 * t)
     return None
 # ---------------------------------------------------------------- camera: position, target, lens, roll, handheld amount, step rate
@@ -70,7 +82,7 @@ def camera(shot, t):
     if shot == "blackout": return V(-10, 186, 4.6), V(6, -60, 34), 30, 0, 0, 0
     if shot == "ascent":
         k = kite(shot, t); q = ss(.2, 2.8, t); a = V(.2, 153.6, DECK + 1.3); o = V(k[0] - c[0], k[1] - c[1], 0); o /= np.linalg.norm(o); up = ss(4.9, 7.7, t); d2 = V(-95, 95, 0) - k * [1, 1, 0]; d2 /= np.linalg.norm(d2); e = d2 * up - o * (1 - up); e /= np.linalg.norm(e); s_ = V(e[1], -e[0], 0); b = k - e * lerp(9.5, 9, up) + s_ * lerp(4, 2.5, up) + V(0, 0, lerp(-4, 9.5, ss(4.7, 6.3, t))); ax = V(c[0], c[1], 0)
-        b2 = ax * .42 + (k * [1, 1, 0]) * .58 + V(0, 0, k[2] + lerp(26, 6, ss(1.5, 4, t))); b2 = b2 * (1 - up) + (V(-95, 95, 150)) * up; return a * (1 - q) + b * q, lerp(V(.6, 175, DECK + 3.2), b2, q), lerp(32, 21, q), lerp(0, 6, ss(2, 6, t)) - 5 * ss(6, 8, t), .3 + .5 * q, 0
+        b2 = ax * .42 + (k * [1, 1, 0]) * .58 + V(0, 0, k[2] + lerp(26, 6, ss(1.5, 4, t))); b2 = b2 * (1 - up) + (V(-95, 95, 60) * .55 + (c + V(0, -60, 88)) * .45) * up; return a * (1 - q) + b * q, lerp(V(.6, 175, DECK + 3.2), b2, q), lerp(32, 21, q), lerp(0, 6, ss(2, 6, t)) - 5 * ss(6, 8, t), .3 + .5 * q, 0
     if shot == "unfold": return V(1.3, -79.5, DECK + 1.35), V(c[0] * .6, c[1], lerp(14, 372, ss(.5, 4.7, t))), 24, 0, .3, 0
     if shot == "hands": h = HAND + V(-.02, -73.9, DECK); return h + V(.10, lerp(-.80, -.70, u), -.34), h + V(-.02, 1.0, .235), 24, 0, .22, 0
     if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 106 - 12 * e), 37, 0, .35, 0

@@ -47,8 +47,11 @@ class FaceRig(EyeRig):
         up = shell * ss(80, 34, el) * (el > 1); dn = shell * ss(-75, -34, el) * (el <= 1); a = np.radians(k.get("wide", 0) * up + k.get("lowlid", 0) * dn); y2, z2 = y * np.cos(a) + z * np.sin(a), z * np.cos(a) - y * np.sin(a); d[:, 1] += y2 - y; d[:, 2] += z2 - z
         if wj is not None and k.get("jaw", 0): a = np.radians(k["jaw"]) * wj; py, pz = .055, -.030; yy, zz = y - py, z - pz; d[:, 1] += yy * np.cos(a) - zz * np.sin(a) * -1 - yy; d[:, 2] += zz * np.cos(a) + yy * np.sin(a) - zz
         return V + d
+    def neck(s, V):
+        """the scan's shoulders fold away inside the neck; the body's own neck and chest carry on below"""
+        z = s.V0[:, 2]; r = np.hypot(s.V0[:, 0] - s.mx, s.V0[:, 1] - .072); m = (z < -.150) | ((z < -.118) & (r > .078)); V = V.copy(); V[m] = [s.mx, .072, -.150]; return V
     def express(s, **k):
-        s.skin.data.vertices.foreach_set("co", s.act(s.V0, s.wj, **k).astype("f4").ravel()); s.skin.data.update(); s.TH[1].matrix_basis = Matrix.Translation((0, .055, -.030)) @ Matrix.Rotation(math.radians(k.get("jaw", 0)), 4, "X") @ Matrix.Translation((0, -.055, .030))
+        s.skin.data.vertices.foreach_set("co", s.neck(s.act(s.V0, s.wj, **k)).astype("f4").ravel()); s.skin.data.update(); s.TH[1].matrix_basis = Matrix.Translation((0, .055, -.030)) @ Matrix.Rotation(math.radians(k.get("jaw", 0)), 4, "X") @ Matrix.Translation((0, -.055, .030))
         for o in s.O:
             if o.name in s.rest and o.name != "eye_hair": o.data.position_data.foreach_set("vector", s.act(s.rest[o.name], None, **k).astype("f4").ravel()); o.data.update_tag()
     def scalp(s, r):
@@ -59,11 +62,11 @@ class FaceRig(EyeRig):
             q = C[:, j - 1] + D * (L / (m - 1))[:, None]; _, ix = K.query(q); nn = N[ix]; h = ((q - V[ix]) * nn).sum(1); q += nn * (lift * min(j / 4, 1) - h)[:, None] * np.where(h < lift * 2.5, 1, .25)[:, None]; dd = q - C[:, j - 1]; dd += np.array([-(q[:, 0] - s.mx) * .10, 0 * q[:, 0], -.0006 * ss(.03, .15, q[:, 1]) - 0 * q[:, 0]]).T * .4; D = dd / np.linalg.norm(dd, axis=1)[:, None]; C[:, j] = q
         t = np.linspace(0, 1, m); cen = np.stack([np.bincount(gi, C[:, j, a], 1300) / np.maximum(np.bincount(gi, minlength=1300), 1) for j in range(m) for a in range(3)], 1).reshape(1300, m, 3); C += (cen[gi] - C) * (t ** .8 * .55)[None, :, None]; loose = np.flatnonzero((P[:, 1] < -.005) & (P[:, 2] > .035)); NL = 46; loose = r.choice(loose, NL); g = r.integers(0, 14, NL); f0 = P[loose]; w = np.linspace(0, 1, m); xo = r.uniform(-.05, .05, 14)[g] + r.normal(0, .002, NL); ln = r.uniform(.045, .115, 14)[g] * r.uniform(.8, 1.05, NL); F = f0[:, None] + np.stack([(xo[:, None]) * w ** 1.3, -(.016 * np.sin(np.pi * np.clip(w * 1.15, 0, 1)) + .004) * np.ones((NL, 1)), -ln[:, None] * w ** 1.5 + .006 * np.sin(3.14 * w)], -1); s.hairobj("eye_hair", np.concatenate([C, F]), np.concatenate([np.full(n, .000050), np.full(NL, .000038)]), .985, .45); q = s.O.pop(); q.name = "eye_hair"; s.H = q
     def show(s, on): [setattr(o, "hide_render", not on) for o in s.O + [q for q, _ in getattr(s, "M", [])] + ([s.H] if hasattr(s, "H") else []) + getattr(s, "TH", [])]
-    def update(s, on, pos, scale=1., dart=(0, 0), pupil=.34, turn=math.pi, tilt=(0, 0), ex=None):
+    def update(s, on, pos, scale=1., dart=(0, 0), pupil=.34, turn=math.pi, tilt=(0, 0), ex=None, base=None):
         """pos = between the eyes; dart = gaze (her left, up) in degrees; tilt = head (pitch up, roll)"""
         s.show(on)
         if not on: return
-        s.root.matrix_world = Matrix.Translation(pos) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Translation((0, .085, -.105)) @ Matrix.Rotation(math.radians(-tilt[0]), 4, "X") @ Matrix.Rotation(math.radians(tilt[1]), 4, "Y") @ Matrix.Translation((0, -.085, .105)) @ Matrix.Scale(scale, 4) @ Matrix.Translation((-s.mx, 0, 0)); S = Matrix.Translation((s.mx, 0, 0)) @ Matrix.Diagonal((-1, 1, 1, 1)) @ Matrix.Translation((-s.mx, 0, 0)); g = lambda a: Matrix.Rotation(math.radians(a), 4, "Z") @ Matrix.Rotation(math.radians(-dart[1]), 4, "X"); off = {"eye_iris": Matrix.Translation(tuple(s.ic + [0, -.0006, 0])), "eye_cornea": Matrix.Translation(tuple(s.ic + [0, s.cy, 0])), "eye_white": Matrix.Identity(4)}
+        s.root.matrix_world = (base if base is not None else Matrix.Translation(pos) @ Matrix.Rotation(turn, 4, "Z")) @ Matrix.Translation((0, .085, -.105)) @ Matrix.Rotation(math.radians(-tilt[0]), 4, "X") @ Matrix.Rotation(math.radians(tilt[1]), 4, "Y") @ Matrix.Translation((0, -.085, .105)) @ Matrix.Scale(scale, 4) @ Matrix.Translation((-s.mx, 0, 0)); S = Matrix.Translation((s.mx, 0, 0)) @ Matrix.Diagonal((-1, 1, 1, 1)) @ Matrix.Translation((-s.mx, 0, 0)); g = lambda a: Matrix.Rotation(math.radians(a), 4, "Z") @ Matrix.Rotation(math.radians(-dart[1]), 4, "X"); off = {"eye_iris": Matrix.Translation(tuple(s.ic + [0, -.0006, 0])), "eye_cornea": Matrix.Translation(tuple(s.ic + [0, s.cy, 0])), "eye_white": Matrix.Identity(4)}
         for o in s.O[1:]: o.matrix_basis = g(dart[0]) @ off[o.name] if o.name in off else Matrix.Identity(4)
         for q, o in s.M: q.matrix_basis = S @ (g(-dart[0]) @ off[o.name] if o.name in off else Matrix.Identity(4))
         s.pn.outputs[0].default_value = pupil; s.express(**(ex or {}))

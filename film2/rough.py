@@ -84,7 +84,7 @@ def fallstate(t):
     for _ in range(int(max(t, 0) / dt_)): om += 1.5 * 9.81 / 118 * math.sin(th) * dt_ * 2.2; th = min(th + om * dt_, 1.5)
     return th
 def frame(shot, t, fn):
-    g = ST.start(shot) + t; cg = ST.clock(shot, t); day = 1 - ST.ss(27.2, 33.0, cg); adapt = 1 + .9 * ST.ss(31.6, 34.0, cg); gulls(shot, t); low = 1.9 * ST.ss(1.8, 5, t) if shot == "birds" else 1.9 if 17 <= g < 21 else 1.9 * (1 - ST.ss(21, 25, g)) if g < 29 else 0; SEA.location.z = -.3 - low; P = ST.people(shot, t); hold = shot not in ("stop", "rise", "shadow", "eye", "blackout", "ascent", "dust") and not (shot == "found" and t < 2.5); look = ST.lerp(0, 24, ST.ss(1.5, 6, t)) if shot == "rise" else 26 if shot in ("shadow", "eye", "ascent") else 30 * ST.ss(1, 5, t) if shot == "unfold" else 18 if shot == "end" else 0; o, gap = cast.pair(P, hold, look)
+    g = ST.start(shot) + t; cg = ST.clock(shot, t); day = 1 - ST.ss(27.2, 33.0, cg); adapt = 1 + .9 * ST.ss(31.6, 34.0, cg); gulls(shot, t); low = 1.9 * ST.ss(1.8, 5, t) if shot == "birds" else 1.9 if 17 <= g < 21 else 1.9 * (1 - ST.ss(21, 25, g)) if g < 29 else 0; SEA.location.z = -.3 - low; P = ST.people(shot, t); o, gap = cast.pair(P, ST.hold(shot, t), ST.look(shot, t))
     for w in o:
         for n, (v, f) in cast.mesh(w, o[w]).items(): setmesh(PO[w, n], v, f, CM.get((w, n)) or CM[n])
     W_, J_, R_, p_ = o["ilo"]; ey = cast.eye(); 

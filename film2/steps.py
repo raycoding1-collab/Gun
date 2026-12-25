@@ -8,7 +8,7 @@ if __name__ == "__main__":
         for i in range(-3, n + 3):
             t = min(max(i / F, 0), ST.LEN[shot] / 24 - 1e-3); P = ST.people(shot, t); o, _ = c.pair(P, False)
             for (w, d), q in tr.items(): W, J, R, p = o[w]; q.append(R @ J[d + "Foot"] + p)
-            for w in ("mara", "ilo"): act.setdefault(w, []).append(P[w][2])
+            for w in ("mara", "ilo"): act.setdefault(w, []).append(ST.doing(P[w][2]))
         for (w, d), q in tr.items():
             q = np.array(q); v = np.linalg.norm(np.gradient(q, axis=0), axis=1) * F; z = q[:, 2]; lo = np.percentile(z, 8); dn = (z < lo + .045) & (v < .55)
             for i in np.flatnonzero(dn[1:] & ~dn[:-1]) + 1:

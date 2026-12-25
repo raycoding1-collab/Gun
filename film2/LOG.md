@@ -41,3 +41,22 @@ Every attempt, pass or fail.
 - Throat gun shot, wet road, new car paint and glass: written, not yet seen in a picture.
 - Sound of the new shots: near-silence before the volley -66.4 dB, first volley -14.6 dB, 51.8 dB apart (A4.2 needs 20). True peak -1.67 dB. Measured only, not heard.
 - Grading of test f8 failed once because it loaded an older effects library; graded again with the right one.
+
+## Cut to 90 s, relit attack, new faces
+- B2.1: cut from 100 s to exactly 90 s (21 shots, 2,160 frames). The cut first pushed the devil's retreat to 58 m/s; slowed, top speed is now 49.4 m/s.
+- Sound meter and grader both assumed the film starts at story time 0. Fixed; it starts at 3.5 s.
+- FAIL, fixed: about 220 bricks and slabs hung 12 to 20 cm above the road. They now settle on their real lowest corner. Recheck: 0 floating in dust 2.0 s, found and end.
+- FAIL, fixed: street fires were being merged into muzzle flashes 400 m away and lost, which is why the dust wall was dark whatever I did. New merging, compared with the exact sum of all lights at 40 lights: tower .98 to 1.02, side .92 to .97, volley 1.00, run .72 to .93.
+- Relighting then burned the street white (volley, tower); fire and lamps cut to 11 to 20% of their old power and seen again: no more than 0.8% of any frame is pure white.
+- Run: devil was out of frame. Restaged low and wide so it hangs over the fleeing pair.
+- Ascent: FAIL as an unreadable dark mass. Rebuilt around the kite: pair, spine, furnace, teeth, eyes, then the city below. Works in grey. A horn crossed the face at the end; orbit shortened. Not yet seen at finished look.
+- Faces: Ilo now has the same acting face rig as Mara, reshaped to a child, and both ride the moving bodies in seven shots.
+- FAIL, fixed in code, not yet seen: the detailed heads carried a slab of shoulder skin through the collar.
+- FAIL, being fixed: raincoat and jacket torn upward in the run (up to 37 cm from the body). Cause: simulated in still air while moving 3 to 6 m/s, plus blast gusts far too strong.
+- Closest blasts to the pair: volley 13.0 m, wide 14.4, run 12.5, side 14.2, tower 14.5.
+
+## Snapping limbs, and clothes that stay whole
+- FAIL B1, found by measuring every joint in every frame: limbs jumped at each change of action. Worst: 118 degrees in one frame (Ilo's forearm as they swap hands in the volley), 124 (Mara's foot, stand to run), 90 (arms taking hold in "found"). They went from standing to full running speed in one frame.
+- Fixed with real transitions: speed builds over 0.8 s with a forward lean, she lets go as she turns and takes his other hand, they slow over 0.9 s before stopping. After: no limb in those shots moves faster than in steady running (38 degrees a frame at the ankle, toes aside); the arms in "found" 10.
+- Cloth now simulated in a frame that follows and turns with the wearer. Coat, worst 1% of points: volley Mara 33.7 to 8.0 cm from the fitted garment, volley Ilo 26.6 to 7.6, tower 10.0 to 7.0, stop 8.8 to 6.5. A last guard keeps cloth outside the body and the layer below. Seen: no holes in the 20 sample frames viewed.
+- Rough cut at 90 s complete with sound: 720 of 720 pictures.

@@ -4,7 +4,7 @@ import bpy, cv2, OpenEXR; from mathutils import Matrix, Vector
 ap = argparse.ArgumentParser(); ap.add_argument("assets"); ap.add_argument("out"); ap.add_argument("--at"); ap.add_argument("--frames"); ap.add_argument("--w", type=int, default=1920); ap.add_argument("--spp", type=int, default=40); ap.add_argument("--threads", type=int, default=0); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); T0 = time.time(); W, H = a.w, int(a.w * 804 / 1920) // 2 * 2
 import story as ST, actors as AC, wardrobe as WD, town, look as LK
 cast = AC.Cast(a.assets); _W, _J = cast.joints("ilo", "stand", 1., 26); _e = cast.b["ilo"]; ST.EYE_ILO = AC.rz(math.pi) @ (_W["Head"] @ (cast.eye() - _e.J["Head"]) + _J["Head"]); cast.pair(ST.people("hands", 1.)); ST.HAND = cast.mid - ST.V(-.02, -73.9, ST.DECK)
-bpy.ops.wm.read_factory_settings(use_empty=True); import timeline as TL, scene as S1, gravemouth as GM, world2 as W2; TL.state = lambda s, t: ST.state(t); from sea2 import Sea; import fx2 as FX, life as LF, wreck as WK, eye as EY, face as FC; sc = bpy.context.scene; link = sc.collection.objects.link
+bpy.ops.wm.read_factory_settings(use_empty=True); import timeline as TL, scene as S1, gravemouth as GM, world2 as W2; TL.state = lambda s, t: ST.state(t); from sea2 import Sea; import fx2 as FX, life as LF, wreck as WK, eye as EY, face as FC, child as CH, people as PP; sc = bpy.context.scene; link = sc.collection.objects.link
 # ---- volumetric engine
 LIB = ct.CDLL(os.environ.get("VOL2_SO", D0 + "/vol2.so")); F3, F2, fl = ct.c_float * 3, ct.c_float * 2, ct.c_float; SW, SH = 3000, 1400
 class P(ct.Structure): _fields_ = [("cam", F3), ("r", F3), ("u", F3), ("f", F3), ("tanx", fl), ("tany", fl), ("sun", F3), ("sunc", F3)] + [(n, fl) for n in ("time", "hole", "swirl", "fog", "cover", "flash")] + [("sr", F3), ("su", F3), ("smin", F2), ("smax", F2), ("amb", fl)] + [(n, ct.c_int) for n in ("w", "h", "sw", "sh", "nl", "np", "frame", "env")] + [("zen", F3), ("hor", F3), ("am", F3)] + [(n, fl) for n in ("glow", "disc", "dsmin", "veil", "rveil", "cx", "cy", "basez")]
@@ -19,7 +19,7 @@ _, cam, sun = S1.setup(a.spp, W, H); sc = bpy.context.scene; link = sc.collectio
 try: c_.denoising_quality = "HIGH"
 except Exception: pass
 if a.threads: sc.render.threads_mode = "FIXED"; sc.render.threads = a.threads
-G2, BLD, CARS = W2.build(); G = GM.materials(); C = GM.build(G); sea = Sea(); BOATS = LF.harbour(G2); GULLS = LF.Gulls(); CROWD = LF.Crowd(cast, a.assets); FO = next(o for o, b in BLD if b["kind"] == "fall"); ROAD = next(o for o in bpy.data.objects if o.name == "road"); FX.choose_towers(BLD); BASE = {i: BLD[i][0].matrix_world.copy() for i in FX.TOP}; WR = WK.Wreck(G2, FO); LAMP = WK.Lamps(); EYE = EY.EyeRig(a.assets); FACE = FC.FaceRig(a.assets); MEYE = np.array([0, .115, 1.527]); EM = []
+G2, BLD, CARS = W2.build(); G = GM.materials(); C = GM.build(G); sea = Sea(); BOATS = LF.harbour(G2); GULLS = LF.Gulls(); CROWD = LF.Crowd(cast, a.assets); FO = next(o for o, b in BLD if b["kind"] == "fall"); ROAD = next(o for o in bpy.data.objects if o.name == "road"); FX.choose_towers(BLD); BASE = {i: BLD[i][0].matrix_world.copy() for i in FX.TOP}; WR = WK.Wreck(G2, FO); LAMP = WK.Lamps(); EYE = EY.EyeRig(a.assets); FACE = FC.FaceRig(a.assets); KID = CH.ChildRig(a.assets); RIDE = ("hands", "volley", "run", "side", "tower", "dust", "found"); MEYE = np.array([0, .115, 1.527]); EM = []
 for _o in sorted((o for o in bpy.data.objects if o.name.split('.')[0] == 'eye' and o.type == 'MESH'), key=lambda o: o.name): _m = G['eye'].copy(); _o.data = _o.data.copy(); _o.data.materials.clear(); _o.data.materials.append(_m); EM.append(_m)
 def slit_eye(m):
     """a burning iris with a slit, not a light bulb"""
@@ -59,14 +59,14 @@ def cloth(shot, who):
     if (shot, who) not in CLOTH: CLOTH.clear() if len(CLOTH) > 3 else None; CLOTH[shot, who] = dict(np.load(fn)) if os.path.exists(fn) else None
     return CLOTH[shot, who]
 def place(shot, t):
-    p = ST.people(shot, t); hold = shot not in ("stop", "rise", "shadow", "eye", "blackout", "ascent", "dust") and not (shot == "found" and t < 2.5); o, gap = cast.pair(p, hold, look_up(shot, t), ST.ss(.55, 1.05, t) * .8 + .2 if shot == "hands" else 1., shot in ("city", "pier", "birds", "stop")); i = int(round(t * 24))
+    p = ST.people(shot, t); o, gap = cast.pair(p, ST.hold(shot, t), ST.look(shot, t), ST.tight(shot, t), shot in ("city", "pier", "birds", "stop")); i = int(round(t * 24))
     for w in o:
         m = cast.mesh(w, o[w]); cc = cloth(shot, w)
         for n, (v, f) in m.items():
+            if n == "skin" and (shot in RIDE or shot == "face" and w == "mara"): b_ = cast.b[w]; hm_ = cast.g[w]["skin"][2][:, PP.BONES.index("Head")] > .5; W_, J_, R_, q_ = o[w]; v = v.copy(); v[hm_] = R_ @ (W_["Head"] @ np.array([0, .02, .035]) + J_["Head"]) + q_                # the acting head takes over from the scanned one
             if cc is not None and n in cc: L_ = len(cc[n]) - 1; k = min(int(t * 24 + 1e-6), L_); k2 = min(k + 1, L_); e_ = min(max(t * 24 - k, 0), 1); v = (cc[n][k] / 16000. + cc["p"][k]) * (1 - e_) + (cc[n][k2] / 16000. + cc["p"][k2]) * e_
             v = v + [0, 0, .024]; me = PO[w, n].data; me.vertices.foreach_set("co", v.astype("f4").ravel()); me.update()
     W_, J_, R_, q = o["mara"]; X = ((HAIR - cast.b["mara"].J["Head"]) @ W_["Head"].T + J_["Head"]) @ R_.T + q + [0, 0, .024]; hc.position_data.foreach_set("vector", X.astype("f4").ravel()); hc.update_tag(); return o
-def look_up(shot, t): return ST.lerp(0, 24, ST.ss(1.5, 6, t)) if shot == "rise" else 26 if shot in ("shadow", "eye", "ascent") else 30 * ST.ss(1, 5, t) if shot == "unfold" else 18 if shot == "end" else 0
 kt = bpy.data.meshes.new("k"); n = 9; V, F = [], []
 for i in range(n):
     for j in range(n): u, v = i / (n - 1) * 2 - 1, j / (n - 1) * 2 - 1; x, z = (u - v) * .19, (u + v) * .29; V.append((x, .05 * (abs(x) / .38) - .035 * math.exp(-(x * x + z * z) * 12), z + .02))
@@ -88,7 +88,7 @@ for o in SO:
     names[me.name] = len(ms_); v = np.zeros(len(me.vertices) * 3, "f4"); me.vertices.foreach_get("co", v); me.calc_loop_triangles(); q = np.zeros(len(me.loop_triangles) * 3, "i4"); me.loop_triangles.foreach_get("vertices", q); vs.append(v); ts.append(q + nv); ms_.append(nt); mc.append(len(q) // 3); nv += len(v) // 3; nt += len(q) // 3
 geo = [np.concatenate(vs), np.concatenate(ts).astype("i4"), np.array(ms_, "i4"), np.array(mc, "i4")]; imesh = np.array([names[o.data.name] for o in SO], "i4"); print("ready %.0fs, %.2fM triangles, %d objects" % (time.time() - T0, nt / 1e6, len(SO)), flush=True)
 def pose(shot, t, g, c):
-    o = place(shot, t); do_kite(shot, t, o); ey_ = shot == "eye"; PO["ilo", "skin"].hide_render = ey_; PO["ilo", "hood"].hide_render = ey_; EYE.update(ey_, ST.people(shot, t)["ilo"][0] + ST.EYE_ILO, 1., (1.5 - 3 * ST.ss(.9, 1.0, t) + 1.2 * ST.ss(1.7, 1.78, t), 7 + 5 * ST.ss(.9, 1.0, t) + 3 * ST.ss(1.7, 1.78, t)), .25 + .17 * ST.ss(.5, 2.4, t)); fa_ = shot == "face"; PO["mara", "skin"].hide_render = fa_; HO.hide_render = fa_; ac = ST.acting(t); rs = ac.pop("rise"); m_ = ST.people(shot, t)["mara"][0]; FACE.update(fa_, m_ + MEYE + [0, 0, .024 + rs], 1., turn=math.pi, **ac); GM.pose(C, G, shot, c); four_eyes(c); w = ST.where(c); C["root"].matrix_world = Matrix.Translation((w[0], w[1], 0)) @ C["root"].matrix_world
+    o = place(shot, t); do_kite(shot, t, o); ey_ = shot == "eye"; PO["ilo", "skin"].hide_render = ey_; PO["ilo", "hood"].hide_render = ey_; EYE.update(ey_, ST.people(shot, t)["ilo"][0] + ST.EYE_ILO, 1., (1.5 - 3 * ST.ss(.9, 1.0, t) + 1.2 * ST.ss(1.7, 1.78, t), 7 + 5 * ST.ss(.9, 1.0, t) + 3 * ST.ss(1.7, 1.78, t)), .25 + .17 * ST.ss(.5, 2.4, t)); fa_ = shot == "face"; rd_ = RD[0] = shot in RIDE; HO.hide_render = fa_ or rd_; KID.update(rd_, None, CH.FIT["ilo"][1], base=CH.ride(o, "ilo", cast.b["ilo"]) if rd_ else None, **CH.feel(shot, "ilo", t)); ac = ST.acting(t); rs = ac.pop("rise"); m_ = ST.people(shot, t)["mara"][0]; FACE.update(True, None, 1., base=CH.ride(o, "mara", cast.b["mara"]), **CH.feel(shot, "mara", t)) if rd_ else FACE.update(fa_, m_ + MEYE + [0, 0, .024 + rs], 1., turn=math.pi, **ac); GM.pose(C, G, shot, c); four_eyes(c); w = ST.where(c); C["root"].matrix_world = Matrix.Translation((w[0], w[1], 0)) @ C["root"].matrix_world
     for ob, b in BLD: ob.color[0] = LK.power_at(b, g); ob.color[2] = .12 + min(.55, .16 * sum(1 for h in FX.HIT if h[0] < g and abs(h[2] - b["y"]) < 9 and h[1] * b["x"] > 0)) if abs(b["x"]) < 40 else .12
     ROAD.color[0] = ST.ss(ST.start("blackout"), ST.start("unfold"), g)
     for i in FX.TOP:
@@ -108,12 +108,12 @@ def actor_lights(shot, t, g):
     P_ = ST.people(shot, t); m = (P_["mara"][0] + P_["ilo"][0]) / 2 if shot != "face" else P_["mara"][0]; at = m + [0, .1, 1.5 if shot == "face" else 1.0]; h = ST.where(ST.clock(shot, t)) + [0, -30, 75]; d = h - at; d = d / np.linalg.norm(d); d = d * [1, 1, .80] + [-.82, 0, 0]; d /= np.linalg.norm(d)
     beat = 1 + .10 * math.sin(g * 6.6) + .05 * math.sin(g * 15.1); grow = (.55 + .75 * ST.ss(.2, 1.7, t)) if shot == "face" else 1.
     for o, e, v in ((KEYL, k * beat * grow, at + d * 3.0), (RIML, r, at + np.array([1.5, -2.1, 1.25]))): o.location = v; o.rotation_euler = (Vector(at) - Vector(v)).to_track_quat("-Z", "Y").to_euler(); o.data.energy = e
-MOV = []; VEL0 = {}
+MOV = []; VEL0 = {}; RD = [False]
 def snapshot():
     """where everything is a hundredth of a second away"""
     bpy.context.view_layer.update(); S = {}
     for o in bpy.data.objects:
-        if o.type in ("MESH", "CURVES") and not o.hide_render and not o.name.startswith(("ocean", "eye_")): S[o.name] = np.array(o.matrix_world, "f8")
+        if o.type in ("MESH", "CURVES") and not o.hide_render and not o.name.startswith("ocean") and (RD[0] or not o.name.startswith("eye_")): S[o.name] = np.array(o.matrix_world, "f8")
     V = {k: np.empty(len(o.data.vertices) * 3, "f4") for k, o in PO.items()}; [o.data.vertices.foreach_get("co", V[k]) for k, o in PO.items()]; return S, V
 def speeds(snap, k):
     """travel in metres while the shutter is open, written on each object and on each point of the actors' clothes and skin"""

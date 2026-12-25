@@ -1,4 +1,5 @@
 """Clothes: garments grown around a body as distance fields, remeshed to quads, skinned, then simulated as cloth."""
+import os, time
 import numpy as np, os, struct
 from scipy.spatial import cKDTree
 from scipy.ndimage import distance_transform_edt as edt, gaussian_filter
@@ -103,11 +104,57 @@ def preroll(body, W, P, n=26, hold=16, base=None):
     for b in B: P2[b][m:] = P[b]
     return W2, P2, m
 def pc2(path, a): open(path, "wb").write(struct.pack("<12siiffi", b"POINTCACHE2\0", 1, a.shape[1], 1., 1., a.shape[0]) + a.astype("<f4").tobytes())
-def simulate(body, garm, W, P, skip, tmp, tag, wind=0., shock=(), shrink=-.05):
+def iron(a, f, pin=None, k=3.0):
+    """take out single-point dimples (a vertex caught on the body underneath) and the finest jitter, keep the folds. a = (frames, verts, 3)"""
+    from scipy.sparse import coo_matrix
+    E = np.unique(np.sort(np.array([(q[i], q[(i + 1) % len(q)]) for q in f for i in range(len(q))]), 1), axis=0); n = a.shape[1]; i, j = np.concatenate([E, E[:, ::-1]]).T; c = np.bincount(i, minlength=n); L = coo_matrix((1. / np.maximum(c[i], 1), (i, j)), (n, n)).tocsr(); ok = (c > 2)[:, None]; b = np.empty_like(a)
+    cnt = {}
+    for q in f:
+        for m in range(len(q)): e = (min(q[m], q[(m + 1) % len(q)]), max(q[m], q[(m + 1) % len(q)])); cnt[e] = cnt.get(e, 0) + 1
+    rim = np.zeros(n, bool); rim[np.unique([e for e, m in cnt.items() if m == 1])] = True; ok &= ~rim[:, None]
+    for t in range(len(a)):
+        v = a[t].astype(float)
+        for _ in range(4): d = L @ v - v; m = np.linalg.norm(d, axis=1); ref = np.maximum(np.median(m), L @ m); w = np.clip((m / (ref * 1.35 + 1e-9) - 1) * 2, 0, 1)[:, None] * ok; v = v + .85 * w * d
+        for _ in range(2): v = v + .50 * ok * (L @ v - v); v = v - .52 * ok * (L @ v - v)
+        b[t] = v
+    return b
+TT = [time.time()]
+def follow(h, sig=7., pad=40):
+    """a smooth path that travels with the wearer at the wearer's own speed, from a standing start or a running one"""
+    k = np.arange(1, pad + 1)[:, None]; a, b = (h[3] - h[0]) / 3, (h[-1] - h[-4]) / 3; e = np.concatenate([h[0] - a * k[::-1], h, h[-1] + b * k]); g = np.exp(-.5 * (np.arange(-3 * int(sig), 3 * int(sig) + 1) / sig) ** 2); g /= g.sum(); p = np.stack([np.convolve(e[:, i], g, "same") if i < 2 else 0 * e[:, 2] for i in range(3)], 1)[pad:pad + len(h)]; return p - p[-1] + h[-1] * [1, 1, 0]
+def turning(w, sig=2.5):
+    """the wearer's heading, smoothed, as rotations about the vertical: a coat turns with its wearer"""
+    a = np.unwrap(np.arctan2(w[:, 0, 1], -w[:, 1, 1])); g = np.exp(-.5 * (np.arange(-8, 9) / sig) ** 2); g /= g.sum(); a = np.convolve(np.pad(a, 8, mode="edge"), g, "valid"); a = a - a[0]; c, s_, o, l = np.cos(a), np.sin(a), 0 * a, 0 * a + 1; return np.stack([np.stack([c, -s_, o], 1), np.stack([s_, c, o], 1), np.stack([o, o, l], 1)], 1)
+def normals(v, T):
+    n = np.zeros_like(v); c = np.cross(v[T[:, 1]] - v[T[:, 0]], v[T[:, 2]] - v[T[:, 0]]); [np.add.at(n, T[:, i], c) for i in range(3)]; return n / (np.linalg.norm(n, axis=1)[:, None] + 1e-12)
+def tris(f): return np.array([(q[0], q[i], q[i + 1]) for q in f for i in range(1, len(q) - 1)])
+def outward(v, T):
+    """+1 if the surface's faces already point out of the volume, -1 if they point in"""
+    return np.sign(np.einsum("ij,ij->i", v[T[:, 0]], np.cross(v[T[:, 1]], v[T[:, 2]])).sum()) or 1.
+def guard(a, ref, f, low, inner, gap=.007, out=.13, side=.075, inw=.006):
+    """cloth may swing out and slide, but never sinks through what it covers. a, ref = (frames, verts, 3) simulated and fitted cloth; low = 0..1 freedom per vertex; inner = [(verts per frame, tris)]"""
+    T = tris(f); sg = outward(ref[0] - ref[0].mean(0), T); inn = [(q, t, outward(q[0] - q[0].mean(0), t)) for q, t in inner]; b = np.empty_like(a); lo, ls = (.35 + .65 * low) * out, (.4 + .6 * low) * side; soft = lambda m, l: np.where(m < .6 * l, m, l * (.6 + .4 * np.tanh((m / l - .6) / .4)))
+    from scipy.sparse import coo_matrix
+    E = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0); I, J_ = np.concatenate([E, E[:, ::-1]]).T; N_ = len(low); deg = np.maximum(np.bincount(I, minlength=N_), 1); L = coo_matrix((1. / deg[I], (I, J_)), (N_, N_)).tocsr()
+    for t in range(len(a)):
+        n = normals(ref[t], T) * sg; d = a[t] - ref[t]; h = (d * n).sum(1); s_ = d - n * h[:, None]; m = np.linalg.norm(s_, axis=1); h = np.where(h > 0, soft(np.maximum(h, 0), lo), -soft(np.maximum(-h, 0), inw)); v = ref[t] + n * h[:, None] + s_ * (soft(m, ls) / (m + 1e-9))[:, None]
+        r0 = np.linalg.norm(ref[t][I] - ref[t][J_], axis=1) + 1e-6; sr = abs(np.linalg.norm(v[I] - v[J_], axis=1) / r0 - 1); w = np.clip((np.bincount(I, sr, N_) / deg - .30) / .30, 0, 1)                # tangled where edges are far from their own length
+        for _ in range(5): w = np.maximum(w, (L @ w) * 1.05).clip(0, 1)
+        for _ in range(3): w = L @ w
+        d = v - ref[t]; ds = d
+        for _ in range(24): ds = .4 * ds + .6 * (L @ ds)
+        v = ref[t] + d * (1 - w[:, None]) + ds * w[:, None]
+        for q, tq, sq in inn:
+            nq = normals(q[t], tq) * sq; K = cKDTree(q[t])
+            for _ in range(2): dd, i = K.query(v, k=3, distance_upper_bound=.09); ok = np.isfinite(dd[:, 0]); i = np.where(np.isfinite(dd), i, i[:, :1])[ok]; w = 1 / (np.where(np.isfinite(dd[ok]), dd[ok], 9) + .002); w /= w.sum(1)[:, None]; c, nn = (q[t][i] * w[..., None]).sum(1), (nq[i] * w[..., None]).sum(1); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-9; e = gap - ((v[ok] - c) * nn).sum(1); v[ok] += nn * np.clip(e, 0, .06)[:, None]
+        b[t] = v
+    return b
+def simulate(body, garm, W, P, skip, tmp, tag, wind=0., shock=(), shrink=-.05, hold=0.):
     """two passes: trousers over the body, then coat and hood over body plus finished trousers. Arms steer sleeves by pinning, never by collision.
     returns name -> (frames, verts, 3); shock = [(frame, strength, (dx, dy, dz))] gusts"""
     import bpy
-    n = len(P["Hips"]); sc = bpy.context.scene; sc.render.fps = 24; sc.frame_start, sc.frame_end = 1, n; sc.gravity = (0, 0, -9.81); res = {}; skinned = lambda v, w: np.stack([lbs(v, w, body.J, W, P, i) for i in range(n)]); arm = body.w[:, [ix[a + b] for a in ("Left", "Right") for b in ("Arm", "ForeArm", "Hand")]].sum(1); hd = body.w[:, ix["Head"]]; keep = [q for q in body.f if arm[list(q)].max() < .45 and hd[list(q)].max() < .35]                    # the chin must not trap the collar
+    n = len(P["Hips"]); path, Rz = follow(P["Hips"]), turning(W["Hips"]); fast = float(np.linalg.norm(path[-1] - path[0]) / max(n - 1, 1) * 24); P = {k: np.einsum("nji,nj->ni", Rz, v - path) for k, v in P.items()}; W = {k: np.einsum("nji,njk->nik", Rz, v) for k, v in W.items()}                    # travel with the wearer: still air must not strip a runner
+    sc = bpy.context.scene; sc.render.fps = 24; sc.frame_start, sc.frame_end = 1, n; sc.gravity = (0, 0, -9.81); res = {}; skinned = lambda v, w: np.stack([lbs(v, w, body.J, W, P, i) for i in range(n)]); arm = body.w[:, [ix[a + b] for a in ("Left", "Right") for b in ("Arm", "ForeArm", "Hand")]].sum(1); hd = body.w[:, ix["Head"]]; keep = [q for q in body.f if arm[list(q)].max() < .45 and hd[list(q)].max() < .35]                    # the chin must not trap the collar
     def cached(nm, v, f, a): p = f"{tmp}/{tag}_{nm}.pc2"; pc2(p, a); me = bpy.data.meshes.new(nm); me.from_pydata(v.tolist(), [], f); o = bpy.data.objects.new(nm, me); sc.collection.objects.link(o); m = o.modifiers.new("mc", "MESH_CACHE"); m.cache_format = "PC2"; m.filepath = p; m.frame_start = 1; m.forward_axis, m.up_axis = "POS_Y", "POS_Z"; return o
     def solid(nm, v, f, a, th): o = cached(nm, v, f, a); o.modifiers.new("col", "COLLISION"); o.collision.thickness_outer = th; o.collision.cloth_friction = 10; return o
     base = {k: skinned(v, w) for k, (v, f, w, pin) in garm.items()}; bodyA = skinned(body.v, body.w)
@@ -117,7 +164,7 @@ def simulate(body, garm, W, P, skip, tmp, tag, wind=0., shock=(), shrink=-.05):
         if wind or shock:
             e = bpy.data.objects.new("wind", None); sc.collection.objects.link(e); obs.append(e); bpy.context.view_layer.objects.active = e; bpy.ops.object.select_all(action="DESELECT"); e.select_set(True); bpy.ops.object.forcefield_toggle(); e.field.type = "WIND"; e.field.noise = 2.5
         for nm in names:
-            v, f, w, pin = garm[nm]; o = cached(nm, v, f, base[nm]); obs.append(o); aw = w[:, [ix[a + b] for a in ("Left", "Right") for b in ("Arm", "ForeArm", "Hand")]].sum(1); pin = np.maximum(pin, np.clip((aw - .45) / .4, 0, 1) * .34) if nm == "coat" else pin; g = o.vertex_groups.new(name="pin"); [g.add([int(i)], float(pin[i]), "REPLACE") for i in np.flatnonzero(pin > .001)]; m = o.modifiers.new("cloth", "CLOTH"); q, k = m.settings, m.collision_settings
+            v, f, w, pin = garm[nm]; o = cached(nm, v, f, base[nm]); obs.append(o); aw = w[:, [ix[a + b] for a in ("Left", "Right") for b in ("Arm", "ForeArm", "Hand")]].sum(1); pin = np.maximum(pin, np.clip((aw - .45) / .4, 0, 1) * .34) if nm == "coat" else pin; pin = np.maximum(pin, hold * (np.clip((v[:, 2] - body.J["Hips"][2] + .02) / .16, .25, 1) if nm == "coat" else 2.4)) if hold else pin; g = o.vertex_groups.new(name="pin"); [g.add([int(i)], float(pin[i]), "REPLACE") for i in np.flatnonzero(pin > .001)]; m = o.modifiers.new("cloth", "CLOTH"); q, k = m.settings, m.collision_settings
             q.quality = 9; q.mass = .32; q.tension_stiffness = q.compression_stiffness = 18; q.shear_stiffness = 6; q.bending_stiffness = 1.4 if nm == "coat" else .7; q.tension_damping = q.compression_damping = 6; q.air_damping = 1.5; q.vertex_group_mass = "pin"; q.pin_stiffness = 1.; q.shrink_min = shrink if nm == "coat" else -.07; k.distance_min = .003 if nm == "trousers" else .009; k.collision_quality = 4; k.use_self_collision = False; m.point_cache.frame_start, m.point_cache.frame_end = 1, n; cl[nm] = (o, [])
         for i in range(1, n + 1):
             for o in obs:
@@ -125,12 +172,18 @@ def simulate(body, garm, W, P, skip, tmp, tag, wind=0., shock=(), shrink=-.05):
             if wind or shock:
                 gu = min(max((i - skip + 10) / 10, 0), 1) * wind * (1 + .5 * np.sin(i * .21) + .3 * np.sin(i * .57)); d = np.array([.25, -1., .1]); 
                 for fr, st, dr in shock: k_ = i - (fr + skip); gu, d = (st * np.exp(-k_ / 4.), np.array(dr, float)) if 0 <= k_ < 14 else (gu, d)
-                from mathutils import Vector; e.field.strength = float(gu); e.rotation_mode = "QUATERNION"; e.rotation_quaternion = Vector(d).to_track_quat("Z", "Y")
+                from mathutils import Vector; e.field.strength = float(gu); e.rotation_mode = "QUATERNION"; e.rotation_quaternion = Vector(Rz[i - 1].T @ d).to_track_quat("Z", "Y")
+            if os.environ.get("CLOTHLOG"): print(names[0], i, round(time.time() - TT[0], 1), flush=True); TT[0] = time.time()
             sc.frame_set(i); dg = bpy.context.evaluated_depsgraph_get()
             for nm, (o, L) in cl.items(): ev = o.evaluated_get(dg); me = ev.to_mesh(); a = np.empty(len(me.vertices) * 3, "f4"); me.vertices.foreach_get("co", a); ev.to_mesh_clear(); L.append(a.reshape(-1, 3))
         for nm, (o, L) in cl.items(): res[nm] = np.stack(L)
         for o in obs: bpy.data.objects.remove(o)
-    return {k: (res[k] if k in res else base[k])[skip:] for k in garm}
+    ok = arm < .2; kp = [q for q in body.f if ok[list(q)].all() and hd[list(q)].max() < .3]; bod = (bodyA[skip:], tris(kp)); u = {}
+    for k in ("trousers", "coat", "hood"):
+        if k not in res: continue
+        v, f, w, pin = garm[k]; hz = body.J["Hips"][2]; aw = w[:, [ix[p + q] for p in ("Left", "Right") for q in ("Arm", "ForeArm", "Hand")]].sum(1); low = np.clip((hz + .12 - v[:, 2]) / .22, 0, 1) if k == "coat" else np.full(len(v), .25); inner = [bod] if k == "trousers" else [bod, (u["trousers"], tris(garm["trousers"][1]))] if k == "coat" and "trousers" in u else []
+        u[k] = iron(guard(iron(res[k][skip:], f), base[k][skip:], f, low, inner), f)
+    return {k: np.einsum("nij,nvj->nvi", Rz[skip:], u.get(k, base[k][skip:])) + path[skip:, None] for k in garm}
 def poke(outer, inner, f_outer):
     """worst depth (cm) and share of inner vertices that sit outside the outer garment where it covers them"""
     v = outer; F = np.array([q for q in f_outer if len(q) == 4]); c = v[F].mean(1); nr = np.cross(v[F[:, 2]] - v[F[:, 0]], v[F[:, 3]] - v[F[:, 1]]); nr /= np.linalg.norm(nr, axis=1)[:, None] + 1e-12; ctr = v[:, :2].mean(0); s = np.sign(np.sum(nr[:, :2] * (c[:, :2] - ctr), 1).mean()); d, i = cKDTree(c).query(inner); sd = s * np.sum((inner - c[i]) * nr[i], 1); lat = np.sqrt(np.maximum(d**2 - sd**2, 0)); m = (sd > .001) & (sd < .05) & (lat < .010); return 100 * (sd[m].max() if m.any() else 0), 100 * m.mean()

@@ -18,6 +18,14 @@ class Cycle:
         x = (t * s.fps * ((speed / s.speed) if speed else 1)) % s.L; i = s.a + int(x); f = x - int(x); g = lambda A, i: A[i] * (1 - f) + A[i + 1] * f; w = max(0, (x - (s.L - s.m)) / max(s.m, 1)); w = w * w * (3 - 2 * w); W, P = {}, {}
         for b in B: M = g(s.W[b], i) * (1 - w) + (g(s.W[b], i - s.L) if w > 0 else 0) * w; W[b] = s.R @ orth(M)
         h = lambda i, x: g(s.P["Hips"], i) - s.P["Hips"][s.a] * [1, 1, 0] - s.D * x / s.L; q = h(i, x) * (1 - w) + (h(i - s.L, x - s.L) if w > 0 else 0) * w; P["Hips"] = s.R @ q; return fk(s.body, W, P["Hips"])
+def mix(A, C, w):
+    """part of the way from one rotation to another, along the shortest turn"""
+    if w <= 0 or w >= 1: return A if w <= 0 else C
+    D = A.T @ C; a = math.acos(min(max((np.trace(D) - 1) / 2, -1), 1))
+    if a < 1e-5: return A
+    x = np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]]); n = np.linalg.norm(x)
+    if n < 1e-6: return orth(A * (1 - w) + C * w)
+    return A @ HD.rodr(x / n, np.array([a * w]))[0]
 def fk(body, W, hip):
     P = {"Hips": hip}
     for b in B[1:]: P[b] = P[PP.PAR[b]] + W[PP.PAR[b]] @ (body.J[b] - body.J[PP.PAR[b]])
@@ -56,6 +64,10 @@ class Cast:
         m = PP.Body(s.A + "/man.npz"); hip = m.J["LeftUpLeg"][2]; f = lambda p: np.array([p[0], p[1], p[2] * .9 if p[2] < hip else p[2] - hip + hip * .9]); c = f(m.J["Head"]); k = 1.27 / (c[2] + (f(m.v[m.v[:, 2].argmax()])[2] - c[2]) * 1.24); return (c + (f(np.array([.033, -.122, 1.574])) - c) * 1.24) * k
     def joints(s, who, act, t, look=0.):
         b = s.b[who]
+        if not isinstance(act, str):                                          # between two actions: every joint travels, and the body leans into it
+            p, q, w, tp, tq, lean = act; (W0, P0), (W1, P1) = s.joints(who, p, tp, look), s.joints(who, q, tq, look); W = {k: mix(W0[k], W1[k], w) for k in B}; h = P0["Hips"] * (1 - w) + P1["Hips"] * w
+            if lean: c_, s_ = math.cos(math.radians(lean)), math.sin(math.radians(lean)); L = np.array([[1, 0, 0], [0, c_, -s_], [0, s_, c_]]); W = {k: L @ v for k, v in W.items()}
+            return fk(b, W, h)
         if act == "stand": return stand(b, t, 0 if who == "mara" else 2, look)
         return s.c[who]["run" if act in ("run", "stumble") else "walk"].pose(t, s.SPEED[act])
     def pair(s, P, hold=True, look=0., tight=1., kite=False):
@@ -64,7 +76,8 @@ class Cast:
         for who in ("mara", "ilo"): p, hd, act, t = P[who]; W, J = s.joints(who, act, t, look); W, J = dict(W), dict(J); out[who] = [W, J, rz(math.radians(180 - hd)), p]
         gap = np.nan; east = "mara" if P["mara"][0][0] > P["ilo"][0][0] else "ilo"; side = {}
         for who in out: W, J, R, p = out[who]; q = 1 if who != east else -1; side[who] = max(("Left", "Right"), key=lambda k: q * (R @ J[k + "Arm"])[0])
-        if hold:
+        hold = float(hold)
+        if hold > 0:
             sh = {w: out[w][2] @ out[w][1][side[w] + "Arm"] + out[w][3] for w in out}; a, c = sh["mara"], sh["ilo"]; mid = np.array([(a[0] * .40 + c[0] * .60), (a[1] + c[1]) / 2, min(a[2] - .60, c[2] - .12)]); Rm = out["mara"][2]; F = Rm @ np.array([0, -1., 0]); E = np.array([c[0] - a[0], c[1] - a[1], 0]); E -= F * (E @ F); E /= np.linalg.norm(E); U = np.array([0, 0, 1.]); n = F * .95 - E * .30; n /= np.linalg.norm(n); sep = .002 + .030 * (1 - tight); base = {w: ({k: v.copy() for k, v in out[w][0].items()}, {k: v.copy() for k, v in out[w][1].items()}) for w in out}
             for it in range(9):
                 miss = []
@@ -73,6 +86,11 @@ class Cast:
                 if gap < .0005: break
                 mid = mid - (miss[0] + miss[1]) * .9
             s.pose["mara"][side["mara"]] = HD.mixp(HD.OPEN, HD.WRAP, tight); s.pose["ilo"][side["ilo"]] = HD.mixp(HD.RELAX, HD.CLING, tight)
+            if hold < 1:                                                      # reaching for, or letting go of, the hand
+                gap = np.nan
+                for who in out:
+                    d = side[who]; W, J = out[who][:2]; b = s.b[who]; s.pose[who][d] = HD.mixp(HD.RELAX, s.pose[who][d], hold)
+                    for k in ("Arm", "ForeArm", "Hand"): W[d + k] = mix(base[who][0][d + k], W[d + k], hold); J[d + k] = J[PP.PAR[d + k]] + W[PP.PAR[d + k]] @ (b.J[d + k] - b.J[PP.PAR[d + k]])
         if kite:
             W, J, R, p = out["ilo"]; o = "Left" if side["ilo"] == "Right" else "Right"; sx = np.sign(J[o + "Arm"][0]); c = J[o + "Arm"] + np.array([sx * .015, -.235, -.075]); s.lay("ilo", W, J, o, np.array([-sx * .55, -.45, .70]), np.array([-sx * .75, .45, -.2]), c); s.pose["ilo"][o] = HD.FIST; h = s.h["ilo"][o]; s.fist["ilo"] = R @ (W[o + "Hand"] @ (h.pc - h.w + h.palm * .012) + J[o + "Hand"]) + p
         return out, gap
