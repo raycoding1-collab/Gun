@@ -20,6 +20,21 @@ def chunk_pose(c, t):
     p, a = at(c["tb"]); q0, _ = at(c["tb"] - .02); v = (p - q0) / .02 * .92 + c["v"]; q = t - c["tb"]; zf = D + c["r"] * c["pile"]; zq = p[2] + v[2] * q - .5 * GR * q * q
     if zq < zf: ql = (v[2] + math.sqrt(max(v[2]**2 + 2 * GR * (p[2] - zf), 0))) / GR; sl = 1 - math.exp(-(q - ql) * 5); return p + np.array([v[0], v[1], 0]) * (ql + .10 * sl) * [1, 1, 0] + np.array([0, 0, zf - p[2]]), a, c["w"] * (ql + .06 * sl)
     return p + v * q - .5 * GR * q * q * UP, a, c["w"] * q
+OUTL = {}
+def outline(c, al):
+    """how far from its middle the creature breaks the surface, at story time c in direction al: a table made once, smooth in time, so a burst of water stays where it was thrown up"""
+    if not OUTL:
+        from scipy.ndimage import gaussian_filter
+        cs = np.arange(19., 49., .25); an = np.linspace(-np.pi, np.pi, 25); G_ = np.full((len(cs), 25), 17.)
+        for n, q in enumerate(cs):
+            s = ST.state(q); w = ST.where(q); F = TL.feathers(s); b, d, l = (np.array([f[k] for f in F]) for k in (0, 1, 2)); p = np.concatenate([EMIT] + [b + d * (l * k)[:, None] for k in np.linspace(0, 1, 14)]); p = p[np.abs(p[:, 2] + w[2] - 6) < 15]
+            if len(p) > 12:
+                ea, er = np.arctan2(p[:, 1], p[:, 0]), np.hypot(p[:, 0], p[:, 1])
+                for m in range(25):
+                    k = np.abs((ea - an[m] + np.pi) % (2 * np.pi) - np.pi) < .30
+                    if k.any(): G_[n, m] = np.percentile(er[k], 92)
+        G_ = gaussian_filter(G_, (1.6, .6), mode=("nearest", "wrap")); G_[:, -1] = G_[:, 0]; OUTL.update(c=cs, a=an, g=G_)
+    x = np.clip((c - OUTL["c"][0]) / .25, 0, len(OUTL["c"]) - 1.001); y = np.clip((al + np.pi) / (2 * np.pi) * 24, 0, 23.999); i, j = x.astype(int), y.astype(int); u, v = x - i, y - j; g = OUTL["g"]; return (g[i, j] * (1 - v) + g[i, j + 1] * v) * (1 - u) + (g[i + 1, j] * (1 - v) + g[i + 1, j + 1] * v) * u
 def compute_(shot, t):
     A = Acc(); g, c = S_(shot) + t, ST.clock(shot, t); L = LK.look(shot, t); day = 1 - L["dark"]; s = ST.state(c); w = ST.where(c); o = np.array([w[0], w[1], 0.]) + UP * w[2]; W = np.array([.80, .84, .87]); sky = np.asarray(L["am"]); sunl = np.asarray(L["sunc"]); fl = 1 + .10 * math.sin(g * 31) + .07 * math.sin(g * 47)
     if s["core"] > .4 and w[2] > 60: A.light(o + [0, -14, 22], FIRE, 1.5e5 * (.4 if shot == "tower" else 1) * (s["core"] - .3) * fl * (.3 + .7 * s["ribs"]), 26)
@@ -28,12 +43,8 @@ def compute_(shot, t):
         cross = ss(20.8, 23, c) * (1 - ss(33, 43, c)); i = np.arange(80); ph = np.modf(c * .30 + h01(i, 1))[0]; al = h01(i, 2) * 6.283; R = 40 + 58 * h01(i, 3) + 58 * ph; A.puff(np.stack([w[0] + R * np.cos(al), w[1] + R * np.sin(al), 3 + 26 * ph], -1), 13 + 34 * ph, .017 * cross * np.sin(np.pi * ph) * (.35 + 1.3 * h01(i, 6)), W, 0, h01(i, 4) * 9)
         # white water: bursts along the outline of whatever is breaking the surface now, thrown up and falling back at true speed
         if EMIT is not None:
-            F_ = TL.feathers(s); fb, fd, fl_ = np.array([f[0] for f in F_]), np.array([f[1] for f in F_]), np.array([f[2] for f in F_]); q_ = np.concatenate([EMIT + o] + [fb + fd * (fl_ * k_)[:, None] + o for k_ in np.linspace(0, 1, 14)]); near_ = np.abs(q_[:, 2] - 6) < 15; an_ = np.linspace(-np.pi, np.pi, 25); re_ = np.full(25, 17.)
-            if near_.sum() > 12:
-                e_ = q_[near_] - o; ea, er = np.arctan2(e_[:, 1], e_[:, 0]), np.hypot(e_[:, 0], e_[:, 1])
-                for m_ in range(25): k_ = np.abs((ea - an_[m_] + np.pi) % (2 * np.pi) - np.pi) < .30; re_[m_] = np.percentile(er[k_], 92) if k_.any() else 17.
-            i = np.arange(210); T_ = 3.0 + 2.4 * h01(i, 201); u_ = c / T_ + h01(i, 202); ph = np.modf(u_)[0]; id_ = i * 131 + np.floor(u_).astype(int); a_ = ph * T_; big = h01(id_, 203) ** 1.7; v_ = 11 + 21 * big + 3 * h01(id_, 204); z_ = v_ * a_ - .5 * GR * .82 * a_ ** 2; al = -np.pi + 2 * np.pi * h01(id_, 205); R = np.interp(al, an_, re_) * (.94 + .20 * h01(id_, 206)) + (1.5 + 6 * h01(id_, 207)) * a_; ok = z_ > -4
-            A.puff(np.stack([w[0] + R * np.cos(al), w[1] + R * np.sin(al), np.maximum(z_, .5)], -1)[ok], ((4.6 + 7.5 * big) * (1 + .42 * a_))[ok], (.62 * cross * np.minimum(ph * 12, 1) * (1 - ph) ** 1.1 / (1 + .75 * a_))[ok], (np.array([.90, .92, .94]) * np.minimum((.34 + .95 * h01(id_, 209) ** 1.4) * (.55 + .55 * np.clip(z_ / 30, 0, 1)), 1.05)[:, None])[ok], 0, (h01(id_, 208) * 9)[ok])
+            i = np.arange(210); T_ = 3.0 + 2.4 * h01(i, 201); u_ = c / T_ + h01(i, 202); ph = np.modf(u_)[0]; id_ = i * 131 + np.floor(u_).astype(int); a_ = ph * T_; big = h01(id_, 203) ** 1.7; v_ = 11 + 21 * big + 3 * h01(id_, 204); z_ = v_ * a_ - .5 * GR * .82 * a_ ** 2; al = -np.pi + 2 * np.pi * h01(id_, 205); R = outline(c - a_, al) * (.94 + .20 * h01(id_, 206)) + (1.5 + 6 * h01(id_, 207)) * a_; ok = z_ > -4
+            A.puff(np.stack([w[0] + R * np.cos(al), w[1] + R * np.sin(al), np.maximum(z_, .5)], -1)[ok], ((4.6 + 7.5 * big) * (1 + .42 * a_))[ok], (.62 * cross * np.minimum(ph * 12, 1) * (1 - ph) ** 1.1 / (1 + .75 * a_))[ok], (np.array([.90, .92, .94]) * np.minimum((.56 + .75 * h01(id_, 209) ** 1.4) * (.74 + .36 * np.clip(z_ / 30, 0, 1)), 1.05)[:, None])[ok], 0, (h01(id_, 208) * 9)[ok])
         F = TL.feathers(s); B = np.array([f[0] for f in F]) + o; Dn = np.array([f[1] for f in F]); Ln = np.array([f[2] for f in F]); wet = max(1 - max(c - 27, 0) / 16, .06); n = 460; k = np.arange(n); f = (h01(k, 13) * len(F)).astype(int); along = h01(k, 14) ** .6; q0 = o + EMIT[(h01(k, 13) * len(EMIT)).astype(int)] if EMIT is not None else B[f] + Dn[f] * (Ln[f] * along)[:, None] + np.stack([h01(k, 15) - .5, h01(k, 16) - .5, 0 * k], -1) * 5; hv = h01(k, 17) ** 3
         for j in range(17):                                                  # one falling sheet, cut into pieces that stretch, thin and tear
             a = j * .23 + .23 * np.modf(c / .23 + h01(k, 18))[0]; b = a + .20; z = lambda q: q0[:, 2] + (ST.RISE * .6) * 0 - .5 * GR * q * q / (1 + q * .22); p0, p1 = q0.copy(), q0.copy(); dx = (h01(k * 31 + np.floor(c / .23 + h01(k, 18)).astype(int) - j, 19) - .5); p0[:, 2], p1[:, 2] = z(a), z(b); p0[:, 0] += dx * a * 1.2; p1[:, 0] += dx * b * 1.2; tear = h01(k * 17 + np.floor(c / .23 + h01(k, 18)).astype(int) - j, 20) < (.95 - .10 * a) * wet * (.35 + .9 * hv); ok = tear & (p1[:, 2] > 0) & (q0[:, 2] > 3)

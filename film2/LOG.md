@@ -175,3 +175,8 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - FAIL, fixed: outlines against fire and sky were stairs one pixel high. The finish now averages along strong edges, never across them (about 1 s a picture).
 - FAIL, fixed: blotchy jeans and jacket, ribs on her side: the wear pattern was too coarse and strong, the thread relief four times too big.
 - FAIL, improved (shadow, rise): its waist was a smooth grey slab with two square shadows in the mist. White water now bursts along the real outline at the waterline, body and wing guns, up to about 60 m, in clumps with their own tone. First two tries were wrong: bursts inside the body, then too small. To be judged again in 4K.
+- Last 4K stills (face, hands, volley, wide, run, side, dust, end): PASS. FAIL, fixed: Ilo's boots poked through his trousers and all boots looked like socks. Trousers go inside the boots now; boots have soles, a welt and (his) a rim.
+- FAIL, fixed before the render: bursts of white water slid with the creature's outline, 99 % of steps up to 5.1 m a picture. Each burst now stays where it was thrown up: 0.73 m.
+- Measured 4K cost per picture on the render machines (two at a time): stop 3.4 min, pier 5.3, unfold 6.5, tower 10, found 20, eye 28.
+- Of run c7 only `unfold` is used in the film; the other five shots are rendered again with the new cloth, boots, eye and outlines.
+- Final render, first half (run f1): city, pier, birds, rise, eye, over, shadow, blackout, ascent, gaze; 1080 pictures. `stop` is rendered here.
