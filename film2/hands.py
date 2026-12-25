@@ -70,8 +70,8 @@ def nails(g, hs):
     g_ = (nv_, [tuple(map(int, q)) for q in f] + F, nw, None if pin is None else np.concatenate([pin, np.zeros(n - n0, np.asarray(pin).dtype)])); return g_, dict(along=along, mine=mine, plate=plate)
 RELAX = dict(thumb=(12, 12, 10), index=(14, 18, 10), middle=(18, 22, 12), ring=(22, 26, 14), little=(26, 28, 14), fan=(.45,))
 OPEN = dict(thumb=(0, 4, 4), index=(4, 8, 4), middle=(6, 9, 4), ring=(9, 12, 6), little=(12, 14, 8), fan=(.60,))
-WRAP = dict(thumb=(12, 63, 60, -14), index=(16, 60, 50, -10), middle=(30, 44, 43, -4), ring=(36, 15, 18, 0), little=(28, 12, 0, -7))      # solved on the two meshes: fingertips land on the back of his hand
-CLING = dict(thumb=(-10, 1, 6, 8), index=(22, 20, 10, -5), middle=(34, 30, 22, -1), ring=(24, 22, 18, 4), little=(14, 22, 14, 10))
+WRAP = dict(thumb=(-10, 70, 33, -15), index=(34, 60, 48, 0), middle=(43, 50, 32, -5), ring=(36, 30, 28, -3), little=(19, 30, 28, -2), fan=(0.9,))      # solved on the two meshes: four fingers side by side, pads on the back of his hand
+CLING = dict(thumb=(-10, 0, 3, -10), index=(7, 20, 15, 0), middle=(19, 15, 15, 5), ring=(20, 44, 26, 5), little=(17, 70, 54, -4), fan=(0.75,))
 FIST = dict(thumb=(40, 40, 30), index=(70, 85, 45), middle=(74, 88, 48), ring=(76, 88, 48), little=(76, 86, 48))
 def mixp(a, b, u): q = lambda p: tuple(p) + (0.,) * (4 - len(p)); return {k: tuple(x * (1 - u) + y * u for x, y in zip(q(a.get(k, (0.,))), q(b.get(k, (0.,))))) for k in {**a, **b}}
 if __name__ == "__main__":

@@ -136,3 +136,8 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - Kept: roughness .27-.37, more fine waves, exposure up. Horns, guns and folded wings run over the harbour, under the boats, onto the quay and the crossing. Stills .05 / .7 / 1.3 / 1.95: PASS for A12.3 and A12.4; motion still to be checked at full rate.
 - The rise is 1 s shorter (it now opens as the horn tips break the water) and the rooftop shot 1 s shorter. 22 shots, 90 s. Frame numbers up to 419 and from 780 on are unchanged.
 - Sound re-timed: 19 of 19 measured items pass.
+
+## Full-size check of the attack (eye, hands, volley, run, side: 360 frames, 2560x1072, every frame)
+- No gaps. Worst second 0.5 flashes, none over 3. Pure white 0.00 %. Pure black at most 0.46 % on average per shot (8 % only in the instant before the first gun fires).
+- At 100 %: faces, skull, guns, fire, wet street: PASS.
+- FAIL then fixed: in the close-up her fingers hung apart like claws. His hand sat too low in hers, so two fingers slid off its edge. 20 palm positions solved on the real meshes; the best closes all four side by side. Checked at .5 / .8 / .95 / 1.1 / 1.6 s and in the run: PASS as stills. Hands, volley, run and side must be rendered again with the new grip.

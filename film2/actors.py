@@ -5,7 +5,7 @@ B = PP.BONES
 HT = -36.                                                                     # how far she turns her cheek to him
 SP = 21.                                                                     # how far she folds over him
 HF = dict(mara=(-.96, .24), ilo=(-.06, -.99))                              # which way each hand's fingers point: (up, toward him)
-GRIP = (.034, -.010)                                                         # where his palm sits against hers: up, sideways
+GRIP = (.046, .000)                                                         # where his palm sits against hers: up, sideways
 def orth(M): U, _, Vt = np.linalg.svd(M); return U @ Vt
 def rz(a): c, s = math.cos(a), math.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
 class Cycle:
