@@ -170,3 +170,8 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - FAIL, fixed: a woven-looking patch beside the inner corner. Two causes: two crossing sets of fine lines in the skin, and skin torn between the two lids as they open. The lines bend and fade now; past the corners the skin moves as one piece.
 - FAIL, fixed: the lower lid's edge hung over the pink corner like a strip with a dark gap behind it. The lids meet at the corner and the flesh runs back under the skin.
 - The eye pictures of run c7 were made before this and are rendered again.
+
+## First 4K pictures at 100 % (run c7, and one 4K still per shot)
+- FAIL, fixed: outlines against fire and sky were stairs one pixel high. The finish now averages along strong edges, never across them (about 1 s a picture).
+- FAIL, fixed: blotchy jeans and jacket, ribs on her side: the wear pattern was too coarse and strong, the thread relief four times too big.
+- FAIL, improved (shadow, rise): its waist was a smooth grey slab with two square shadows in the mist. White water now bursts along the real outline at the waterline, body and wing guns, up to about 60 m, in clumps with their own tone. First two tries were wrong: bursts inside the body, then too small. To be judged again in 4K.
