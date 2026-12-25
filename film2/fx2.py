@@ -1,7 +1,7 @@
 """Every effect as a closed-form function of story time, so any frame renders alone and picture and sound share one list of events."""
 import numpy as np, math, story as ST, look as LK, timeline as TL
 from fx import Acc, h01, merge_lights, cull
-AIR = np.array([1, 1, 1, .13, .13, .13, 1.]); AIR_ = dict(run=.05, side=.09, volley=.09, wide=.085, tower=.07, dust=.42, found=.30, end=.18); air = lambda shot: np.array([1, 1, 1] + [AIR_.get(shot, .13)] * 3 + [1.])
+AIR = np.array([1, 1, 1, .13, .13, .13, 1.]); AIR_ = dict(run=.028, side=.045, volley=.055, wide=.085, tower=.07, dust=.36, found=.19, end=.18); air = lambda shot: np.array([1, 1, 1] + [AIR_.get(shot, .13)] * 3 + [1.])
 EMIT = None                                                                  # points on the creature's skin, set by the renderer
 UP = np.array([0, 0, 1.]); GR = 9.81; FIRE = (1., .40, .11); D = ST.DECK; ss = ST.ss; DUST = np.array([.33, .30, .27]); WIND = np.array([.9, -.5, .25])
 S_ = ST.start; HIT = ST.hits(); HA = np.array(HIT); V0 = S_("volley"); TW = S_("tower")
@@ -39,7 +39,12 @@ def compute_(shot, t):
         r = np.random.default_rng(3)
         for q in np.linspace(1.2, 7.8, 17): p, R_, U_, F_, _ = ST.basis(shot, q); s_ = r.uniform(6, 15); A.puff(p + F_ * r.uniform(9, 34) + R_ * r.uniform(-13, 13) + UP * r.uniform(-2, 16), s_, r.uniform(.020, .055) * (1 - .72 * ss(3.8, 4.8, q)), W, 0, r.uniform(0, 9))
         for q in np.linspace(3.6, 6.4, 7): p = ST.basis(shot, q)[0]; A.puff(p + np.array([r.uniform(-34, 34), r.uniform(0, 60), r.uniform(5, 18)]), r.uniform(18, 34), r.uniform(.005, .010), W, 0, r.uniform(0, 9))
-        k = np.arange(240); p, R_, U_, F_, _ = ST.basis(shot, t); vel = (ST.basis(shot, t + .02)[0] - ST.basis(shot, max(t - .02, 0))[0]) / .04; cell = np.array([24., 24., 24.]); q = np.stack([h01(k, 40), h01(k, 41), h01(k, 42)], -1) * cell - np.outer(np.full(240, t), [0, 0, 7.]); q = p + np.mod(q - p + cell / 2, cell) - cell / 2; rel = (np.array([0, 0, -7.]) - 0 * vel) / 24 * .5; e = ss(.8, 2, t) * (1 - .6 * ss(5, 8, t)); A.streak(q, q + rel - vel / 24 * .5, .0022 + .0040 * h01(k, 43) ** 2, (np.full(3, sky.mean()) * .8 + sky * .5 + sunl * .1)[None] * (.4 + h01(k, 44))[:, None] * e)
+        k = np.arange(240); p, R_, U_, F_, _ = ST.basis(shot, t); vel = (ST.basis(shot, t + .02)[0] - ST.basis(shot, max(t - .02, 0))[0]) / .04; cell = np.array([24., 24., 24.]); q = np.stack([h01(k, 40), h01(k, 41), h01(k, 42)], -1) * cell - np.outer(np.full(240, t), [0, 0, 7.]); q = p + np.mod(q - p + cell / 2, cell) - cell / 2; rel = np.array([0, 0, -7.]) / 24 * .5; e = ss(.8, 2, t) * (1 - .6 * ss(5, 8, t)); A.streak(q, q + rel, .0022 + .0040 * h01(k, 43) ** 2, (np.full(3, sky.mean()) * .8 + sky * .5 + sunl * .1)[None] * (.4 + h01(k, 44))[:, None] * e)
+    if shot == "blackout":                                                     # the lamps along the pier throw real pools of light on the deck, until they do not
+        for sx, y0 in ((1, 8), (-1, 19)):
+            for y in range(y0, 166, 22):
+                last = (sx, y) == (1, 162); k = LK.last_lamp(g) if last else LK.lamps_at(g)
+                if k > 0 and y > 40: A.light(np.array([sx * 3.8, y, D + 5.02]), np.array([1., .60, .27]), (150 if last else 95) * k, .5)
     if g < V0: 
         if shot in ("unfold", "gaze", "face", "hands"): k = np.arange(150); ph = np.modf(g / 5 + h01(k, 50))[0]; P = np.stack([-15 + 30 * h01(k, 51) + .8 * np.sin(g + k), -72 + 34 * h01(k, 52) - 3 * h01(k, 53), D + 13 - 14 * ph], -1); A.streak(P, P + UP * .03, .008, np.array([.12, .13, .14])[None] * (.4 + h01(k, 54))[:, None])
         return pack(A)
@@ -141,7 +146,7 @@ def wide(A, g, t, s, o, sky):
     nx = np.flatnonzero((q < 0) & (q > -1.35))
     for i in nx:
         T = FAR[i, 1:4] + [0, 0, D]; m = M[(i * 37) % len(M)]; L = np.linalg.norm(T - m); tf = L / 880; k = 1 + q[i] / tf
-        if 0 < k < 1: P = m + (T - m) * k; v = (T - m) / L; A.streak(P - v * 24, P + v * 6, .85, np.array([15, 6.2, 1.5]))
+        if 0 < k < 1: P = m + (T - m) * k; v = (T - m) / L; e = h01(i, 21); A.streak(P - v * (14 + 16 * e), P + v * 4, .42 + .5 * h01(i, 22) ** 2, np.array([15, 6.2 - 1.6 * e, 1.5 - .6 * e]) * (.35 + 1.5 * h01(i, 23) ** 2))
     if s["fire"]:
         t1 = t - .22; n = 90 if t1 < .3 else 46
         for age in range(3):
@@ -164,9 +169,13 @@ def part(P, t):
 def compute(shot, t):
     L, P, S = compute_(shot, t)
     if shot == "tower" and len(L): b = L[:, 1] > -121; L[b, 3:6] *= ST.lerp(1, .28, ss(1.8, 3.2, t))                   # once they stop and stare, the light is in front of them
+    if shot in FRONT and len(L):                                                # lit like a film: the fire is behind them and draws their edge, what faces the lens stays in the cold light of the sky
+        p, _, _, f, _ = ST.basis(shot, t); q = ST.people(shot, t); z = min((q[k][0] - p) @ f for k in ("mara", "ilo")); d = (L[:, :3] - p) @ f - z; L = L.copy(); L[:, 3:6] *= ST.lerp(FRONT[shot], 1, np.clip((d + 1.) / 5., 0, 1))[:, None] if t > FROM.get(shot, 0) else 1
     return L, P, S
-def project(S, cam, w, h, near=.35):
-    p, r, u, f, lens = cam; tx = 18 / lens; k = w / 2 / tx; a, b = S[:, :3] - p, S[:, 3:6] - p; za, zb = a @ f, b @ f; ok = (za > near) & (zb > near); a, b, za, zb, S = a[ok], b[ok], za[ok], zb[ok], S[ok]; X = lambda q, z: (w / 2 + (q @ r) / z * k, h / 2 - (q @ u) / z * k); (x0, y0), (x1, y1) = X(a, za), X(b, zb); zm = (za + zb) / 2; T = np.exp(-zm / 3800)[:, None]; ok = (np.maximum(x0, x1) > -20) & (np.minimum(x0, x1) < w + 20) & (np.maximum(y0, y1) > -20) & (np.minimum(y0, y1) < h + 20); return np.column_stack([x0, y0, x1, y1, np.minimum(S[:, 6] / zm * k, w * .02), np.minimum(za, zb), S[:, 7:10] * T])[ok]
+FRONT = dict(volley=.16, run=.16, side=.42); FROM = dict(volley=.95)
+def project(S, shot, t, w, h, near=.35):
+    """start of each streak seen by the camera as the shutter opens, end of it as the shutter closes: the line a real camera would draw"""
+    p, r, u, f, lens = ST.basis(shot, max(t - .25 / 24, 0)); p2, r2, u2, f2, l2 = ST.basis(shot, max(t - .25 / 24, 0) + .5 / 24); k, k2 = w * lens / 36, w * l2 / 36; a, b = S[:, :3] - p, S[:, 3:6] - p2; za, zb = a @ f, b @ f2; ok = (za > near) & (zb > near); a, b, za, zb, S = a[ok], b[ok], za[ok], zb[ok], S[ok]; (x0, y0), (x1, y1) = (w / 2 + (a @ r) / za * k, h / 2 - (a @ u) / za * k), (w / 2 + (b @ r2) / zb * k2, h / 2 - (b @ u2) / zb * k2); zm = (za + zb) / 2; T = np.exp(-zm / 3800)[:, None]; ok = (np.maximum(x0, x1) > -20) & (np.minimum(x0, x1) < w + 20) & (np.maximum(y0, y1) > -20) & (np.minimum(y0, y1) < h + 20); return np.column_stack([x0, y0, x1, y1, np.minimum(S[:, 6] / zm * k, w * .02), np.minimum(za, zb), S[:, 7:10] * T])[ok]
 _FG = {}
 def fire_groups(ref, n):
     """every fire of the film gets its group once per shot, from a fixed point of view, so a group never jumps from one frame to the next"""

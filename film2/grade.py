@@ -11,11 +11,18 @@ def focus(shot, t):
     d, N = FOCUS[shot]
     if isinstance(d, str): p, r, u, f, _ = ST.basis(shot, t); P = ST.people(shot, t); D_ = {k: float((P[k][0] + np.array([0, 0, 1.0]) - p) @ f) for k in ("mara", "ilo")}; d = float((P["mara"][0] + np.array([0, .10, 1.56]) - p) @ f) if d == "face" else max(.6, D_[d] if d in D_ else .5 * (D_["mara"] + D_["ilo"]))
     return d, N
-def dof(img, z, shot, lens, t=0.):
+def dof(img, z, shot, lens, t=0., e=None, ek=None):
+    """an outline pixel that is part sharp thing, part blurred background gets exactly that mix, so outlines stay smooth"""
+    out = dof_(img, z, shot, lens, t); d, N = focus(shot, t)
+    if not N or e is None or not len(e): return out
+    w = z.shape[1]; co = lambda q: (lens / N) * (lens / 1000) / max(d - lens / 1000, .05) * np.abs(q - d) / q * w / 36 * .5; y, x = e[:, 0].astype(int), e[:, 1].astype(int); ek = ek.astype("f4"); s = (co(ek[:, 5]) > .8) & (co(ek[:, 4]) < 1.6)
+    if not s.any(): return out
+    m = np.ones(z.shape, "f4"); m[y, x] = 0; m[co(np.maximum(z, .05)) < .6] = 0; b, n = cv2.GaussianBlur(out * m[..., None], (0, 0), 1.6), cv2.GaussianBlur(m, (0, 0), 1.6); s &= n[y, x] > .02; y, x, ek = y[s], x[s], ek[s]; out = out.copy(); out[y, x] = ek[:, :3] + (1 - ek[:, 3:4]) * b[y, x] / n[y, x][:, None]; return out
+def dof_(img, z, shot, lens, t=0.):
     """what is behind the focus never picks up the sharp thing in front of it, and what is nearer than the focus spreads softly over what is behind it"""
     d, N = focus(shot, t)
     if not N: return img
-    h, w = z.shape; zz = np.maximum(z, .05); sg = np.sign(zz - d); coc = (lens / N) * (lens / 1000) / max(d - lens / 1000, .05) * np.abs(zz - d) / zz * w / 36 * .5; coc = np.clip(coc, 0, w * .012).astype("f4"); RR = np.array([0, .7, 1.4, 2.4, 3.8, 5.8, 8.6, 12.5, 18, 26]); hot = np.minimum(img, 160); near = (sg < 0) & (coc > 1.2)
+    h, w = z.shape; zz = np.maximum(z, .05); sg = np.sign(zz - d); coc = (lens / N) * (lens / 1000) / max(d - lens / 1000, .05) * np.abs(zz - d) / zz * w / 36 * .5; coc = np.clip(coc, 0, w * .012).astype("f4"); RR = np.array([0, .7, 1.4, 2.4, 3.8, 5.8, 8.6, 12.5, 18, 26]); hot = np.minimum(img, 7 if shot in ("face", "hands") else 160); near = (sg < 0) & (coc > 1.2)
     def stack(c, W):
         """W = whose light may spread. Each radius is a blur of only the light allowed into it"""
         L = RR[RR < c.max() * 1.3 + 1]; out, cov = np.zeros_like(img), np.zeros((h, w), "f4")
@@ -54,10 +61,24 @@ def shutter(img, z, shot, t, vel=None):
     v = (q[1] - q[0]).astype("f4"); L = np.linalg.norm(v, axis=-1); cap = w * .045; v = np.ascontiguousarray(v * np.minimum(1, cap / np.maximum(L, 1e-6))[..., None], "f4"); mx = float(np.minimum(L, cap).max())
     if mx < .5: return img
     a, o, zz = np.ascontiguousarray(img, "f4"), np.zeros_like(img, "f4"), np.ascontiguousarray(z, "f4"); _L.mblur(fp(a), fp(v), fp(zz), w, h, int(np.clip(mx, 9, 41)), ct.c_float(mx), fp(o)); return o
-def finish(img, z, shot, t, fid, vel=None):
-    img, z = img.astype("f4"), z.astype("f4"); h, w = z.shape; K = w / 1920; L = LK.look(shot, t); img = shutter(dof(img, z, shot, ST.basis(shot, t)[4], t), z, shot, t, vel) * L["expo"]; hot = np.minimum(np.maximum(img - 1.0, 0), 130); img = img + sum(g * cv2.GaussianBlur(hot, (0, 0), s * K) for s, g in ((3, .07), (10, .045), (32, .030), (95, .018))); img[..., 0] += .03 * cv2.GaussianBlur(hot[..., 0], (0, 0), 6 * K); y, x = np.mgrid[0:h, 0:w].astype("f4"); img *= (1 - .30 * (((x / w - .5) * 1.8)**2 + ((y / h - .5) * 1.1)**2)**1.3)[..., None]
+def streaks(img, z, q, shot, lens, t):
+    """rain, sparks and rounds. They carry their own travel, so they go in after the shutter; out of focus they get wider and dimmer"""
+    if q is None or not len(q): return img
+    q = q.copy(); w = z.shape[1]; d, N = focus(shot, t)
+    if N: c = np.minimum((lens / N) * (lens / 1000) / max(d - lens / 1000, .05) * np.abs(q[:, 5] - d) / q[:, 5] * w / 36 * .5, w * .012) * .7; R = np.hypot(np.maximum(q[:, 4], .55), c); q[:, 6:] *= (np.maximum(q[:, 4], .55) / R)[:, None] * np.minimum(1, q[:, 4:5] / .55); q[:, 4] = R
+    a, o, zz, al = np.ascontiguousarray(q, "f4"), np.ascontiguousarray(img, "f4").copy(), np.ascontiguousarray(z, "f4"), np.ascontiguousarray(z < 2.99e4, "f4"); _L.splat(fp(a), len(a), fp(zz), fp(al), fp(o), w, z.shape[0]); return o
+def sunglare(img, z, L, K):
+    """the sun is a hundred thousand times brighter than the sky beside it, more than the picture can hold. What the lens does with that light is added here,
+    from the part of the disc that is really uncovered: when a horn or the skull crosses it, the glare goes with it"""
+    if L["disc"] < 8: return img
+    m = np.clip((img[..., 0] - 40 * L["disc"] / 210) / (120 * L["disc"] / 210), 0, 1) * (z > 2.9e4)
+    if m.sum() < 1: return img
+    c = np.array([1.0, .80, .55], "f4"); f = L["disc"] / 210; a, k = m.astype("f4"), 1 / K ** 2                          # weights are per picture area, so every size gives the same look
+    return img + sum((g * k * f) * cv2.GaussianBlur(a, (0, 0), s * K)[..., None] * (c * (1 - b) + b * np.array([1., .9, .78], "f4")) for s, g, b in ((7, 30., .9), (18, 40., .8), (48, 62., .45), (130, 105., .2), (380, 230., .05))) * K ** 2
+def finish(img, z, shot, t, fid, vel=None, q=None, e=None, ek=None):
+    img, z = img.astype("f4"), z.astype("f4"); h, w = z.shape; K = w / 1920; L = LK.look(shot, t); le = ST.basis(shot, t)[4]; img = sunglare(streaks(shutter(dof(img, z, shot, le, t, e, ek), z, shot, t, vel), z, q, shot, le, t), z, L, K) * L["expo"]; img = img * .925 + .035 * cv2.GaussianBlur(np.minimum(img, 40), (0, 0), 9 * K) + .040 * cv2.GaussianBlur(np.minimum(img, 40), (0, 0), 48 * K); hot = np.minimum(np.maximum(img - 1.0, 0), 130); img = img + sum(g * cv2.GaussianBlur(hot, (0, 0), s * K) for s, g in ((3, .07), (10, .045), (32, .030), (95, .018))); img[..., 0] += .03 * cv2.GaussianBlur(hot[..., 0], (0, 0), 6 * K); y, x = np.mgrid[0:h, 0:w].astype("f4"); img *= (1 - .30 * (((x / w - .5) * 1.8)**2 + ((y / h - .5) * 1.1)**2)**1.3)[..., None]
     lm = (img @ np.array([.2126, .7152, .0722], "f4"))[..., None]; ov = np.clip(np.log2(np.maximum(lm, 1e-4)) / 8, 0, .38); img = img * (1 - ov) + lm * np.array([1.05, 1., .93], "f4") * ov; c = tone(shoulder(img * .80)); l = (c @ np.array([.2126, .7152, .0722], "f4"))[..., None]; e = 255 * l[..., 0].astype("f4") ** (1 / 2.2); kk = np.ones((max(int(9 * K), 5),) * 2, "u1"); BURN[0] = 100 * float(((e > 240) & (cv2.dilate(e, kk) - cv2.erode(e, kk) < .75)).mean()); d = L["dark"]; sh = LK.mixa([.95, 1.0, 1.07], [.82, .98, 1.18], d); hi = LK.mixa([1.03, .995, .92], [1.05, .99, .93], d); c = l + (c - l) * (1.06 - .06 * d); c = np.clip(c * (sh * (1 - l) + hi * l) * (1 - np.array([0, .035, .15], "f4") * l ** 5), 0, 1)**(1 / 2.2); c = c + .045 * (c - .5) * (1 - np.abs(2 * c - 1)) * 2; r = np.random.default_rng(fid); gr = cv2.GaussianBlur(r.standard_normal((h, w)).astype("f4"), (0, 0), .8 * max(K, .5)); c = c + (gr[..., None] * .015 * (1 - .6 * l)); return np.clip(c * 255 + r.random((h, w, 1)) - .5, 0, 255).astype("u1")
 if __name__ == "__main__":
     os.makedirs(sys.argv[2], exist_ok=True)
     for f in sorted(glob.glob(sys.argv[1] + "/f*.npz")):
-        b = os.path.basename(f)[:-4]; fid, shot = int(b[1:6]), b[7:]; d = np.load(f); im = finish(d["img"], d["z"], shot, fid / 24 + ST.T0 - ST.start(shot), fid, d["v"].astype("f4") if "v" in d else None); cv2.imwrite(f"{sys.argv[2]}/{b}.png", im[..., ::-1]); l = (im / 255.)**2.2 @ [.2126, .7152, .0722]; print(b, "mean %.3f  bright and flat %.2f%%  black %.2f%%" % (l.mean(), BURN[0], 100 * (im.max(-1) <= 2).mean()))
+        b = os.path.basename(f)[:-4]; fid, shot = int(b[1:6]), b[7:]; d = np.load(f); im = finish(d["img"], d["z"], shot, fid / 24 + ST.T0 - ST.start(shot), fid, d["v"].astype("f4") if "v" in d else None, d["s"] if "s" in d else None, *((d["e"], d["ek"]) if "e" in d else ())); cv2.imwrite(f"{sys.argv[2]}/{b}.png", im[..., ::-1]); l = (im / 255.)**2.2 @ [.2126, .7152, .0722]; print(b, "mean %.3f  bright and flat %.2f%%  black %.2f%%" % (l.mean(), BURN[0], 100 * (im.max(-1) <= 2).mean()))

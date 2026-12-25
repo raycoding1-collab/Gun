@@ -60,3 +60,30 @@ Every attempt, pass or fail.
 - Fixed with real transitions: speed builds over 0.8 s with a forward lean, she lets go as she turns and takes his other hand, they slow over 0.9 s before stopping. After: no limb in those shots moves faster than in steady running (38 degrees a frame at the ankle, toes aside); the arms in "found" 10.
 - Cloth now simulated in a frame that follows and turns with the wearer. Coat, worst 1% of points: volley Mara 33.7 to 8.0 cm from the fitted garment, volley Ilo 26.6 to 7.6, tower 10.0 to 7.0, stop 8.8 to 6.5. A last guard keeps cloth outside the body and the layer below. Seen: no holes in the 20 sample frames viewed.
 - Rough cut at 90 s complete with sound: 720 of 720 pictures.
+
+## Motion test 2 (1,080 pictures) and what it changed
+- FAIL A5 flashes, fixed: the side shot flashed 5 times a second over more than a quarter of the picture, 13 seconds in all broke the broadcast rule of 3. Blast light now hits hard and dies slowly. Recounted: worst 2.0 a second, no second over the limit (every 2nd picture; to be counted again at full rate).
+- FAIL A10, fixed: the hold on the hand was wrong up close. Wrist bent back, fingers closed on air, no nails. New grip solved against the other hand's surface, real nail plates, skin creases. Seen at 1920 px.
+- FAIL A13.2, fixed: ragged neckline and dead eyes in the face shot. Camera raised, one lamp that only the wet cornea sees, pores and freckles, eyes stay open and afraid. Seen at 1.6, 2.6, 3.6 s.
+- FAIL A8.7, fixed: focus blur let a sharp cheek bleed into the background as a ghost line. Sharp things no longer bleed.
+- Opening looked frozen: moving traffic, steam, gulls passing the lens.
+- Harbour shot: a second wave of blasts walks along the waterfront towards the camera, each bigger than the last. Water columns were tried twice, looked like glitter, removed.
+- Ascent: glitter on the sea was the devil's own lamps mirrored in the water. Those lamps no longer reach the sea or the kite.
+
+## Before motion test 3
+- FAIL A12.8/B1.8, found by measuring brightness picture by picture: in "dust" and "found" the light jumped by up to 3 times between neighbouring pictures. 93 fires share 24 lamps and the sharing was redone every picture, so a fire 65 m away melted into gunfire 400 m away and back. Fires now keep their group for the whole shot. Light reaching the lens, before: 25 to 61. After: 56 to 62, equal to the exact sum. Seen in 6 neighbouring pictures of each shot.
+- FAIL, found by the same check before it could do harm: the second wave reused a name that belonged to the falling tower's clock and would have stopped the tower. Test 3 was stopped, fixed and started again.
+- Sound: the first volley only reached full strength 0.6 s after the flash. Now it goes from -80 dB to -13 dB within 0.05 s. The head turn in the last shot has its own sound.
+- Light drops by 92% from day to dark (A2.5 asks for 75%), measured on test 2.
+
+## Full-size stills of every shot (2560 px) and what they showed
+- FAIL A8.8, fixed: the sun was a flat disc, 140 times brighter than the sky (really about 100,000). It now has true glare, taken from the part of the disc that is still uncovered, so the glare collapses when the devil's head crosses it. The rise is exposed for the sky.
+- FAIL A9.2, fixed: rain and rounds were doubled lines, because the camera shake was smeared over them in steps. Each streak is now drawn after the shutter, from where it is when the shutter opens to where it is when it closes.
+- FAIL A9.2, fixed: dotted outlines round faces against a blurred background. Every edge pixel now keeps how much of it the near thing covers.
+- FAIL A2.7, fixed: in the blackout mother and son vanished. The pier lamps now throw real light, and the lamp above the two of them is the last one to die. Lit windows vary in brightness and colour.
+- FAIL A7.4, fixed: the attack was brown-orange all over and faces were lit flat from the front. Fires behind them now draw their edge, what faces the lens stays in cold sky light, the haze glows less.
+- FAIL A13.1, fixed: from the front only two of the four eyes could be seen (measured: 30% and 0% of the rear pair). Moved 3.5 m outward and 5 m forward on a skull 60 m long.
+- FAIL eye shot, fixed: hard black rim round the iris, skin like leather, dashed lashes.
+- Daytime puddles had torn outlines: fewer and softer. Kite paper lets light through. Jacket has seams, darker folds. Embers are thrown out of focus as embers, not as discs.
+- Aftermath cooled: fire is an accent in cold ash.
+- Motion test 3 (1,080 pictures): worst second 2.0 flashes, none over 3. Light drop into the dark 92%.

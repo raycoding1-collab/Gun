@@ -52,7 +52,7 @@ def float_(O, shot, t, level):
 # ---------------------------------------------------------------- gulls
 class Gulls:
     def __init__(s, n=30):
-        s.F = []; w = NT("gullw"); w.b.inputs["Base Color"].default_value = (.70, .70, .69, 1); w.b.inputs["Roughness"].default_value = .7; g = NT("gullg"); g.b.inputs["Base Color"].default_value = (.17, .18, .20, 1); k = NT("gullk"); k.b.inputs["Base Color"].default_value = (.02, .02, .02, 1)
+        s.F = []; w = NT("gullw"); w.b.inputs["Base Color"].default_value = (.70, .60, .48, 1); w.b.inputs["Roughness"].default_value = .7; g = NT("gullg"); g.b.inputs["Base Color"].default_value = (.24, .205, .165, 1); k = NT("gullk"); k.b.inputs["Base Color"].default_value = (.02, .02, .02, 1)
         for p in range(8):                                                   # eight wing poses, inner and outer wing half a beat apart
             a = .62 * math.sin(p / 8 * 6.283); b = .55 * math.sin(p / 8 * 6.283 - 1.1); m = MB(); u = np.linspace(0, 1, 9); m.lathe([(.002, -.24, 0), (.028, -.21, 0), (.052, -.12, 0), (.062, 0, 0), (.045, .12, 0), (.02, .20, 0), (.035, .27, 0), (.002, .30, 0)], 10, 0, M=np.array([[1, 0, 0], [0, 0, 1], [0, .85, 0.]]))
             for sx in (-1, 1):
