@@ -1,7 +1,7 @@
 """Every effect as a closed-form function of story time, so any frame renders alone and picture and sound share one list of events."""
 import numpy as np, math, story as ST, look as LK, timeline as TL
 from fx import Acc, h01, merge_lights, cull
-AIR = np.array([1, 1, 1, .13, .13, .13, 1.]); AIR_ = dict(run=.028, side=.045, volley=.055, wide=.085, tower=.07, dust=.36, found=.19, end=.18); air = lambda shot: np.array([1, 1, 1] + [AIR_.get(shot, .13)] * 3 + [1.])
+AIR = np.array([1, 1, 1, .13, .13, .13, 1.]); AIR_ = dict(run=.028, side=.022, volley=.030, wide=.085, tower=.045, dust=.36, found=.19, end=.18); air = lambda shot: np.array([1, 1, 1] + [AIR_.get(shot, .13)] * 3 + [1.])
 EMIT = None                                                                  # points on the creature's skin, set by the renderer
 UP = np.array([0, 0, 1.]); GR = 9.81; FIRE = (1., .40, .11); D = ST.DECK; ss = ST.ss; DUST = np.array([.33, .30, .27]); WIND = np.array([.9, -.5, .25])
 S_ = ST.start; HIT = ST.hits(); HA = np.array(HIT); V0 = S_("volley"); TW = S_("tower")
@@ -70,7 +70,7 @@ def compute_(shot, t):
         if a < .5 and not wall: k = np.arange(16); th = k / 16 * 6.283 + e; R = 3 + 60 * a; A.puff(np.stack([x + R * np.cos(th), y + R * np.sin(th), np.full(16, D + .5)], -1), 1.6 + 3 * a, .16 * (1 - a / .5), DUST, 0, h01(k + i, 3) * 9)
     # ---- glass: fronts let go one after another down the street
     k = np.arange(1500); y = -14 - 250 * h01(k, 70); tb = V0 + .22 + np.abs(y + 40) / 150 + 1.2 * h01(k, 71) ** 3 + 7 * (h01(k, 72) > .55) * h01(k, 73); a = g - tb; z0 = 4.5 + 15 * h01(k, 74); sx = np.where(h01(k, 75) > .5, 1, -1); P = np.stack([sx * (15.7 - (1.5 + 4 * h01(k, 76)) * np.clip(a, 0, 3)), y + (h01(k, 77) - .5) * 2 * a, D + z0 + 1.5 * a - .5 * GR * a * a], -1); ok = (a > 0) & (P[:, 2] > D + .05); tw = np.abs(np.sin(g * (9 + 20 * h01(k, 78)) + k)) ** 6
-    if ok.any(): lit = np.array([.30, .20, .12]) * (1.5 if s["fire"] else .3); A.streak(P[ok], P[ok] - UP * (GR * a[ok] / 48)[:, None], .018 + .03 * h01(k, 79)[ok], lit[None] * (.08 + 1.6 * tw[ok])[:, None])
+    if ok.any(): lit = np.array([.30, .20, .12]) * (1.5 if s["fire"] else .3); A.streak(P[ok], P[ok] - UP * (GR * a[ok] / 48)[:, None], .018 + .03 * h01(k, 79)[ok], lit[None] * (.05 + .85 * tw[ok])[:, None])
     # ---- fires that stay, with smoke that climbs and leans
     for j, (t0, x, y, h, S) in enumerate(FIRES):
         a = g - t0
@@ -172,7 +172,7 @@ def compute(shot, t):
     if shot in FRONT and len(L):                                                # lit like a film: the fire is behind them and draws their edge, what faces the lens stays in the cold light of the sky
         p, _, _, f, _ = ST.basis(shot, t); q = ST.people(shot, t); z = min((q[k][0] - p) @ f for k in ("mara", "ilo")); d = (L[:, :3] - p) @ f - z; L = L.copy(); L[:, 3:6] *= ST.lerp(FRONT[shot], 1, np.clip((d + 1.) / 5., 0, 1))[:, None] if t > FROM.get(shot, 0) else 1
     return L, P, S
-FRONT = dict(volley=.16, run=.16, side=.42); FROM = dict(volley=.95)
+FRONT = dict(volley=.16, run=.16, side=.26); FROM = dict(volley=.95)
 def project(S, shot, t, w, h, near=.35):
     """start of each streak seen by the camera as the shutter opens, end of it as the shutter closes: the line a real camera would draw"""
     p, r, u, f, lens = ST.basis(shot, max(t - .25 / 24, 0)); p2, r2, u2, f2, l2 = ST.basis(shot, max(t - .25 / 24, 0) + .5 / 24); k, k2 = w * lens / 36, w * l2 / 36; a, b = S[:, :3] - p, S[:, 3:6] - p2; za, zb = a @ f, b @ f2; ok = (za > near) & (zb > near); a, b, za, zb, S = a[ok], b[ok], za[ok], zb[ok], S[ok]; (x0, y0), (x1, y1) = (w / 2 + (a @ r) / za * k, h / 2 - (a @ u) / za * k), (w / 2 + (b @ r2) / zb * k2, h / 2 - (b @ u2) / zb * k2); zm = (za + zb) / 2; T = np.exp(-zm / 3800)[:, None]; ok = (np.maximum(x0, x1) > -20) & (np.minimum(x0, x1) < w + 20) & (np.maximum(y0, y1) > -20) & (np.minimum(y0, y1) < h + 20); return np.column_stack([x0, y0, x1, y1, np.minimum(S[:, 6] / zm * k, w * .02), np.minimum(za, zb), S[:, 7:10] * T])[ok]

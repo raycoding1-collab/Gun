@@ -87,3 +87,11 @@ Every attempt, pass or fail.
 - Daytime puddles had torn outlines: fewer and softer. Kite paper lets light through. Jacket has seams, darker folds. Embers are thrown out of focus as embers, not as discs.
 - Aftermath cooled: fire is an accent in cold ash.
 - Motion test 3 (1,080 pictures): worst second 2.0 flashes, none over 3. Light drop into the dark 92%.
+
+## Second round of full-size stills (2560 px), all 21 shots seen
+- FAIL A9.2, fixed: dotted outlines and seams through heads. Both came from the motion blur (samples shifted at random, one travel direction per square tile). Now one evenly spaced sample per pixel of travel, and the travel direction is blended between tiles. Measured roughness of outlines: pier .101 -> .067, side .083 -> .036, volley .062 -> .028.
+- FAIL A7.4, fixed: firelight was so orange that faces turned red. Fire that bright is pale amber: 42% of its colour taken out, brightness kept. Less glowing haze between lens and actors.
+- FAIL A8, fixed: holes in walls looked like folded paper strips. New ones: ragged edge that steps in whole bricks, plaster burst off round it, cracks, bent bars, a room burning behind.
+- FAIL, fixed: in the embrace her fingertips behind the hood read as a nose. Hand turned upward, jacket simulated again (p99 6.1 cm).
+- FAIL, fixed: gulls had goose necks. Faint green and pink patches on the day sea: tint smoothed, waves untouched.
+- Falling water no longer tapers like a comet; the embrace and the opening of the street shot are lifted.

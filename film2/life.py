@@ -54,7 +54,7 @@ class Gulls:
     def __init__(s, n=30):
         s.F = []; w = NT("gullw"); w.b.inputs["Base Color"].default_value = (.70, .60, .48, 1); w.b.inputs["Roughness"].default_value = .7; g = NT("gullg"); g.b.inputs["Base Color"].default_value = (.24, .205, .165, 1); k = NT("gullk"); k.b.inputs["Base Color"].default_value = (.02, .02, .02, 1)
         for p in range(8):                                                   # eight wing poses, inner and outer wing half a beat apart
-            a = .62 * math.sin(p / 8 * 6.283); b = .55 * math.sin(p / 8 * 6.283 - 1.1); m = MB(); u = np.linspace(0, 1, 9); m.lathe([(.002, -.24, 0), (.028, -.21, 0), (.052, -.12, 0), (.062, 0, 0), (.045, .12, 0), (.02, .20, 0), (.035, .27, 0), (.002, .30, 0)], 10, 0, M=np.array([[1, 0, 0], [0, 0, 1], [0, .85, 0.]]))
+            a = .62 * math.sin(p / 8 * 6.283); b = .55 * math.sin(p / 8 * 6.283 - 1.1); m = MB(); u = np.linspace(0, 1, 9); m.lathe([(.002, -.24, 0), (.030, -.20, 0), (.058, -.11, 0), (.070, -.01, 0), (.066, .07, 0), (.052, .125, 0), (.044, .155, 0), (.043, .185, 0), (.034, .212, 0), (.012, .228, 0), (.008, .262, 0), (.001, .275, 0)], 10, 0, M=np.array([[1, 0, 0], [0, 0, 1], [0, .85, 0.]]))
             for sx in (-1, 1):
                 P = []
                 for v in u: i = min(v / .45, 1); o_ = max(v - .45, 0) / .55; x = .05 + .28 * i * math.cos(a) + .36 * o_ * math.cos(a + b * 1.1); z = .02 + .28 * i * math.sin(a) + .36 * o_ * math.sin(a * .5 + b); ch = .17 * (1 - .15 * i) * (1 - .82 * o_ ** 1.5); y = .06 + .05 * i - .17 * o_; P += [(sx * x, y + ch * .4, z), (sx * x, y - ch * .1, z + .016 * (1 - o_)), (sx * x, y - ch * .6, z - .004)]

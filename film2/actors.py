@@ -108,7 +108,7 @@ class Cast:
             for k in B:
                 if k in ("Spine", "Spine1") or k.endswith(("Shoulder", "Arm", "Hand")): W[k] = rx((SP if who == "mara" else 7) * w * (.5 if k == "Spine" else 1)) @ W[k]
             W["Neck"] = rx((20 if who == "mara" else 6) * w) @ W["Neck"]; W["Head"] = (rx(24 * w) @ rz(math.radians(HT * w)) if who == "mara" else rz(math.radians(58 * w)) @ rx(4 * w)) @ W["Head"]; J = fk(b, W, J["Hips"])[1]; free = {k: v.copy() for k, v in W.items()}
-            if who == "mara": T = {"Right": (pi + d * .085 - l * .045 + U * .900, l * .93 - U * .10 + d * .12, -d * .95 + l * .1), "Left": (pi + d * .022 + l * .055 + U * 1.165, -l * .62 + U * .62 + d * .25, -d * .75 - l * .6)}
+            if who == "mara": T = {"Right": (pi + d * .085 - l * .045 + U * .900, l * .93 - U * .10 + d * .12, -d * .95 + l * .1), "Left": (pi + d * .026 + l * .062 + U * 1.150, -l * .20 + U * .95 + d * .12, -d * .80 - l * .55)}
             else: T = {k: (pm + d * .045 + sg * l * .175 + U * .955, -d * .93 + U * .25, -sg * l) for k, sg in (("Right", 1), ("Left", -1))}
             for side, (c, f, m) in T.items():
                 s.lay(who, W, J, side, R.T @ f, R.T @ m, R.T @ (c - p), .012); s.pose[who][side] = HD.mixp(HD.RELAX, HD.OPEN if who == "mara" else HD.CLING, w)

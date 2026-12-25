@@ -10,17 +10,33 @@ def rock(name, seed, mats, sub=2, amp=.35):
     for v, n, f, g in mv: v.co += n * (.030 * f + (-.085 * max(g - .15, 0) / .5 if g > .15 else 0)) * (amp / .35)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); [me.materials.append(m) for m in mats]; return me
 def wound(seed, mats):
-    """a hole punched in a wall, seen from outside: black room behind, bitten masonry edge, bent bars, a smouldering lip. local: wall plane x=0, outside +x, unit radius"""
-    r = np.random.default_rng(seed); m = MB(); n = 34; th = np.linspace(0, 2 * np.pi, n, endpoint=False); q = 1 + .22 * np.sin(th * 3 + seed) + .16 * np.sin(th * 5 + 2 * seed) + r.uniform(-.13, .13, n); q *= np.where(np.sin(th) < 0, 1.05, .92); ring = lambda k, x: [(x + r.uniform(-.02, .02), k * q[i] * math.cos(th[i]), k * q[i] * math.sin(th[i])) for i in range(n)]
-    R = [ring(1.18, .012), ring(1.04, .06), ring(.92, .045), ring(.86, -.30)]; V = sum(R, []); m.add(V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(3) for i in range(n)], 0); m.add([(.015, a[1], a[2]) for a in R[2]] + [(.013, 0, 0)], [(i, (i + 1) % n, n) for i in range(n)], 1)
-    for _ in range(9): a = r.uniform(0, 6.28); k = r.uniform(.45, .95); L = r.uniform(.2, .6); W = r.normal(0, .5, 3); m.box((.07 + L * .25, k * math.cos(a), k * math.sin(a)), (L, .018, .018), 2, np.array(Matrix.Rotation(W[0] * .7, 3, "Z") @ Matrix.Rotation(W[1] * .7, 3, "Y")))
-    for _ in range(14): a = r.uniform(3.6, 5.8); k = r.uniform(.75, 1.05); s = r.uniform(.05, .17); m.box((.06, k * math.cos(a), k * math.sin(a)), (s, s * 1.3, s * .8), 0, np.array(Matrix.Rotation(r.uniform(0, 3), 3, "X")))
+    """a hole punched in a wall, seen from outside: plaster burst off round it, a bitten brick edge stepping like broken courses, a burning room behind, bent bars, cracks running out.
+    local: wall plane x=0, outside +x, unit radius. slots: smouldering lip, room, iron, bare brick, crack"""
+    r = np.random.default_rng(seed); m = MB(); n = 260; th = np.linspace(0, 2 * np.pi, n, endpoint=False); c, s_ = np.cos(th), np.sin(th)
+    def ragged(amp, f0=7, oct_=5):
+        o = np.zeros(n)
+        for k in range(oct_): f = f0 * 2 ** k; a = r.uniform(-1, 1, f); o += np.interp(th / (2 * np.pi) * f, np.arange(f + 1), np.append(a, a[0])) * amp * .62 ** k
+        return o
+    q = 1 + .20 * np.sin(th * 3 + seed) + .14 * np.sin(th * 5 + 2 * seed); q *= np.where(s_ < 0, 1.05, .92); q = q + ragged(.10); spall = q * (1.04 + np.maximum(ragged(.20, 5) + .10, 0)); lip = q * (1 - np.abs(ragged(.05, 24, 3)) - .015)
+    by, bz = .115 / 2.4, .075 / 2.4; step = lambda k: (np.round(k * c / by) * by, np.round(k * s_ / bz) * bz)                    # whole and half bricks, whole courses
+    R = [(np.full(n, .004), spall * c, spall * s_), (.016 + .012 * r.random(n), (.5 * spall + .5 * q) * c, (.5 * spall + .5 * q) * s_), (.030 + .030 * r.random(n), *step(q)), (.022 + .02 * r.random(n), *step(lip)), (np.full(n, .009), *step(lip * .985))]
+    V = [tuple(map(float, p)) for a in R for p in zip(*a)]; band = lambda j: [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]; m.add(V, band(0) + band(1), 3); m.add(V, band(2) + band(3), 0)
+    m.add([V[4 * n + i] for i in range(n)] + [(.009, 0., 0.)], [(i, (i + 1) % n, n) for i in range(n)], 1)
+    for _ in range(11):                                                       # cracks: thin, forked, running out from the edge
+        a = r.uniform(0, 6.283); k0 = float(np.interp(a, th, spall)) * .96; L = r.uniform(.25, .9); P = [np.array([k0 * math.cos(a), k0 * math.sin(a)])]; d = a
+        for u in np.linspace(1 / 7, 1, 7): d = a + (d - a) * .4 + r.normal(0, .55); P.append(P[-1] + L / 7 * np.array([math.cos(d), math.sin(d)]))
+        w = .016 * r.uniform(.6, 1.4) * np.linspace(1, .05, 8); N = [np.array([-(P[min(i + 1, 7)] - P[max(i - 1, 0)])[1], (P[min(i + 1, 7)] - P[max(i - 1, 0)])[0]]) for i in range(8)]; N = [v / max(np.linalg.norm(v), 1e-6) for v in N]; Q = [(.005, *(p + v * k)) for p, v, k in zip(P, N, w)] + [(.005, *(p - v * k)) for p, v, k in zip(P, N, w)]; m.add([tuple(map(float, x)) for x in Q], [(i, i + 1, 9 + i, 8 + i) for i in range(7)], 4)
+    for _ in range(12): a = r.uniform(0, 6.28); k = r.uniform(.55, .95); L = r.uniform(.2, .7); W = r.normal(0, .5, 3); m.box((.07 + L * .25, k * math.cos(a), k * math.sin(a)), (L, .009, .009), 2, np.array(Matrix.Rotation(W[0] * .9, 3, "Z") @ Matrix.Rotation(W[1] * .9, 3, "Y")))
+    for _ in range(26): a = r.uniform(3.5, 5.9); k = float(np.interp(a, th, q)) * r.uniform(.86, 1.02); z = r.uniform(.03, .10); m.box((.05 + z * .4, k * math.cos(a), k * math.sin(a)), (z * 1.6, z * 1.3, z * .7), 3, np.array(Matrix.Rotation(r.normal(0, .5), 3, "X") @ Matrix.Rotation(r.normal(0, .4), 3, "Z")))
     return m.obj(f"wound{seed}", mats, 0, 0)
+def room():
+    """what burns behind the hole: black, with fire low down that dies away with the smoulder"""
+    m = NT("room"); v = m.geo(); oi = m.n("ShaderNodeObjectInfo"); sp = m.n("ShaderNodeSeparateColor"); m.l(oi.outputs["Color"], sp.inputs[0]); tc = m.n("ShaderNodeTexCoord"); se = m.n("ShaderNodeSeparateXYZ"); m.l(tc.outputs["Object"], se.inputs[0]); low = m.ramp(m.math("ADD", m.math("MULTIPLY", se.outputs[2], -.55), .45), [(.25, 0.), (.95, 1.)]); f = m.ramp(m.noise(v, 1.1, 6, .62), [(.44, 0.), (.72, 1.)]); m.b.inputs["Base Color"].default_value = (.012, .011, .010, 1); m.b.inputs["Roughness"].default_value = 1.; m.b.inputs["Emission Color"].default_value = (1., .34, .07, 1); m.l(m.math("MULTIPLY", m.math("MULTIPLY", low, f), m.math("MULTIPLY", sp.outputs[0], 2.6)), m.b.inputs["Emission Strength"]); return m.mat
 class Wreck:
     ND = 9
     def __init__(s, G, tower):
         s.G = G; e = NT("smoulder"); v = e.geo(); nn = e.noise(v, 3.2, 6, .7); e.l(e.mix(nn, (.045, .038, .034), (.20, .17, .14)), e.b.inputs["Base Color"]); e.b.inputs["Roughness"].default_value = .95; e.b.inputs["Emission Color"].default_value = (1, .22, .03, 1); hot = e.ramp(e.noise(v, 6, 5, .7), [(.60, 0.), (.70, 1.)]); oi = e.n("ShaderNodeObjectInfo"); sp = e.n("ShaderNodeSeparateColor"); e.l(oi.outputs["Color"], sp.inputs[0]); e.l(e.math("MULTIPLY", hot, e.math("MULTIPLY", sp.outputs[0], 7.)), e.b.inputs["Emission Strength"]); e.bump(nn, .8, .05); con = W2.wall("rubble", (.20, .185, .17), (.33, .30, .27), .7); s.rm = [rock(f"rock{i}", i, [con]) for i in range(7)] + [rock(f"brick{i}", 9 + i, [G["walls"][1]], 1, .2) for i in range(3)]
-        W = [wound(i, [e.mat, G["dark"], G["iron"]]) for i in range(5)]; [setattr(o.location, "z", -500) for o in W]; r = np.random.default_rng(17); s.W, s.D = [], []; H = FX.HIT
+        bare = W2.wall("bare", (.115, .062, .046), (.18, .105, .080), .8, brick=True); W = [wound(i, [e.mat, room(), G["iron"], bare, G["dark"]]) for i in range(5)]; [setattr(o.location, "z", -500) for o in W]; r = np.random.default_rng(17); s.W, s.D = [], []; H = FX.HIT
         for i, (t0, x, y, h, S) in enumerate(H):
             wall = abs(x) > 12; X = np.array([math.copysign(15.98, x) if wall else x, y, ST.DECK + (h if wall else 0)])
             if wall: o = bpy.data.objects.new("wound", W[i % 5].data); link(o); k = S * r.uniform(.40, .58); o.matrix_world = Matrix.Translation(X + [0, 0, .5]) @ Matrix.Rotation(0 if x < 0 else math.pi, 4, "Z") @ Matrix.Rotation(r.uniform(-.5, .5), 4, "X") @ Matrix.Diagonal((1.0, k, k, 1)); s.W.append((o, t0))
