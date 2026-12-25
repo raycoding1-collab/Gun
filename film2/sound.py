@@ -43,10 +43,12 @@ R0 = AT["rise"]; far = lambda g: np.linalg.norm(ST.where(g) - ST.V(.5, 157, 4)) 
 score.put(rec(1177, 20, 34, .7, fi=3, fo=3), So + .4, .10, 0, .3, .6); score.put(rec(2297, 0, 7, .5, fi=2, fo=4), 21.0, .22, 0, .4, .6)
 beast.put(rec(90, .6, 4.4, .30, fi=1.0, fo=2.5), a0, .62, .05, .8, .5); beast.put(rec(2958, 0, 6, .42, hi=260, fi=.6, fo=3), a0 + .4, .55, 0, .6, .6); beast.put(rec(2231, .4, 1.9, .28, hi=900, fi=.8, fo=1.6), a0 + 4.6, .30, 0, .9, .5); beast.put(rec(1972, 0, 4, .33, hi=420, fi=1.0, fo=4), 29.6, .60, .1, .9, .6); beast.put(rec(1976, .3, 4, .27, hi=350, fi=1.5, fo=4), 35.4, .45, -.1, .9, .6)
 bed(world, loop(1190, 34, a=60, b=115, speed=.62, hi=1500), np.roll(env((0, 0), (a0 + .2, 0), (a0 + 2.5, .30), (29, .42), (32.5, .34), (33, .10), (36, .12), (40, .20), (46, .05), (48, .02), (D, 0)), 0), .8, .4)
-bed(day, loop(2658, 70), env((T0, .05), (Pi, .12), (So, .10), (20, .05), (25, .07), (29, .30), (32.4, .12), (33, .015), (36, .02), (D, .0)), .7)          # the wind drops as the light goes
-score.put(rec(2599, 0, 6.6, .55, hi=120, fi=2.5, fo=4), 27.2, .50, 0, .3, .6)
+bed(day, loop(2658, 70), env((T0, .05), (Pi, .12), (So, .10), (20, .05), (25, .07), (28.9, .30), (AT["shadow"] + .2, .22), (AT["shadow"] + 2.9, .30), (AT["shadow"] + 3.6, .015), (36, .02), (D, .0)), .7)          # the wind drops as the light goes
+score.put(rec(2599, 0, 6.6, .62, hi=120, fi=2.5, fo=4), 28.6, .50, 0, .3, .6)
 # ---- his eye: only his breath
-near.put(rec(2238, 0, 2.4, .95, lo=180, fo=.4), 33.35, .20, .05, .05); near.put(rec(2237, 0, 1.7, .9, lo=180, fo=.4), 35.0, .16, .05, .05); near.put(rec(494, .4, 3.6, 1), 33.1, .20, 0, 0)
+E0, Q0 = AT["eye"], AT["shadow"]; near.put(rec(2238, 0, 2.4, .95, lo=180, fo=.4), E0 + .35, .20, .05, .05); near.put(rec(2237, 0, 1.05, .9, lo=180, fo=.35), E0 + 1.95, .16, .05, .05); near.put(rec(494, .4, 3.2, 1, fo=.4), E0 + .1, .20, 0, 0)
+# ---- the darkness comes over the roofs: wind and a low swell grow with it, one deep pulse as the sun is put out, then the air stands still
+beast.put(rec(2231, .4, 1.9, .26, hi=700, fi=.5, fo=1.8), Q0 + .5, .34, 0, .9, .6); beast.put(rec(1976, .3, 3.2, .30, hi=420, fi=.9, fo=2.4), Q0 + 1.5, .40, 0, .9, .6); score.put(rec(1686, 0, 1.6, .22, hi=95, fi=.01, fo=3.5), Q0 + 3.35, .85, 0, .5, .4); world.put(rec(2658, 4, 9, .8, lo=120, hi=1400, fi=2.4, fo=.5), Q0 - .1, .34, 0, .3, .7)
 # ---- the city loses power, district by district, near to far
 B0 = AT["blackout"]; hum = loop(2138, 5, a=5); e = env((0, 0), (B0 + .2, 0), (B0 + .5, .16), (B0 + 1.5, .16), (B0 + 3.3, 0), (D, 0)); bed(world, np.concatenate([np.zeros(int((B0 - T0) * SR)), hum]), e, .6, .2)
 for i in range(9): world.put(rec((2595, 2594, 1455)[i % 3], 0, .9, 1.0 - .04 * i), B0 + .32 + .07 * i, .12, r.uniform(-.8, .8), .3)

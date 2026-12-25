@@ -47,7 +47,7 @@ true,
 [
 "A6.4",
 true,
-"in view in 9 shots, we look up at its face in 89% of them: rise 100%, ascent 29%, unfold 100%, gaze 100%, hands 100%, volley 100%, wide 100%, run 100%, end 100%"
+"in view in 10 shots, we look up at its face in 90% of them: rise 100%, shadow 100%, ascent 29%, unfold 100%, gaze 100%, hands 100%, volley 100%, wide 100%, run 100%, end 100%"
 ],
 [
 "B2.3",
@@ -87,11 +87,11 @@ true,
 [
 "A3.5",
 true,
-"wind and body: level -22 -22 -21 -20 -18 dB, brightness 2024 1162 4424 2972 3956 Hz, then -25 dB at the top"
+"wind and body: level -22 -22 -21 -20 -18 dB, brightness 1929 1169 4423 2972 3956 Hz, then -25 dB at the top"
 ],
 [
 "mix",
 true,
-"loudest half second before the attack -14.4 dB, in it -10.7 dB"
+"loudest half second before the attack -13.6 dB, in it -10.7 dB"
 ]
 ]

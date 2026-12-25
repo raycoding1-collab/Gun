@@ -118,3 +118,11 @@ Every attempt, pass or fail.
 ## Full-size stills of the last 12 shots
 - FAIL, fixed (eye): the iris stood in front of the white of the eye and showed a hard dark crescent; thin lashes broke into dots. The iris now sits inside the eyeball and this shot is blurred by the renderer's own lens.
 - FAIL, fixed (city): sunlit puddles on a dry afternoon looked like torn paper. The road is dry until the thing brings the water.
+
+## The shadow shot, rebuilt
+- FAIL A2.3 and the big picture: from above the sea the darkness was only a horn on glitter; the water around it was dark from the start.
+- Try 2, high over the sea looking back at the sunlit city: the real horned shadow climbed the towers, but the buildings read as a model city. Rejected.
+- Try 3, kept: the first view of the film again. The thing stands in front of the sun, its shadow comes over the pier, the street and the roofs, windows light up. Now after the close-up of his eye: first his face goes dark, then the whole city.
+- A12.3 stays open: the horns' shadow is readable on the sea, not on the streets.
+- Sound re-timed: breath tied to the eye shot (-37 dB), swell to -14 dB as the sun is put out. 19 of 19 measured items pass.
+- The stare: gap in the skull closed with dried jaw muscle; rim light on edges no longer breaks into dots.

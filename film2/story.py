@@ -2,7 +2,7 @@
 World: metres, Z up. Sea is +Y, city is -Y, quay edge y=0, pier runs out along x=0. Every camera until the tower looks toward +Y, so left and right never flip."""
 import numpy as np, math
 FPS, W, H = 24, 1920, 804
-SHOTS = [("city", 5), ("pier", 5), ("birds", 4), ("stop", 3.5), ("rise", 8), ("shadow", 4), ("eye", 3), ("blackout", 4), ("ascent", 8), ("unfold", 5), ("gaze", 4), ("face", 4), ("hands", 2.5), ("volley", 3), ("wide", 5), ("run", 3), ("side", 3.5), ("tower", 5), ("dust", 3), ("found", 3.5), ("end", 4)]
+SHOTS = [("city", 5), ("pier", 5), ("birds", 4), ("stop", 3.5), ("rise", 8), ("eye", 3), ("shadow", 4), ("blackout", 4), ("ascent", 8), ("unfold", 5), ("gaze", 4), ("face", 4), ("hands", 2.5), ("volley", 3), ("wide", 5), ("run", 3), ("side", 3.5), ("tower", 5), ("dust", 3), ("found", 3.5), ("end", 4)]
 T0 = 3.5                                                                    # story time of the first picture; the rise starts at 21 s on this clock whatever the opening does
 NAMES = [n for n, _ in SHOTS]; LEN = {n: int(s * FPS) for n, s in SHOTS}; TOTAL = sum(LEN.values())
 def start(n): return T0 + sum(LEN[m] for m in NAMES[:NAMES.index(n)]) / FPS
@@ -17,7 +17,7 @@ V = lambda *a: np.array(a, float)
 SUN_EL, SUN_AZ = 15.0, 88.0
 def sun_dir(): e, a = math.radians(SUN_EL), math.radians(SUN_AZ); return V(math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))
 DECK, PIER_END, EYE = 3.0, 168.0, 1.52
-CLOCK = dict(shadow=25.0, eye=27.3)                                        # these two cut back a few seconds so we see the shadow arrive
+CLOCK = dict(eye=27.3, shadow=29.0)                                        # the light leaves his eye, then the whole city: both step back a little so we see the shadow arrive
 CLOCK["wide"] = start("volley") - .2                          # the first volley again, seen from a kilometre away
 def clock(shot, t): return CLOCK.get(shot, start(shot)) + t
 # ---------------------------------------------------------------- the creature: one continuous performance over film time g
@@ -87,7 +87,7 @@ def camera(shot, t):
     if shot == "birds": return V(-7.6, 118, 1.0), V(-1.5, 140, 1.9), 28, 0, 0, 0
     if shot == "stop": return V(.75, lerp(153.2, 155.2, ss(0, 4, t)), DECK + 1.12), V(.45, 175, DECK + 2.0), 45, 0, .25, 0
     if shot == "rise": return V(.05, lerp(153.3, 153.8, u), DECK + .92), V(.05, 760, lerp(78, 122, ss(.5, 7.5, t))), 33, 0, .22, 0
-    if shot == "shadow": return V(lerp(46, 40, u), lerp(-64, -52, u), 88), V(lerp(-4, 0, u), lerp(180, 92, ss(0, 4, t)), 0), 28, lerp(-2, 1, u), .2, 0
+    if shot == "shadow": return V(lerp(-9, -8, u), lerp(-168, -164, u), lerp(41, 42, u)), V(lerp(1, 4, u), 40, lerp(33, 51, ss(.3, 3.6, t))), 23, lerp(0, 1.2, ss(2.2, 4, t)), .16 + .35 * ss(2.6, 3.6, t), 0      # the first view of the film again: the same roofs, the same street, and now this in front of the sun
     if shot == "eye": e = i + EYE_ILO; return e + V(.077, .215, -.002), e + V(.004, 0, -.0075), 120, 0, .035, 0
     if shot == "blackout": return V(-10, 186, 4.6), V(6, -60, 34), 30, 0, 0, 0
     if shot == "ascent":
