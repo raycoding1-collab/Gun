@@ -16,9 +16,21 @@ def dof(img, z, shot, lens, t=0.):
     for i in range(len(L)): lo = L[i - 1] if i else -1; hi = L[i + 1] if i + 1 < len(L) else 1e9; wt = np.clip(np.minimum((coc - lo) / max(L[i] - lo, 1e-3), (hi - coc) / max(hi - L[i], 1e-3)), 0, 1) if i + 1 < len(L) else np.clip((coc - lo) / max(L[i] - lo, 1e-3), 0, 1); out += lay[i] * wt[..., None]
     return out
 _L = ct.CDLL(os.environ.get("VOL2_SO", os.path.dirname(os.path.abspath(__file__)) + "/vol2.so")); fp = lambda x: x.ctypes.data_as(ct.c_void_p)
+def clean(vel, z):
+    """a pixel on a silhouette holds one thing's distance and a mix of two things' speeds. Give it the speed of its nearest whole neighbours at the same distance"""
+    k = np.ones((3, 3), "u1"); zc = np.minimum(z, 3e4); hi, lo = cv2.dilate(zc, k), cv2.erode(zc, k); edge = hi > lo * 1.06 + .03
+    sp = np.linalg.norm(vel, axis=-1).astype("f4"); edge |= cv2.dilate(sp, k) - cv2.erode(sp, k) > .004 * zc + .02; good = ~edge; h, w = z.shape; s, n = np.zeros_like(vel, "f4"), np.zeros((h, w), "f4"); y, x = np.nonzero(edge); out = vel.copy(); a, m = np.zeros((len(y), 3)), np.zeros(len(y)); z0 = zc[y, x]
+    for r in range(1, 5):
+        todo = m == 0
+        if not todo.any(): break
+        for j in range(-r, r + 1):
+            for i in range(-r, r + 1):
+                if max(abs(i), abs(j)) != r: continue
+                Y, X = np.clip(y + j, 0, h - 1), np.clip(x + i, 0, w - 1); ok = todo & good[Y, X] & (np.abs(zc[Y, X] - z0) < .05 * z0 + .03); a[ok] += vel[Y, X][ok]; m[ok] += 1
+    out[y, x] = np.where(m[:, None] > 0, a / np.maximum(m, 1)[:, None], 0); return out
 def shutter(img, z, shot, t, vel=None):
     """a 180 degree shutter: the camera's travel and every object's own travel, blurred with respect for who is in front"""
-    h, w = z.shape; p, r, u, f, le = ST.basis(shot, t); tx = 18 / le; ty = tx * h / w; X, Y = np.meshgrid((np.arange(w) + .5) / w * 2 - 1, 1 - (np.arange(h) + .5) / h * 2); Q = p + z[..., None] * (f + (X * tx)[..., None] * r + (Y * ty)[..., None] * u); q = []
+    h, w = z.shape; vel = clean(vel, z) if vel is not None else None; p, r, u, f, le = ST.basis(shot, t); tx = 18 / le; ty = tx * h / w; X, Y = np.meshgrid((np.arange(w) + .5) / w * 2 - 1, 1 - (np.arange(h) + .5) / h * 2); Q = p + z[..., None] * (f + (X * tx)[..., None] * r + (Y * ty)[..., None] * u); q = []
     for s in (-.5, .5): p2, r2, u2, f2, l2 = ST.basis(shot, max(t + s * .5 / 24, 0)); d = Q - p2 + (vel * s if vel is not None else 0); k = np.maximum(d @ f2, .02); q.append(np.stack([((d @ r2) / k / (18 / l2) + 1) * w / 2, (1 - (d @ u2) / k / (18 / l2 * h / w)) * h / 2], -1))
     v = (q[1] - q[0]).astype("f4"); L = np.linalg.norm(v, axis=-1); cap = w * .045; v = np.ascontiguousarray(v * np.minimum(1, cap / np.maximum(L, 1e-6))[..., None], "f4"); mx = float(np.minimum(L, cap).max())
     if mx < .5: return img

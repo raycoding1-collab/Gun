@@ -47,8 +47,8 @@ class Hand:
         o[s.ids] = X; return o
 RELAX = dict(thumb=(12, 12, 10), index=(14, 18, 10), middle=(18, 22, 12), ring=(22, 26, 14), little=(26, 28, 14))
 OPEN = dict(thumb=(0, 4, 4), index=(4, 8, 4), middle=(6, 9, 4), ring=(9, 12, 6), little=(12, 14, 8))
-WRAP = dict(thumb=(6, 22, 26), index=(16, 82, 48), middle=(18, 84, 50), ring=(24, 70, 40), little=(34, 46, 24))
-CLING = dict(thumb=(4, 14, 16), index=(6, 20, 40), middle=(6, 22, 42), ring=(8, 26, 42), little=(10, 30, 42))
+WRAP = dict(thumb=(16, 30, 26), index=(12, 88, 62), middle=(12, 88, 62), ring=(14, 86, 60), little=(18, 78, 54))
+CLING = dict(thumb=(10, 22, 18), index=(50, 46, 24), middle=(54, 48, 26), ring=(56, 50, 26), little=(58, 50, 26))
 FIST = dict(thumb=(40, 40, 30), index=(70, 85, 45), middle=(74, 88, 48), ring=(76, 88, 48), little=(76, 86, 48))
 def mixp(a, b, u): return {k: tuple(x * (1 - u) + y * u for x, y in zip(a[k], b[k])) for k in a}
 if __name__ == "__main__":

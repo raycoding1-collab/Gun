@@ -2,7 +2,9 @@
 import numpy as np, os, math
 import people as PP, wardrobe as WD, hands as HD
 B = PP.BONES
-GRIP = (.022, -.018)                                                         # where his palm sits against hers: up, sideways
+HT = -36.                                                                     # how far she turns her cheek to him
+SP = 21.                                                                     # how far she folds over him
+GRIP = (.058, .000)                                                         # where his palm sits against hers: up, sideways
 def orth(M): U, _, Vt = np.linalg.svd(M); return U @ Vt
 def rz(a): c, s = math.cos(a), math.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
 class Cycle:
@@ -101,9 +103,9 @@ class Cast:
         for who in out:
             W, J, R, p = out[who]; b = s.b[who]; W0 = {k: v.copy() for k, v in W.items()}
             for k in B:
-                if k in ("Spine", "Spine1") or k.endswith(("Shoulder", "Arm", "Hand")): W[k] = rx((13 if who == "mara" else 7) * w * (.5 if k == "Spine" else 1)) @ W[k]
-            W["Neck"] = rx((20 if who == "mara" else 6) * w) @ W["Neck"]; W["Head"] = (rx(30 * w) @ rz(math.radians(9 * w)) if who == "mara" else rz(math.radians(58 * w)) @ rx(4 * w)) @ W["Head"]; J = fk(b, W, J["Hips"])[1]; free = {k: v.copy() for k, v in W.items()}
-            if who == "mara": T = {"Right": (pi + d * .085 - l * .045 + U * .900, l * .93 - U * .10 + d * .12, -d * .95 + l * .1), "Left": (pi + d * .050 + l * .070 + U * 1.165, -l * .62 + U * .62 + d * .25, -d * .75 - l * .6)}
+                if k in ("Spine", "Spine1") or k.endswith(("Shoulder", "Arm", "Hand")): W[k] = rx((SP if who == "mara" else 7) * w * (.5 if k == "Spine" else 1)) @ W[k]
+            W["Neck"] = rx((20 if who == "mara" else 6) * w) @ W["Neck"]; W["Head"] = (rx(24 * w) @ rz(math.radians(HT * w)) if who == "mara" else rz(math.radians(58 * w)) @ rx(4 * w)) @ W["Head"]; J = fk(b, W, J["Hips"])[1]; free = {k: v.copy() for k, v in W.items()}
+            if who == "mara": T = {"Right": (pi + d * .085 - l * .045 + U * .900, l * .93 - U * .10 + d * .12, -d * .95 + l * .1), "Left": (pi + d * .022 + l * .055 + U * 1.165, -l * .62 + U * .62 + d * .25, -d * .75 - l * .6)}
             else: T = {k: (pm + d * .045 + sg * l * .175 + U * .955, -d * .93 + U * .25, -sg * l) for k, sg in (("Right", 1), ("Left", -1))}
             for side, (c, f, m) in T.items():
                 s.lay(who, W, J, side, R.T @ f, R.T @ m, R.T @ (c - p), .012); s.pose[who][side] = HD.mixp(HD.RELAX, HD.OPEN if who == "mara" else HD.CLING, w)
