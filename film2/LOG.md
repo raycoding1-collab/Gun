@@ -145,3 +145,9 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 ## Full-size stills with the current code (gate C2)
 - pier 2.5, birds 2.0, stop 3.0, blackout 2.0, ascent 3.5, unfold 3.5, gaze 2.5, face 2.0, tower 3.5, dust 2.0, found 2.6, end 2.0, each 2560x1072: looked at one by one, no fault found. Pure white at most 0.89 % (stop, the sun's path on the sea), pure black at most 1.02 % (face).
 - Still to review at this size: rise, eye, over, shadow (run c5), city, wide.
+
+## The darkness sequence at full size and full rate (run c5: rise, eye, over, shadow; frames 420-779)
+- 360 frames, 2560x1072, no gaps. Worst second 0.5 flashes. Pure white 0.00 %, pure black at most 0.01 %. Frame-to-frame brightness flicker: mean .02-.17 % per shot, largest single step .80 % (his eye, as the light leaves it).
+- Looked at across each shot: PASS. These frames can go into the film as they are.
+- city 3.0 and wide 3.6 reviewed at full size: PASS. Every shot now has a full-size still.
+- Next: hands, volley, wide, run, side (1380-1787) again with the corrected grip, for the ten finished seconds.
