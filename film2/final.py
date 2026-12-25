@@ -19,12 +19,19 @@ _, cam, sun = S1.setup(a.spp, W, H); sc = bpy.context.scene; link = sc.collectio
 try: c_.denoising_quality = "HIGH"
 except Exception: pass
 if a.threads: sc.render.threads_mode = "FIXED"; sc.render.threads = a.threads
-G2, BLD, CARS = W2.build(); G = GM.materials(); C = GM.build(G); sea = Sea(); BOATS = LF.harbour(G2); GULLS = LF.Gulls(); CROWD = LF.Crowd(cast, a.assets); FO = next(o for o, b in BLD if b["kind"] == "fall"); FX.choose_towers(BLD); BASE = {i: BLD[i][0].matrix_world.copy() for i in FX.TOP}; WR = WK.Wreck(G2, FO); LAMP = WK.Lamps(); EYE = EY.EyeRig(a.assets); FACE = FC.FaceRig(a.assets); MEYE = np.array([0, .115, 1.527]); EM = []
+G2, BLD, CARS = W2.build(); G = GM.materials(); C = GM.build(G); sea = Sea(); BOATS = LF.harbour(G2); GULLS = LF.Gulls(); CROWD = LF.Crowd(cast, a.assets); FO = next(o for o, b in BLD if b["kind"] == "fall"); ROAD = next(o for o in bpy.data.objects if o.name == "road"); FX.choose_towers(BLD); BASE = {i: BLD[i][0].matrix_world.copy() for i in FX.TOP}; WR = WK.Wreck(G2, FO); LAMP = WK.Lamps(); EYE = EY.EyeRig(a.assets); FACE = FC.FaceRig(a.assets); MEYE = np.array([0, .115, 1.527]); EM = []
 for _o in sorted((o for o in bpy.data.objects if o.name.split('.')[0] == 'eye' and o.type == 'MESH'), key=lambda o: o.name): _m = G['eye'].copy(); _o.data = _o.data.copy(); _o.data.materials.clear(); _o.data.materials.append(_m); EM.append(_m)
+def slit_eye(m):
+    """a burning iris with a slit, not a light bulb"""
+    N, K = m.node_tree.nodes, m.node_tree.links; b = N["Principled BSDF"]; n = lambda t, **k: [N.new(t)] + [None] * 0
+    tc = N.new("ShaderNodeTexCoord"); nz = N.new("ShaderNodeVectorMath"); nz.operation = "NORMALIZE"; K.new(tc.outputs["Object"], nz.inputs[0]); sp = N.new("ShaderNodeSeparateXYZ"); K.new(nz.outputs[0], sp.inputs[0])
+    def M(op, a, c=None): q = N.new("ShaderNodeMath"); q.operation = op; [K.new(v, q.inputs[i]) if hasattr(v, "links") else setattr(q.inputs[i], "default_value", v) for i, v in enumerate((a, c)) if v is not None]; return q.outputs[0]
+    ang = M("ARCCOSINE", M("MULTIPLY", sp.outputs[1], -1.)); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 5.; no.inputs["Detail"].default_value = 7; vm = N.new("ShaderNodeMapping"); vm.inputs["Scale"].default_value = (2.2, .4, 1.); K.new(nz.outputs[0], vm.inputs[0]); K.new(vm.outputs[0], no.inputs["Vector"]); slit = M("ADD", M("MULTIPLY", M("ABSOLUTE", sp.outputs[0]), 1.), M("MULTIPLY", M("POWER", M("ABSOLUTE", sp.outputs[2]), 2.), .32)); r = N.new("ShaderNodeValToRGB"); K.new(slit, r.inputs[0]); E = r.color_ramp.elements; E[0].position, E[0].color = .085, (.0, .0, .0, 1); E[1].position, E[1].color = .125, (1, 1, 1, 1); rr = N.new("ShaderNodeValToRGB"); K.new(M("DIVIDE", ang, 1.6), rr.inputs[0]); E = rr.color_ramp.elements; E[0].position, E[0].color = 0., (1., .62, .16, 1); E[1].position, E[1].color = 1., (.06, .004, .0, 1); q = E.new(.38); q.color = (1., .26, .03, 1); q = E.new(.60); q.color = (.35, .035, .003, 1); mx = N.new("ShaderNodeVectorMath"); mx.operation = "MULTIPLY"; K.new(r.outputs[0], mx.inputs[0]); K.new(rr.outputs[0], mx.inputs[1]); m2 = N.new("ShaderNodeVectorMath"); m2.operation = "SCALE"; K.new(mx.outputs[0], m2.inputs[0]); K.new(M("ADD", M("MULTIPLY", M("POWER", no.outputs[0], 2.6), 5.), .22), m2.inputs["Scale"]); K.new(m2.outputs[0], b.inputs["Emission Color"]); b.inputs["Base Color"].default_value = (.01, .006, .004, 1); b.inputs["Roughness"].default_value = .12
+for _m in EM: slit_eye(_m)
 def four_eyes(g):
     """they open one after another, each with a hard strike of light"""
     z = ST.start('gaze')
-    for k, m in enumerate(EM): q = g - (z + .75 + .46 * k); GM.emi(m, 11 * (.10 * ST.ss(37, 40, g) + (0 if q < 0 else 1 + 2.2 * math.exp(-q * 7))))
+    for k, m in enumerate(EM): q = g - (z + .75 + .46 * k); GM.emi(m, 13 * (.010 * ST.ss(37, 40, g) + (0 if q < 0 else 1 + 2.2 * math.exp(-q * 7))))
 _c = 28.; GM.pose(C, G, "rise", _c); bpy.context.view_layer.update(); _r = np.array(C["root"].matrix_world.translation); _E = []
 for _o in bpy.data.objects:
     _p = _o
@@ -40,7 +47,7 @@ def cloth_mat(name, col, rough, kind):
     if kind == "skin": m.b.inputs["Subsurface Weight"].default_value = .12; m.b.inputs["Subsurface Radius"].default_value = (.012, .004, .002)
     if kind == "rain": m.b.inputs["Coat Weight"].default_value = .35; m.b.inputs["Coat Roughness"].default_value = .22; tr = m.n("ShaderNodeBsdfTranslucent"); L.new(c, tr.inputs[0]); ms = m.n("ShaderNodeMixShader"); ms.inputs[0].default_value = .30; out = next(n for n in N if n.type == "OUTPUT_MATERIAL"); L.new(m.b.outputs[0], ms.inputs[1]); L.new(tr.outputs[0], ms.inputs[2]); L.new(ms.outputs[0], out.inputs[0])
     return m.mat
-YEL = (.78, .46, .022); PM = {("mara", "coat"): cloth_mat("mj", (.66, .165, .025), .82, "hivis"), ("mara", "trousers"): cloth_mat("mt", (.030, .045, .080), .88, "c"), ("mara", "boots"): cloth_mat("mb", (.045, .028, .018), .55, "c"), ("mara", "skin"): cloth_mat("ms", (.42, .235, .15), .46, "skin"), ("ilo", "coat"): cloth_mat("ic", YEL, .36, "rain"), ("ilo", "hood"): cloth_mat("ih", YEL, .36, "rain"), ("ilo", "trousers"): cloth_mat("it", (.06, .08, .12), .88, "c"), ("ilo", "boots"): cloth_mat("ib", (.12, .025, .02), .28, "c"), ("ilo", "skin"): cloth_mat("is", (.45, .26, .17), .46, "skin")}; PO, CLOTH = {}, {}
+YEL = (.78, .46, .022); PM = {("mara", "coat"): cloth_mat("mj", (.50, .135, .028), .82, "hivis"), ("mara", "trousers"): cloth_mat("mt", (.030, .045, .080), .88, "c"), ("mara", "boots"): cloth_mat("mb", (.045, .028, .018), .55, "c"), ("mara", "skin"): cloth_mat("ms", (.42, .235, .15), .46, "skin"), ("ilo", "coat"): cloth_mat("ic", YEL, .36, "rain"), ("ilo", "hood"): cloth_mat("ih", YEL, .36, "rain"), ("ilo", "trousers"): cloth_mat("it", (.06, .08, .12), .88, "c"), ("ilo", "boots"): cloth_mat("ib", (.12, .025, .02), .28, "c"), ("ilo", "skin"): cloth_mat("is", (.45, .26, .17), .46, "skin")}; PO, CLOTH = {}, {}
 for w in ("mara", "ilo"):
     for n, (v, f, wt, pin) in cast.g[w].items():
         me = bpy.data.meshes.new(w + n); me.from_pydata(v.tolist(), [], f); at = me.attributes.new("rest", "FLOAT_VECTOR", "POINT"); at.data.foreach_set("vector", v.astype("f4").ravel()); me.polygons.foreach_set("use_smooth", [True] * len(f)); me.materials.append(PM[w, n]); o = bpy.data.objects.new(w + n, me); link(o); PO[w, n] = o
@@ -56,7 +63,7 @@ def place(shot, t):
     for w in o:
         m = cast.mesh(w, o[w]); cc = cloth(shot, w)
         for n, (v, f) in m.items():
-            if cc is not None and n in cc: k = min(i, len(cc[n]) - 1); v = cc[n][k] / 16000. + cc["p"][k]
+            if cc is not None and n in cc: L_ = len(cc[n]) - 1; k = min(int(t * 24 + 1e-6), L_); k2 = min(k + 1, L_); e_ = min(max(t * 24 - k, 0), 1); v = (cc[n][k] / 16000. + cc["p"][k]) * (1 - e_) + (cc[n][k2] / 16000. + cc["p"][k2]) * e_
             v = v + [0, 0, .024]; me = PO[w, n].data; me.vertices.foreach_set("co", v.astype("f4").ravel()); me.update()
     W_, J_, R_, q = o["mara"]; X = ((HAIR - cast.b["mara"].J["Head"]) @ W_["Head"].T + J_["Head"]) @ R_.T + q + [0, 0, .024]; hc.position_data.foreach_set("vector", X.astype("f4").ravel()); hc.update_tag(); return o
 def look_up(shot, t): return ST.lerp(0, 24, ST.ss(1.5, 6, t)) if shot == "rise" else 26 if shot in ("shadow", "eye", "ascent") else 30 * ST.ss(1, 5, t) if shot == "unfold" else 18 if shot == "end" else 0
@@ -80,18 +87,56 @@ for o in SO:
     if me.name in names: continue
     names[me.name] = len(ms_); v = np.zeros(len(me.vertices) * 3, "f4"); me.vertices.foreach_get("co", v); me.calc_loop_triangles(); q = np.zeros(len(me.loop_triangles) * 3, "i4"); me.loop_triangles.foreach_get("vertices", q); vs.append(v); ts.append(q + nv); ms_.append(nt); mc.append(len(q) // 3); nv += len(v) // 3; nt += len(q) // 3
 geo = [np.concatenate(vs), np.concatenate(ts).astype("i4"), np.array(ms_, "i4"), np.array(mc, "i4")]; imesh = np.array([names[o.data.name] for o in SO], "i4"); print("ready %.0fs, %.2fM triangles, %d objects" % (time.time() - T0, nt / 1e6, len(SO)), flush=True)
-def frame(shot, t, fid, fn):
-    t0 = time.time(); g, c = ST.start(shot) + t, ST.clock(shot, t); q, L = params(shot, t, W, H, fid); qe, _ = params(shot, t, 640, 320, 0, True); p, r, u, f, lens = ST.basis(shot, t); qe.cam = F3(p[0], p[1], max(p[2], 20)); setenv(qe, f"{a.out}/env_{os.getpid()}_{fid}.hdr"); sun.data.energy = L["sun"]; sun.data.color = tuple(L["sun_col"]); cam.data.lens = lens; cam.matrix_world = Matrix(((r[0], u[0], -f[0], p[0]), (r[1], u[1], -f[1], p[1]), (r[2], u[2], -f[2], p[2]), (0, 0, 0, 1)))
-    o = place(shot, t); do_kite(shot, t, o); ey_ = shot == "eye"; PO["ilo", "skin"].hide_render = ey_; PO["ilo", "hood"].hide_render = ey_; EYE.update(ey_, ST.people(shot, t)["ilo"][0] + ST.EYE_ILO, 1., (1.5 - 3 * ST.ss(.9, 1.0, t) + 1.2 * ST.ss(1.7, 1.78, t), 7 + 5 * ST.ss(.9, 1.0, t) + 3 * ST.ss(1.7, 1.78, t)), .25 + .17 * ST.ss(.5, 2.4, t)); fa_ = shot == "face"; PO["mara", "skin"].hide_render = fa_; HO.hide_render = fa_; ac = ST.acting(t); rs = ac.pop("rise"); m_ = ST.people(shot, t)["mara"][0]; FACE.update(fa_, m_ + MEYE + [0, 0, .024 + rs], 1., turn=math.pi, **ac); GM.pose(C, G, shot, c); four_eyes(c); w = ST.where(c); C["root"].matrix_world = Matrix.Translation((w[0], w[1], 0)) @ C["root"].matrix_world; sea.update(shot, t)
+def pose(shot, t, g, c):
+    o = place(shot, t); do_kite(shot, t, o); ey_ = shot == "eye"; PO["ilo", "skin"].hide_render = ey_; PO["ilo", "hood"].hide_render = ey_; EYE.update(ey_, ST.people(shot, t)["ilo"][0] + ST.EYE_ILO, 1., (1.5 - 3 * ST.ss(.9, 1.0, t) + 1.2 * ST.ss(1.7, 1.78, t), 7 + 5 * ST.ss(.9, 1.0, t) + 3 * ST.ss(1.7, 1.78, t)), .25 + .17 * ST.ss(.5, 2.4, t)); fa_ = shot == "face"; PO["mara", "skin"].hide_render = fa_; HO.hide_render = fa_; ac = ST.acting(t); rs = ac.pop("rise"); m_ = ST.people(shot, t)["mara"][0]; FACE.update(fa_, m_ + MEYE + [0, 0, .024 + rs], 1., turn=math.pi, **ac); GM.pose(C, G, shot, c); four_eyes(c); w = ST.where(c); C["root"].matrix_world = Matrix.Translation((w[0], w[1], 0)) @ C["root"].matrix_world
     for ob, b in BLD: ob.color[0] = LK.power_at(b, g); ob.color[2] = .12 + min(.55, .16 * sum(1 for h in FX.HIT if h[0] < g and abs(h[2] - b["y"]) < 9 and h[1] * b["x"] > 0)) if abs(b["x"]) < 40 else .12
+    ROAD.color[0] = ST.ss(ST.start("blackout"), ST.start("unfold"), g)
     for i in FX.TOP:
         ob = BLD[i][0]; gone = g > ST.start("wide") + 6; ob.hide_render = gone
         if not gone: an, sd, dz = FX.topple(i, g); b_ = Vector((FX.TOP[i][1]["x"], FX.TOP[i][1]["y"], ST.DECK)); ob.matrix_world = Matrix.Translation(b_ - Vector((0, 0, dz))) @ Matrix.Rotation(an * sd, 4, "Y") @ Matrix.Rotation(an * .4, 4, "X") @ Matrix.Translation(-b_) @ BASE[i]
     for k, ob in enumerate(CARS): ob.color[0] = 1. if k % 3 == 0 and ST.start("eye") < g < ST.start("volley") + 2 + k * .4 else 0.
-    LF.float_(BOATS, shot, t, Sea.level(shot, t)); GULLS.update(shot, t); CROWD.update(shot, t); WR.update(shot, t); Lf, Pf, Sf = FX.compute(shot, t); LAMP.update(FX.lamps(Lf, p, len(LAMP.O)))
+    LF.float_(BOATS, shot, t, Sea.level(shot, t)); GULLS.update(shot, t); CROWD.update(shot, t); WR.update(shot, t)
+# ---- film lights on the actors, always from where the story's light really comes from
+def flat(n, size, col): L = bpy.data.lights.new(n, "AREA"); L.size = size; L.color = col; o = bpy.data.objects.new(n, L); link(o); o.visible_camera = False; return o
+KEYL, RIML = flat("key", 1.0, (1, .50, .21)), flat("rimL", 1.1, (.42, .60, 1.))
+CR = flat("creature rim", 110, (.40, .58, 1.)); RIG = dict(unfold=(6, 16), face=(33, 20), hands=(9, 14), rise=(0, 0))        # watts: warm glow of the furnace, cold sky from behind
+def actor_lights(shot, t, g):
+    CR.hide_render = shot not in ("gaze", "unfold", "ascent")
+    if not CR.hide_render: h_ = ST.where(ST.clock(shot, t)) + [0, -34, 96]; v_ = h_ + np.array([95, 120, 150]); CR.location = v_; CR.rotation_euler = (Vector(h_) - Vector(v_)).to_track_quat("-Z", "Y").to_euler(); CR.data.energy = dict(gaze=1.5e5, unfold=5e4, ascent=9e4)[shot]
+    k, r = RIG.get(shot, (0, 0)); KEYL.hide_render = k == 0; RIML.hide_render = r == 0
+    if not k and not r: return
+    P_ = ST.people(shot, t); m = (P_["mara"][0] + P_["ilo"][0]) / 2 if shot != "face" else P_["mara"][0]; at = m + [0, .1, 1.5 if shot == "face" else 1.0]; h = ST.where(ST.clock(shot, t)) + [0, -30, 75]; d = h - at; d = d / np.linalg.norm(d); d = d * [1, 1, .80] + [-.82, 0, 0]; d /= np.linalg.norm(d)
+    beat = 1 + .10 * math.sin(g * 6.6) + .05 * math.sin(g * 15.1); grow = (.55 + .75 * ST.ss(.2, 1.7, t)) if shot == "face" else 1.
+    for o, e, v in ((KEYL, k * beat * grow, at + d * 3.0), (RIML, r, at + np.array([1.5, -2.1, 1.25]))): o.location = v; o.rotation_euler = (Vector(at) - Vector(v)).to_track_quat("-Z", "Y").to_euler(); o.data.energy = e
+MOV = []; VEL0 = {}
+def snapshot():
+    """where everything is a hundredth of a second away"""
+    bpy.context.view_layer.update(); S = {}
+    for o in bpy.data.objects:
+        if o.type in ("MESH", "CURVES") and not o.hide_render and not o.name.startswith(("ocean", "eye_")): S[o.name] = np.array(o.matrix_world, "f8")
+    V = {k: np.empty(len(o.data.vertices) * 3, "f4") for k, o in PO.items()}; [o.data.vertices.foreach_get("co", V[k]) for k, o in PO.items()]; return S, V
+def speeds(snap, k):
+    """travel in metres while the shutter is open, written on each object and on each point of the actors' clothes and skin"""
+    bpy.context.view_layer.update(); S, V = snap
+    for o in bpy.data.objects:
+        if o.name not in S: continue
+        M = np.array(o.matrix_world, "f8"); c = np.append(np.mean(np.array([v[:] for v in o.bound_box]), 0), 1.); d = ((M - S[o.name]) @ c)[:3] * k; d = d if np.linalg.norm(d) < 9 else d * 0
+        if np.abs(d).max() > 1e-5 or o.name in VEL0: o["vel"] = [float(x) for x in d]; VEL0[o.name] = 1; o.update_tag()
+    for q, o in PO.items():
+        a = np.empty(len(o.data.vertices) * 3, "f4"); o.data.vertices.foreach_get("co", a); d = (a - V[q]) * k; at = o.data.attributes.get("mvel") or o.data.attributes.new("mvel", "FLOAT_VECTOR", "POINT"); at.data.foreach_set("vector", np.clip(d, -1, 1).astype("f4")); o.data.update()
+def velocity_pass():
+    vl = bpy.context.view_layer; v = vl.aovs.add(); v.name = "vel"; v.type = "COLOR"
+    for m in bpy.data.materials:
+        if not m.node_tree: continue
+        N, K = m.node_tree.nodes, m.node_tree.links; a = N.new("ShaderNodeAttribute"); a.attribute_type = "OBJECT"; a.attribute_name = "vel"; b = N.new("ShaderNodeAttribute"); b.attribute_name = "mvel"; d = N.new("ShaderNodeVectorMath"); q = N.new("ShaderNodeOutputAOV"); q.aov_name = "vel"; K.new(a.outputs["Vector"], d.inputs[0]); K.new(b.outputs["Vector"], d.inputs[1]); K.new(d.outputs[0], q.inputs["Color"])
+velocity_pass()
+def frame(shot, t, fid, fn):
+    t0 = time.time(); g, c = ST.start(shot) + t, ST.clock(shot, t); q, L = params(shot, t, W, H, fid); qe, _ = params(shot, t, 640, 320, 0, True); p, r, u, f, lens = ST.basis(shot, t); qe.cam = F3(p[0], p[1], max(p[2], 20)); setenv(qe, f"{a.out}/env_{os.getpid()}_{fid}.hdr"); sun.data.energy = L["sun"]; sun.data.color = tuple(L["sun_col"]); cam.data.lens = lens; cam.matrix_world = Matrix(((r[0], u[0], -f[0], p[0]), (r[1], u[1], -f[1], p[1]), (r[2], u[2], -f[2], p[2]), (0, 0, 0, 1)))
+    DT = 1 / 96; pose(shot, t - DT if t > DT else t + DT, g - DT if t > DT else g + DT, c - DT if t > DT else c + DT); snap = snapshot(); pose(shot, t, g, c); speeds(snap, (1 / 48) / (DT if t > DT else -DT)); sea.update(shot, t); actor_lights(shot, t, g)
+    Lf, Pf, Sf = FX.compute(shot, t); LAMP.update(FX.lamps(Lf, p, len(LAMP.O)))
     G2["bulb"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 60 * LK.lamps_at(g); bpy.context.view_layer.update(); ex = f"{a.out}/tmp_{os.getpid()}.exr"; sc.render.filepath = ex; sc.cycles.seed = fid; bpy.ops.render.render(write_still=True); t1 = time.time()
     ch = {k: np.asarray(v.pixels, "f4") for pt in OpenEXR.File(ex, separate_channels=True).parts for k, v in pt.channels.items()}; get = lambda s: next(v for k, v in ch.items() if k.endswith(s)); rgba = np.stack([get("Combined." + k) for k in "RGBA"], -1); z = get("Depth.Z").copy(); z = np.where((rgba[..., 3] > 0) & (z > 1e8), cv2.erode(z, np.ones((3, 3))), z).astype("f4"); far = np.clip((z - 6500) / 7500, 0, 1); far = far * far * (3 - 2 * far); rgba[..., :3] = np.minimum(rgba[..., :3], 12); rgba = np.ascontiguousarray(rgba * (1 - far)[..., None], "f4"); z = np.ascontiguousarray(z)
-    mats = np.ascontiguousarray(np.array([[row[:] for row in ob.matrix_world[:3]] for ob in SO], "f4").reshape(-1, 12)); sm = np.zeros((SH, SW), "f4"); LIB.raster_shadow(*[fp(x) for x in geo], fp(imesh), fp(mats), len(imesh), ct.byref(q), fp(sm)); img, _ = vol(q, rgba, z, sm, FX.merge_lights(Lf * FX.air(shot), 26), FX.cull(Pf, (p, r, u, f, lens), 1300)); al = np.ascontiguousarray(rgba[..., 3]); Q = np.ascontiguousarray(FX.project(Sf, (p, r, u, f, lens), W, H), "f4").reshape(-1, 9); img = np.ascontiguousarray(img, "f4"); LIB.splat(fp(Q), len(Q), fp(z), fp(al), fp(img), W, H); np.savez(fn, img=np.clip(img, 0, 6e4).astype("f2"), z=np.clip(np.where(rgba[..., 3] > .5, z, 3e4), 0, 6e4).astype("f2")); print("%s %.2f  picture %.0fs  air %.0fs" % (shot, t, t1 - t0, time.time() - t1), flush=True)
+    mats = np.ascontiguousarray(np.array([[row[:] for row in ob.matrix_world[:3]] for ob in SO], "f4").reshape(-1, 12)); sm = np.zeros((SH, SW), "f4"); LIB.raster_shadow(*[fp(x) for x in geo], fp(imesh), fp(mats), len(imesh), ct.byref(q), fp(sm)); r0 = rgba.copy(); r0[..., :3] = 0; av, at_ = vol(q, np.ascontiguousarray(r0), z, sm, FX.merge_lights(Lf * FX.air(shot), 26), FX.cull(Pf, (p, r, u, f, lens), 1300)); zf = np.ascontiguousarray(np.where(rgba[..., 3] > .5, z, 3e4), 'f4'); av, at_ = np.ascontiguousarray(av, 'f4'), np.ascontiguousarray(at_, 'f4'); a2, t2 = np.zeros_like(av), np.zeros_like(at_); LIB.airfilter(fp(av), fp(at_), fp(zf), W, H, fp(a2), fp(t2)); img = a2 + rgba[..., :3] * t2[..., None]; al = np.ascontiguousarray(rgba[..., 3]); Q = np.ascontiguousarray(FX.project(Sf, (p, r, u, f, lens), W, H), "f4").reshape(-1, 9); img = np.ascontiguousarray(img, "f4"); LIB.splat(fp(Q), len(Q), fp(z), fp(al), fp(img), W, H); np.savez(fn, img=np.clip(img, 0, 6e4).astype("f2"), z=np.clip(np.where(rgba[..., 3] > .5, z, 3e4), 0, 6e4).astype("f2"), v=(np.stack([get("vel." + k) for k in "RGB"], -1) / np.maximum(rgba[..., 3:4], .05)).astype("f2")); print("%s %.2f  picture %.0fs  air %.0fs" % (shot, t, t1 - t0, time.time() - t1), flush=True)
 J = []
 if a.at: J += [(k.split(":")[0], float(k.split(":")[1])) for k in a.at.split(",")]
 if a.frames: J += [ST.locate(i) for i in range(*map(int, a.frames.split(":")))]

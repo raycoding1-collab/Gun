@@ -70,13 +70,13 @@ def camera(shot, t):
         k = kite(shot, t); q = ss(.2, 2.8, t); a = V(.2, 153.6, DECK + 1.3); b = k + V(9, -27, lerp(5, -13, ss(1.5, 4, t))); return a * (1 - q) + b * q, lerp(V(.6, 175, DECK + 3.2), V(c[0], c[1], k[2] + 22 - 60 * ss(6, 8, t)), q), lerp(32, 24, q), lerp(0, 5, ss(2, 6, t)) - 4 * ss(6, 8, t), .3 + .5 * q, 0
     if shot == "unfold": return V(1.3, -79.5, DECK + 1.35), V(c[0] * .6, c[1], lerp(14, 372, ss(.6, 5.4, t))), 24, 0, .3, 0
     if shot == "hands": h = HAND + V(-.02, -73.9, DECK); return h + V(.10, lerp(-.80, -.70, u), -.34), h + V(-.02, 1.0, .235), 24, 0, .22, 0
-    if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 101 - 9 * e), 66, 0, .35, 0
+    if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 98 - 12 * e), 44, 0, .35, 0
     if shot == "face": e = ss(-.5, 4.5, t); return m + V(.36 - .12 * e, lerp(1.36, 1.16, e), 1.49), m + V(.015, .10, 1.515), 85, 0, .30, 0
-    if shot == "wide": e = ss(-1, 7, t); return V(lerp(905, 880, e), lerp(772, 742, e), 13 + 3 * e), V(-150, lerp(60, 40, e), 236), 18, 0, .25, 0
+    if shot == "wide": e = ss(-1, 7, t); return V(lerp(930, 900, e), lerp(424, 398, e), 12 + 3 * e), V(-13, lerp(52, 40, e), 218), 18, 0, .25, 0
     if shot == "volley": k = ss(.26, .72, t); return V(1.0, -78.6 + 1.0 * ss(.05, .5, t), DECK + 1.1), V(4, 60, DECK + lerp(92, lerp(34, 26, u), k)), lerp(18, 24, k), 0, 1.0 + 3.0 * math.exp(-max(t - .04, 0) * 2.5) * (t > .04), 0
     if shot == "run": return V(1.5 + .3 * math.sin(t), m[1] - 4.4 - .7 * math.sin(t * .8), DECK + 1.15), V(-.1, m[1] + 14, DECK + 3.6 + 1.0 * math.sin(t * .9)), 26, 2 * math.sin(t * 1.3), 2.0, 2.9
     if shot == "side": y = lerp(m[1], i[1], .5) - .15 + .45 * math.sin(t * 1.1 + .4); return V(3.55 - .25 * math.sin(t * .9), y - .35, DECK + 1.12), V(-.2, y + .25 + .3 * math.sin(t * 1.4), DECK + 1.18), 27, 1.5 * math.sin(t * 1.7), 2.2, 2.9
-    if shot == "tower": k = ss(.75, 1.25, t); a = V(-.1, m[1] + 8, DECK + 1.4); b = V(9, m[1] - 70, DECK + 34); d = ss(2.35, 3.35, t); b = lerp(b, V(-3, m[1] - 70, DECK + 10.5), d); return V(1.7, m[1] + 5.0, DECK + lerp(.75, 1.05, d)), lerp(V(-8, m[1] - 14, DECK + 2), b, k), 24, -4 * k * (1 - d), 1.8, 2.9 if t < 2 else 0
+    if shot == "tower": k = ss(.26, .80, t); a = V(-.1, m[1] + 8, DECK + 1.4); b = V(9, m[1] - 70, DECK + 34); d = ss(2.35, 3.35, t); b = lerp(b, V(-3, m[1] - 70, DECK + 10.5), d); return V(1.7, m[1] + 5.0, DECK + lerp(.75, 1.05, d)), lerp(V(-8, m[1] - 14, DECK + 2), b, k), 24, -4 * k * (1 - d), 1.8, 2.9 if t < 2 else 0
     if shot == "dust": return V(lerp(.1, .3, u), m[1] - 1.7, DECK + 1.0), V(.15, m[1] + 1, DECK + .85), 40, 5 * math.sin(t * 1.1), 2.2, 0
     if shot == "found": return V(-.5, lerp(-131.6, -130.4, ss(0, 4, t)), DECK + 1.0), V(.55, -127.2, DECK + .72), 50, 0, .4, 0
     e = ss(-.4, 5.2, t); y = lerp(-134.4, -141.5, e); return V(.35, y, DECK + .50), V(lerp(5, 8, e), 60, DECK + .5 + .305 * (60 - y)), lerp(21, 19, e), 0, .2, 0
@@ -89,6 +89,7 @@ def jolt(shot, t, p):
     if shot not in ("volley", "run", "side", "tower", "dust"): return 0., 0.
     if not _J: _J.append(np.array(hits()))
     H, g = _J[0], start(shot) + t; d = np.hypot(H[:, 1] - p[0], H[:, 2] - p[1]); q = g - H[:, 0] - d / 340; e = np.where((q > 0) & (q < 1.2), H[:, 4] / (d + 9) * np.exp(-np.clip(q, 0, 9) * 6.5), 0); a = 1.9 * float(np.sqrt((e**2).sum()))
+    k = g - start("tower") - .34; a += .95 * math.exp(-k * 3.2) if 0 < k < 3 and shot == "tower" else 0                       # the throat gun's own shock
     if shot in ("tower", "dust"): k = g - start("tower") - 2.95; a += .75 * math.exp(-k * 1.1) if k > 0 else 0
     return min(a, 1.), g
 def basis(shot, t):

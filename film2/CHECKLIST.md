@@ -39,6 +39,11 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A4.8 No fireworks look: no lazy arcs, no even spray, no identical bursts
 - [ ] A4.9 At least half of the attack is seen from the ground, among people
 - [ ] A4.10 Violence shows danger and loss without gore
+- [ ] A4.11 Each attack shot has one main event and one place to look; it reads on first viewing with the sound off
+- [ ] A4.12 The attack changes size at least four times: inside the crowd, the whole harbour, beside the runners, looking up at the tower
+- [ ] A4.13 Every big hit is staged: a beat before it, the flash, the shock through the camera, then what it left behind
+- [ ] A4.14 The wide shot shows the whole devil firing on the whole city, silent until the shock front arrives at its true distance
+- [ ] A4.15 The throat gun round is seen leaving the devil and landing; the tower falls because of it
 
 ## A5. "Stakes", "reaction of characters", "parts of a story"
 - [ ] A5.1 Mara and Ilo are on screen and likeable before anything goes wrong
@@ -116,6 +121,13 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A12.6 Muzzle flashes and fires throw moving shadows of people, cars and wreckage
 - [ ] A12.7 Smoke and dust shade themselves and darken what is under them
 - [ ] A12.8 No light leaks, blotches or flicker in any shadow from frame to frame
+
+## A13. Added this session: "don't stop at little mistakes", "focus on the big picture"
+- [ ] A13.1 The stare: the devil looks straight at us, its four eyes open one after another, and it reads as alive
+- [ ] A13.2 Mara's face: fear, then a decision, told by eyes, breath and mouth only; it holds up as a real face in close-up
+- [ ] A13.3 In the stare and on her face, the light comes from the devil's furnace and the cold sky, and changes as its eyes open
+- [ ] A13.4 Cars hold up beside the runners: door gaps, lacquer, dirt, dark glass
+- [ ] A13.5 After the sea falls on the city, the road is soaked and reflects the fires that are really there
 
 # Part B: Craft checks behind all of it
 

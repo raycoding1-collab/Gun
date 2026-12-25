@@ -61,6 +61,20 @@ beast.put(rec(3117, 0, 2.5, .30, hi=1200, fi=1, fo=2), A0 + 2.4, .30, .3, .7, .4
 U0 = AT["unfold"]; d0 = .9
 for i in range(15): t = U0 + .3 + d0 + 4.3 * (i / 15)**.85; s = (-1)**i * r.uniform(.3, .9); beast.put(rec((201, 2980, 200, 2857, 2858)[i % 5], 0, 2, r.uniform(.28, .46), hi=2600, fo=.6), t, r.uniform(.26, .42), s, .9); beast.put(rec(1975, 0, 1.2, .6, fo=.6), t, .30, s * .5, .6)
 beast.put(rec(2958, 0, 6, .55, hi=700, fi=1, fo=2), U0 + 1.4, .34, 0, .8, .6); bed(world, loop(364, 9, a=6, hi=1500), env((0, 0), (U0, .10), (U0 + 2.5, .16), (U0 + 4.8, .05), (U0 + 6, 0), (D, 0)) * 0 + 0, .6); world.put(rec(364, 5, 11, 1, hi=1700, fi=.4, fo=1.6), U0, .13, 0, .3, .7); world.put(rec(349, 1.2, 4.2, 1, fi=.3, fo=1.4), U0 + 3.2, .11, -.4, .5, .6)
+# ---- it looks at them: bone grinding round, four strikes as the eyes open, the throat gun running out on its slide, a hum that climbs
+Gz, Fa, WD = AT["gaze"], AT["face"], AT["wide"]; far_ = Bus()
+beast.put(rec(2958, 0, 6, .33, hi=420, fi=.3, fo=2), Gz - .3, .60, 0, .8, .5); beast.put(rec(2231, .4, 1.9, .24, hi=1100, fi=.3, fo=1.4), Gz + .1, .34, 0, .9, .5)
+for k in range(4): t = Gz + .75 + .46 * k; q = (-.5, .5, -.25, .25)[k]; beast.put(rec(1686, 0, 1.8, .62 - .03 * k, fo=1.0), t, .62 + .06 * k, q, .7); beast.put(rec(2856, 0, .8, .40 + .03 * k), t - .02, .26, q, .6); beast.put(rec(2594, 0, .9, .55), t, .10, q, .5)
+for k, i in enumerate((2980, 200, 2857)): beast.put(rec(i, 0, 2, .34 + .05 * k, hi=3200, fo=.6), Gz + 2.25 + .38 * k, .40 + .05 * k, 0, .9)
+hb = loop(2138, 6, a=5); u_ = np.arange(len(hb)) / SR; hb = np.interp(np.cumsum(.45 + .75 * np.clip(u_ / 2.4, 0, 1)**1.6) / SR, u_, hb); beast.put(hb * np.interp(u_, [0, 1.9, 2.4, 4.6], [0, .9, .45, 0]), Gz + 2.1, .34, 0, .6, .7)
+# ---- her face: everything far away except her own breath and blood
+near.put(rec(2238, 0, 2.4, .86, lo=160, fo=.4), Fa + .25, .24, 0, .04); near.put(rec(2237, 0, 1.7, .84, lo=160, fo=.4), Fa + 2.35, .20, 0, .04)
+for t in np.arange(Fa + .5, AT["hands"] + 1.15, .52): b_ = float(np.interp(t, [Fa, Fa + 1.5, AT["hands"] + 2.6], [.10, .26, .05])); near.put(rec(1686, 0, .5, .95, hi=85, fo=.3), t, b_, 0, 0); near.put(rec(1686, 0, .4, 1.15, hi=95, fo=.3), t + .17, b_ * .62, 0, 0)
+# ---- the harbour from a kilometre away: light with no sound, then the front arrives
+hitw = WD + 3.32; bed(far_, loop(1190, 7, a=60, b=100, hi=900), env((0, 0), (WD, 0), (WD + .06, .10), (hitw - .5, .09), (hitw - .03, .02), (hitw, 0), (D, 0)), .7, .1); far_.put(rec(2658, 4, 9, .8, hi=1200, fi=.4, fo=.4), WD + .1, .07, 0, .1, .6)
+for i, s_, g_, lo_, hi_ in ((1686, .34, 2.1, None, 120), (1562, .42, 1.7, None, None), (1703, .36, 1.5, None, 2600), (1693, .8, 1.1, 300, None), (2777, .38, 1.2, None, 1800)): far_.put(rec(i, 0, 3, s_, lo=lo_, hi=hi_, fi=.001, fo=1.6), hitw, g_, 0, .5, .5)
+far_.put(rec(1190, 95, 99, 1.1, lo=700, fi=.02, fo=1.6), hitw + .05, .55, 0, .3, .8)
+for i in range(26): t = hitw + .30 + 2.6 * (i / 26); far_.put(rec((1687, 1703, 1562, 1701, 2782, 1278)[i % 6], 0, 2.4, r.uniform(.38, .62), hi=float(r.uniform(700, 1700)), fi=.002, fo=1.0), t, r.uniform(.30, .62), float(r.uniform(-.8, .3)), .7)
 # ---- near-silence: cloth, a breath, 162 guns settling
 near.put(rec(2653, 1.6, 2.2, 1.7, lo=700, fo=.3), AT["hands"] + .55, .020, .1, 0); near.put(rec(2237, 0, 1.2, 1.05, lo=250, fo=.4), AT["hands"] + 1.0, .016, .1, 0); beast.put(rec(2858, 0, .5, .8, hi=3000), AT["hands"] + .35, .012, 0, .3)
 # ---- the attack. rounds outrun their own sound: impact first, then the guns
@@ -69,13 +83,18 @@ def blast(t, d, s, pan, k):
     """crack, body, low and debris, each delayed and dulled by distance"""
     q = t + d / C; g = min(1.15, 15 / (d + 9)) * (s / 4.5)**.5; hi = max(1200, 15000 * math.exp(-d / 55)); e = EX[k % 8]; near.put(rec(1693, 0, .5, r.uniform(.8, 1.1), lo=500, hi=hi, fo=.3), q, .75 * g, pan, .25); world.put(rec(e, .0, 4, r.uniform(.72, .95), hi=hi, fi=.001, fo=1.5), q, 1.15 * g, pan, .45); world.put(rec(1686, 0, 2, .55, hi=95, fi=.001, fo=.8), q, .95 * g, pan * .3, .2); world.put(rec((403, 402, 1703)[k % 3], (1.7, .2, 1.2)[k % 3], (5, 3, 5)[k % 3], r.uniform(.8, 1), lo=250, fi=.2, fo=1.5), q + .35, .24 * g, pan * .8, .3)
     if k % 2 == 0: world.put(rec((759, 1701)[k % 4 // 2], 0, 1.4 if k % 4 == 0 else 3, r.uniform(.9, 1.15), lo=1500, fo=.6), q + .06, .30 * g, pan, .35)
-for k, (t, x, y, z, s) in enumerate(H): cp, rt, _, _, _ = ST.basis(*next(((n, t - AT[n]) for n in ST.NAMES if AT[n] <= t < AT[n] + ST.LEN[n] / 24))); q = ST.V(x, y, z + 3) - cp; d = np.linalg.norm(q); blast(t, d, s, float(q @ rt) / d * .9, k)
+for k, (t, x, y, z, s) in enumerate(H):
+    if WD - .05 < t < WD + 6: continue
+    cp, rt, _, _, _ = ST.basis(*next(((n, t - AT[n]) for n in ST.NAMES if AT[n] <= t < AT[n] + ST.LEN[n] / 24))); q = ST.V(x, y, z + 3) - cp; d = np.linalg.norm(q); blast(t, d, s, float(q @ rt) / d * .9, k)
 g0 = np.linalg.norm(ST.where(v) - ST.V(0, -76, 4)) / C; dur = AT["dust"] - v - g0 + 2.5                                        # the guns themselves arrive as a wall
 for i in range(int(dur * 9)): t = v + g0 + i / 9 + r.uniform(0, .05); beast.put(rec(EX[i % 8], 0, 1.6, r.uniform(.45, .62), hi=1500, fi=.001, fo=.8), t, .30 * (1.7 if i < 4 else 1), r.uniform(-.8, .8), .6)
 bed(beast, loop(1296, 22, a=.1, speed=.6), env((0, 0), (v + g0 - .02, 0), (v + g0 + .05, .50), (AT["tower"] + 3, .55), (AT["dust"] + 1, .30), (AT["found"], .10), (AT["end"], .06), (D, 0)) * 1.0, .7, .3); beast.put(rec(1972, 0, 4, .45, fi=.02, fo=2), v + g0 + .3, .60, 0, .8, .5)
 world.put(rec(349, 1.2, 9, 1, fi=.05, fo=2), v + .5, .34, -.3, .3, .6); world.put(rec(376, 6, 16, 1, hi=5000, fi=1, fo=3), AT["run"] + .4, .20, .3, .4, .6); world.put(rec(1652, 2, 20, .92, hi=2200, fi=2, fo=5), AT["run"] + 3, .10, .5, .8, .5)
 for t in np.arange(AT["run"] + .3, AT["tower"] + 2, .62): near.put(rec(2232, .1 + 1.2 * (int(t * 10) % 3), 1.0 + 1.2 * (int(t * 10) % 3), 1.35, lo=250, fo=.2), t, .22, -.1, .03)
-W0 = AT["tower"]; world.put(rec(2958, 0, 6, .62, fi=.4, fo=1.5), W0 + .3, .95, .4, .5, .4); world.put(rec(2958, 0, 6, .38, hi=400, fi=.3, fo=3), W0 + .7, .90, 0, .5, .6)
+W0 = AT["tower"]
+for i, s_, g_, lo_, hi_ in ((1686, .30, 2.4, None, 110), (1562, .36, 1.9, None, None), (1693, .7, 1.3, 250, None), (2777, .34, 1.4, None, 2200), (1703, .30, 1.2, None, 1500)): world.put(rec(i, 0, 4, s_, lo=lo_, hi=hi_, fi=.001, fo=2.2), W0 + .34, g_, .1, .6, .5)
+beast.put(rec(1976, .3, 4, .22, hi=600, fi=.02, fo=2.5), W0 + .5, .8, 0, .9, .6)
+world.put(rec(2958, 0, 6, .62, fi=.4, fo=1.5), W0 + .3, .95, .4, .5, .4); world.put(rec(2958, 0, 6, .38, hi=400, fi=.3, fo=3), W0 + .7, .90, 0, .5, .6)
 for i in range(7): world.put(rec((1703, 1562, 403)[i % 3], .05, 5, .5 + .05 * i, fi=.01, fo=2), W0 + 1.9 + .36 * i, .55 + .08 * i, r.uniform(-.6, .6), .5, .4)
 for q, a in ((1687, .0), (1278, .05), (2804, .10)): world.put(rec(q, 0, 4, .5, fi=.001, fo=2), W0 + 4.3 + a, 1.0, 0, .7, .5)
 # ---- inside the dust: ears ringing, heart, one voice of breath
@@ -89,7 +108,7 @@ def canyon(L, dcy, hi, seed): t = np.arange(int(L * SR)) / SR; q = np.random.def
 IR = [canyon(3.6, 1.9, 3800, 90 + c) for c in (0, 1)]
 def render(b, w): return np.stack([b.d[:, c] + w * fftconvolve(b.w[:, c], IR[c])[:N] for c in (0, 1)], 1)
 def muffle(x, m, f=330): return x * (1 - m[:, None]) + filt(x, None, f, 3) * m[:, None] * .75
-hush = env((0, 1), (U0 + 5.7, 1), (AT["hands"] + .1, .0), (v + .035, .0), (v + .04, 1), (D, 1)); W_ = render(world, .8) + render(beast, .9) + render(score, .5); W_ *= hush[:, None]; W_ = muffle(W_, mf); n_ = render(near, .4); n_ = muffle(n_, mf * .45, 900); out = render(day, .4) * hush[:, None] + W_ + n_; tin = np.stack([rg, np.roll(rg, 900)], 1); out += tin * (mf**2 * env((0, 1), (Du + 3, 1), (E0, .5), (D, .2)))[:, None] * .035
+Ey = AT["eye"]; hush = env((0, 1), (Ey - .1, 1), (Ey + .45, .14), (Ey + 2.75, .14), (Ey + 3.0, 1), (U0, 1), (U0 + 1, .62), (Gz - .2, .55), (Gz + 1, .38), (Fa + .1, .38), (Fa + .9, .20), (AT["hands"] - .2, .10), (AT["hands"] + .25, .0), (v + .035, .0), (v + .04, 1), (WD - .01, 1), (WD, .0), (WD + 5.98, .0), (WD + 6, 1), (D, 1)); mf = np.maximum(mf, env((0, 0), (Fa + .1, 0), (Fa + .8, .85), (AT["hands"], .9), (v, 0), (D, 0))); W_ = render(world, .8) + render(beast, .9) + render(score, .5); W_ *= hush[:, None]; W_ = muffle(W_, mf); n_ = render(near, .4); n_ = muffle(n_, mf * .45 * (T > v), 900) * np.where((T > WD) & (T < WD + 6), 0, 1)[:, None] + render(far_, .5); out = render(day, .4) * hush[:, None] + W_ + n_; tin = np.stack([rg, np.roll(rg, 900)], 1); out += tin * (mf**2 * env((0, 1), (Du + 3, 1), (E0, .5), (D, .2)))[:, None] * .035
 room = filt(r.standard_normal((N, 2)), 60, 900) * .0009; out += room
 # ---- master: ride the level gently, then a look-ahead limiter; the silence stays silent
 out = filt(out, 22) * 1.15; n = int(.004 * SR); pk = np.abs(out).max(1); from scipy.ndimage import maximum_filter1d, uniform_filter1d; pk = np.sqrt(uniform_filter1d(out.mean(1)**2, int(.35 * SR)).clip(1e-12)); out /= np.maximum(1, pk / .20)[:, None]**.62; pk = maximum_filter1d(np.abs(out).max(1), 2 * n + 1); gn = uniform_filter1d(np.minimum(1, .80 / np.maximum(pk, 1e-9)), n); out *= gn[:, None]; out *= np.interp(T, [0, .5, D - .05, D], [0, 1, 1, 0])[:, None]; tp = max(np.abs(resample_poly(out[:, c], 4, 1)).max() for c in (0, 1)); out *= min(1, .86 / tp)

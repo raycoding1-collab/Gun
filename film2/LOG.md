@@ -31,3 +31,13 @@ Every attempt, pass or fail.
 - End of the pier (Ilo's eye): full sun at 27.1 s, 0% by 28.9 s; the last fall from 87% to 0% takes 0.9 s. Start of the pier: 28.6 to 29.8 s. Street: 29.5 to 30.7 s, with one 14% leak at 31.6 s. Evidence for A2.2 and A2.4 (under 3 s at any one spot). The rise itself keeps its 30 m/s.
 - Eye shot started at 30.2 s, after the sun was gone. Moved to 27.3 s so the dark crosses the eye 0.7 to 1.6 s into the shot.
 - The run was 8 s in one shot and four shots in a row looked down the same street. Split into "run" (4 s, retreating) and "side" (4 s, racing alongside). Film is now 18 shots, still 86 s.
+
+## Three new shots (stare, face, wide) and the attack pass
+- Added A4.11 to A4.15 and A13 to the list for the new shots and the request to make the attack cinematic.
+- FAIL B2.1: the film is now 100 s and the list says 75 to 90 s. The rule stays; the cut has to come down.
+- Stare, first frame in the scene: FAIL. Skull cropped so tight it does not read as a face, eyes look like lamps. Reframed wider (66 to 44 mm), eyes rebuilt as a burning iris with a slit. Not re-rendered yet.
+- Face, first frame in the scene: FAIL A2.7, almost black. Lit by a warm source from the devil's direction and a cold one from the sky; second frame readable but orange and flat. Key moved further to the side. Not re-rendered yet.
+- Wide, second frame: devil, city, gunfire and reflections all read in one picture. FAIL: right half of the frame empty. Reframed. Not re-rendered yet.
+- Throat gun shot, wet road, new car paint and glass: written, not yet seen in a picture.
+- Sound of the new shots: near-silence before the volley -66.4 dB, first volley -14.6 dB, 51.8 dB apart (A4.2 needs 20). True peak -1.67 dB. Measured only, not heard.
+- Grading of test f8 failed once because it loaded an older effects library; graded again with the right one.
