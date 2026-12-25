@@ -52,6 +52,8 @@ def feel(shot, w, t):
     """what each of them is going through, shot by shot"""
     e = lambda a, b: float(ss(a, b, t)); ph = 0 if w == "mara" else 1.7; pant = .5 + .5 * math.sin(6.283 * (1.9 if w == "mara" else 2.5) * t + ph); bl = max([max(0, 1 - abs(t - b) / .09) for b in ((.9, 2.3) if w == "mara" else (.45, 1.75, 3.05))])
     if shot in ("run", "side"): return dict(dart=((-9 * e(1.2, 1.35) * (1 - e(1.9, 2.05))) if w == "mara" else 0, -3 if w == "mara" else 4), pupil=.42, ex=dict(jaw=(3.0 if w == "mara" else 4.2) + 3.2 * pant, wide=4 - 30 * bl, lowlid=3, fear=.55 if w == "mara" else .9, knit=.8 if w == "mara" else .25, stretch=.55))
+    if shot == "pier":                                                         # before: he shows her the kite, she looks at him more than at it
+        g_ = e(1.6, 1.75) - e(3.3, 3.45); return dict(dart=((-10 * g_, 9 - 13 * g_) if w == "mara" else (3 * math.sin(t * 1.3), 13)), pupil=.24, ex=dict(jaw=.5 + .4 * pant if w == "mara" else 2.4 + .5 * pant, wide=2 - 32 * bl, lowlid=3.0, fear=0., knit=0., stretch=.42 if w == "mara" else .55))
     if shot == "volley": q = e(.12, .3); return dict(dart=(0, 9), pupil=.40, ex=dict(jaw=2 + 6 * q * (1 - .4 * e(.8, 1.6)), wide=4 + 6 * q - 26 * max(0, 1 - abs(t - .22) / .10) - 24 * bl * (t > 1), lowlid=3, fear=.5 + .5 * q, knit=.5 * (w == "mara"), stretch=.5 * q))
     if shot in ("tower", "unfold", "hands"): return dict(dart=(0, 12), pupil=.44, ex=dict(jaw=3 + 1.5 * pant, wide=8 - 34 * bl, lowlid=1, fear=.9, knit=.2, stretch=.3))
     if shot == "dust": q = e(.25, .7); return dict(dart=(0, -6), pupil=.4, ex=dict(jaw=2 + 5 * max(0, math.sin(6.283 * 1.1 * t)) ** 3, wide=5 * (1 - q) - 21 * q - 8 * bl, lowlid=2 + 7 * q, fear=.7, knit=.6 * q, stretch=.6))

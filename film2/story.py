@@ -75,6 +75,11 @@ def flash(g):
         q = g - start(sh) - t
         if q > 0: f += s * (.45 * math.exp(-q / .045) * (q < .16) + (q > .16) * (math.exp(-(q - .16) / .13) + .38 * math.exp(-(q - .16) / .42)))
     return min(f, 1.25)
+def eye_push(t): return lerp(.90, .36, ss(.55, 3.1, t))
+def eye_focus(t): return float(np.linalg.norm(V(.055, .175, -.018))) * eye_push(t) - .0008
+def fright(t):
+    """his eye: awake in the sun, then it sees. Gaze (right, up), pupil, turn, how wide the lids are"""
+    j = ss(.62, .70, t); tr = .35 * ss(.7, 1., t) * (math.sin(t * 41) * .6 + math.sin(t * 67 + 1) * .4); return (2.5 - 2.7 * j + .9 * ss(1.55, 1.60, t) + tr, -3 + 5 * j + 1.6 * ss(1.55, 1.60, t) + 1.2 * ss(2.3, 2.36, t) + .5 * tr), .24 - .03 * ss(.66, .8, t) + .24 * ss(1.0, 2.6, t), math.pi, .72 * ss(.66, .84, t) + .28 * ss(1.0, 2.2, t) + .012 * math.sin(t * 37) * ss(.8, 1.1, t)
 # ---------------------------------------------------------------- camera: position, target, lens, roll, handheld amount, step rate
 def acting(t):
     """Mara's face over four seconds: awe, then fear, then her eyes find Ilo and she decides"""
@@ -83,29 +88,31 @@ def acting(t):
 def camera(shot, t):
     u = t / (LEN[shot] / FPS); g = clock(shot, t); P = people(shot, t); m, i = P["mara"][0], P["ilo"][0]; c = where(g)
     if shot == "city": return V(lerp(-13, -9, u), lerp(-168, -158, u), lerp(47, 44, u)), V(lerp(3, 1, u), 40, lerp(24, 25, u)), 27, 0, .10, 0
-    if shot == "pier": return V(.85, m[1] - 4.3, DECK + 1.10), V(.0, m[1] + 6, DECK + 1.75 + .35 * ss(1, 4, t)), 30, 0, .8, 1.8
+    if shot == "pier":                                                         # we come down the kite's own string, from the thing he loves to the two of them, and see their faces for the first time
+        k = ss(.35, 4.7, t); a = kite(shot, t) + V(.62, 1.55, 1.15); b = i + V(.30, 3.35, 1.18); return lerp(a, b, k) + V(.5 * math.sin(math.pi * k), 0, -.55 * math.sin(math.pi * k)), lerp(i + V(-.1, -.3, .9), .5 * (m + i) + V(0, 0, 1.20), k), lerp(22, 33, k), lerp(-7, 0, ss(.2, 3.2, t)), .35 + .3 * k, 0
     if shot == "birds": return V(-7.6, 118, 1.0), V(-1.5, 140, 1.9), 28, 0, 0, 0
-    if shot == "stop": return V(.75, lerp(153.2, 155.2, ss(0, 4, t)), DECK + 1.12), V(.45, 175, DECK + 2.0), 45, 0, .25, 0
+    if shot == "stop": return i + V(lerp(-.62, -.50, u), lerp(-2.35, -1.75, ss(0, 3.4, t)), .17), i + V(lerp(.30, .22, u), 6, lerp(.95, 1.55, ss(.6, 3.2, t))), 21, lerp(3.5, 1, u), .16, 0      # flat on the planks behind his boots: he is a giant here, for the last time
     if shot == "rise": return V(.05, lerp(153.3, 153.8, u), DECK + .92), V(.05, 760, lerp(78, 122, ss(.5, 7.5, t))), 33, 0, .22, 0
     if shot == "over": return V(lerp(-16, -14, u), lerp(-172, -166, u), lerp(112, 109, u)), V(-20, lerp(118, 62, ss(-.4, 2.3, t)), 0), 29, lerp(-1.2, .8, u), .22, 0      # high in the city, towards the sun: only the shadow, its horns running at us over the bright harbour
     if shot == "shadow": t = t + 1; u = t / 4; return V(lerp(-9, -8, u), lerp(-168, -164, u), lerp(41, 42, u)), V(lerp(1, 4, u), 40, lerp(33, 51, ss(.3, 3.6, t))), 23, lerp(0, 1.2, ss(2.2, 4, t)), .16 + .35 * ss(2.6, 3.6, t), 0      # the first view of the film again: the same roofs, the same street, and now this in front of the sun
-    if shot == "eye": e = i + EYE_ILO; return e + V(.077, .215, -.002), e + V(.004, 0, -.0075), 120, 0, .035, 0
-    if shot == "blackout": return V(-10, 186, 4.6), V(6, -60, 34), 30, 0, 0, 0
+    if shot == "eye": e = i + EYE_ILO; k = eye_push(t); return e + V(-.0007, .0091, 0) + V(.055, .175, -.018) * k, e + V(.0012 * k - .0007, .0091, -.0030 * k + .0010), 120, lerp(-2.5, 1.5, ss(0, 3, t)), .030, 0      # into his iris, until the thing rising is inside it
+    if shot == "blackout": return V(-10, 186, .92), V(6, -60, 19), 27, 0, 0, 0      # at the waterline: every light goes out twice
     if shot == "ascent":
         k = kite(shot, t); q = ss(.2, 2.8, t); a = V(.2, 153.6, DECK + 1.3); o = V(k[0] - c[0], k[1] - c[1], 0); o /= np.linalg.norm(o); up = ss(4.9, 7.7, t); d2 = V(-95, 95, 0) - k * [1, 1, 0]; d2 /= np.linalg.norm(d2); e = d2 * up - o * (1 - up); e /= np.linalg.norm(e); s_ = V(e[1], -e[0], 0); b = k - e * lerp(9.5, 9, up) + s_ * lerp(4, 2.5, up) + V(0, 0, lerp(-4, 9.5, ss(4.7, 6.3, t))); ax = V(c[0], c[1], 0)
         b2 = ax * .42 + (k * [1, 1, 0]) * .58 + V(0, 0, k[2] + lerp(26, 6, ss(1.5, 4, t))); b2 = b2 * (1 - up) + (V(-95, 95, 60) * .55 + (c + V(0, -60, 88)) * .45) * up; return a * (1 - q) + b * q, lerp(V(.6, 175, DECK + 3.2), b2, q), lerp(32, 21, q), lerp(0, 6, ss(2, 6, t)) - 5 * ss(6, 8, t), .3 + .5 * q, 0
-    if shot == "unfold": return V(1.3, -79.5, DECK + 1.35), V(c[0] * .6, c[1], lerp(14, 372, ss(.5, 4.7, t))), 24, 0, .3, 0
+    if shot == "unfold": k = ss(.9, 4.5, t); return V(1.3, -79.5, DECK + lerp(.20, .34, k)), V(c[0] * .6, c[1], lerp(-78, 330, k)), lerp(20, 22, k), lerp(-3, 2, k), .12, 0      # first in the wet street, upside down; then we dare to look up
     if shot == "hands": h = HAND + V(-.02, -73.9, DECK); return h + V(.055, lerp(-.56, -.43, ss(-.2, 1.7, t)), -.215), h + V(.035, 1.0, lerp(.40, .60, ss(.1, 1.0, t))), 32, 0, .22, 0
-    if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 106 - 12 * e), 37, 0, .35, 0
+    if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 106 - 12 * e), 37, lerp(-13, 0, ss(.2, 3.1, t)), .35, 0
     if shot == "face": e = ss(-.5, 4.5, t); return m + V(.36 - .12 * e, lerp(1.36, 1.16, e), 1.505), m + V(.015, .10, 1.537), 85, 0, .30, 0
     if shot == "wide": e = ss(-1, 7, t); return V(lerp(930, 900, e), lerp(424, 398, e), 12 + 3 * e), V(-13, lerp(52, 40, e), 262), 16.5, 0, .25, 0
     if shot == "volley": k = ss(.28, .86, t); y = m[1] * .55 + i[1] * .45; a = V(1.0, -78.6 + .7 * ss(.05, .5, t), DECK + 1.1); b = V(.62 - .25 * ss(1, 3, t), y - 3.75, DECK + 1.02 + .10 * math.sin(t * 5.2)); d = b * k + a * (1 - k); return d, V(lerp(4, -.10, k), lerp(60, y, k ** 1.6), DECK + lerp(92, 1.58 + .05 * math.sin(t * 3.1), k ** .55)), lerp(18, 27, k), -2.5 * k, 1.0 + 3.0 * math.exp(-max(t - .04, 0) * 2.5) * (t > .04), 0
     if shot == "run":                                                          # low in front of them; the operator tips up, sees it, cannot hold it, and comes back to them
         k = ss(.25, 1.05, t) - .55 * ss(2.25, 2.9, t); p = V(.95 + .22 * math.sin(t), m[1] - 3.7 - .35 * math.sin(t * .8), DECK + .62); a = math.radians(lerp(9, 27.5, k)); return p, p + V(-.045 + .03 * math.sin(t * .9), math.cos(a), math.sin(a)) * 60, lerp(19, 16, k), lerp(2, -5, k) + 1.5 * math.sin(t * 1.3), 2.0, 2.9
     if shot == "side": y = lerp(m[1], i[1], .5) - .15 + .45 * math.sin(t * 1.1 + .4); return V(3.55 - .25 * math.sin(t * .9), y - .35, DECK + 1.12), V(-.2, y + .25 + .3 * math.sin(t * 1.4), DECK + 1.18), 27, 1.5 * math.sin(t * 1.7), 2.2, 2.9
-    if shot == "tower": k = ss(.26, .80, t); a = V(-.1, m[1] + 8, DECK + 1.4); b = V(9, m[1] - 70, DECK + 34); d = ss(2.35, 3.35, t); b = lerp(b, V(-3, m[1] - 70, DECK + 10.5), d); return V(1.7, m[1] + 5.0, DECK + lerp(.75, 1.05, d)), lerp(V(-8, m[1] - 14, DECK + 2), b, k), 24, -4 * k * (1 - d), 1.8, 2.9 if t < 2 else 0
+    if shot == "tower": k = ss(.26, .80, t); a = V(-.1, m[1] + 8, DECK + 1.4); b = V(9, m[1] - 70, DECK + 34); d = ss(2.35, 3.35, t); b = lerp(b, V(-3, m[1] - 70, DECK + 10.5), d); return V(1.7, m[1] + 5.0, DECK + lerp(.75, 1.05, d)), lerp(V(-8, m[1] - 14, DECK + 2), b, k), 24, -15 * ss(.9, 3.0, t) * (1 - .55 * ss(3.4, 4.6, t)), 1.8, 2.9 if t < 2 else 0
     if shot == "dust": return V(lerp(.1, .3, u), m[1] - 1.7, DECK + 1.0), V(.15, m[1] + 1, DECK + .85), 40, 5 * math.sin(t * 1.1), 2.2, 0
-    if shot == "found": k = ss(0, 3.4, t); return V(lerp(2.15, 1.75, k), lerp(-131.9, -131.0, k), DECK + 1.12), V(lerp(.45, .18, k), -127.6, DECK + 1.09 + .15 * ss(1.7, 3.4, t)), 38 + 13 * ss(1.5, 3.5, t), 0, .4, 0
+    if shot == "found":                                                        # round them, closing in, until there is nothing else
+        k = ss(-.3, 3.6, t); a = math.radians(lerp(-88, -38, k)); r = lerp(4.3, 3.1, k); o = V(.28, -127.65, DECK); return o + V(r * math.cos(a), r * math.sin(a), lerp(.85, 1.22, k)), o + V(0, 0, lerp(1.02, 1.20, k)), 38 + 9 * k, lerp(-2, 0, k), .4, 0
     e = ss(-.4, 4.3, t); y = lerp(-134.4, -141.5, e); return V(.35, y, DECK + .50), V(lerp(5, 8, e), 60, DECK + .5 + .305 * (60 - y)), lerp(21, 19, e), 0, .2, 0
 HAND, EYE_ILO = V(0, 0, .80), V(0, .10, 1.13)                                # set by the cast once bodies are loaded
 def hand(t, seed, f): r = np.random.default_rng(seed); ph = r.uniform(0, 6.28, 6); return sum(a * math.sin(6.283 * q * t + p) for a, q, p in zip((1, .55, .30, .16, .07), (.23, .61, 1.07, 1.9, 3.3), ph)) / 1.5

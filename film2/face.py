@@ -1,5 +1,5 @@
 """Mara's face for the reaction shot: skin, two eyes that move together, lids, brows, jaw and lips that act, wet hair, collar."""
-import bpy, numpy as np, math; from eye import EyeRig, link; from scene import NT; from mathutils import Matrix, Vector
+import bpy, numpy as np, math; from eye_base import EyeRig, link; from scene import NT; from mathutils import Matrix, Vector
 from scipy.spatial import cKDTree
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 class FaceRig(EyeRig):

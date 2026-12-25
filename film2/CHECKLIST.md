@@ -154,6 +154,14 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A13.4 Cars hold up beside the runners: door gaps, lacquer, dirt, dark glass
 - [ ] A13.5 After the sea falls on the city, the road is soaked and reflects the fires that are really there
 
+## A14. Added after the 15-second clip: "eyes still a bit artificial", "higher resolution", "creative camera angle"
+- [ ] A14.1 The eye close-up holds up as a real eye at 100% zoom: wet, layered iris, veins, soft lid edges, pores and fine hairs in the skin
+- [ ] A14.2 A true 3840x1608 render is tested against 2560x1072 at equal machine time, and the sharper one is used
+- [ ] A14.3 Fine detail is visible at the final size in every shot: nothing looks soft unless it is out of focus or moving
+- [ ] A14.4 At least eight shots use an angle that could only belong to this story, each with a written reason
+- [ ] A14.6 His eye acts: it reads as shock and fear at first sight, never as sleepy or bored
+- [ ] A14.5 (YOU) The eye, the sharpness and the camera now feel right
+
 # Part B: Craft checks behind all of it
 
 ## B1. Motion
