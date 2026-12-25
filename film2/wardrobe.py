@@ -84,13 +84,14 @@ def lbs(v, w, J, W, P, i):
         m = w[:, k] > 1e-4
         if m.any(): o[m] += w[m, k, None] * ((v[m] - J[b]) @ W[b][i].T + P[b][i])
     return o
-def preroll(body, W, P, n=16, hold=6):
+def preroll(body, W, P, n=16, hold=6, base=None):
     """ease from the rest pose into the clip so cloth starts clean"""
     e = np.linspace(0, 1, n)**2 * (3 - 2 * np.linspace(0, 1, n)); W2, P2 = {}, {}
-    for b in B: W2[b] = np.concatenate([Slerp([0, 1], Ro.from_matrix(np.stack([np.eye(3), W[b][0]])))(e).as_matrix(), np.repeat(W[b][:1], hold, 0), W[b]])
+    for b in B: W2[b] = np.concatenate([Slerp([0, 1], Ro.from_matrix(np.stack([np.eye(3) if base is None else base, W[b][0]])))(e).as_matrix(), np.repeat(W[b][:1], hold, 0), W[b]])
     P2["Hips"] = np.concatenate([body.J["Hips"] * (1 - e[:, None]) + P["Hips"][0] * e[:, None], np.repeat(P["Hips"][:1], hold, 0), P["Hips"]])
-    for b in B[1:]: P2[b] = P2[PP.PAR[b]] + np.einsum("nij,j->ni", W2[PP.PAR[b]], body.J[b] - body.J[PP.PAR[b]])
     m = n + hold
+    if base is not None: v0 = (P["Hips"][3] - P["Hips"][0]) / 3 * [1, 1, 0]; P2["Hips"][:m] = P["Hips"][0] - v0 * (m - np.arange(m))[:, None]                      # already in place and already moving
+    for b in B[1:]: P2[b] = P2[PP.PAR[b]] + np.einsum("nij,j->ni", W2[PP.PAR[b]], body.J[b] - body.J[PP.PAR[b]])
     for b in B: P2[b][m:] = P[b]
     return W2, P2, m
 def pc2(path, a): open(path, "wb").write(struct.pack("<12siiffi", b"POINTCACHE2\0", 1, a.shape[1], 1., 1., a.shape[0]) + a.astype("<f4").tobytes())

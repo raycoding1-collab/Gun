@@ -65,7 +65,7 @@ def do_crowd(shot, t):
             if i >= len(DAY): o.hide_render = True; continue
             x, y, c, hd, ph = DAY[i]; dr = 1 if hd == 0 else -1; act = "walk"; y += dr * 1.1 * g if shot != "blackout" else 0; x = math.copysign(max(abs(x), 1.9), x); k = int(g * 1.1 / cast.c["mara"]["walk"].speed / (cast.c["mara"]["walk"].L / 60) * 8 + ph) % 8
             if shot == "blackout": act, k = "stand", ph
-        elif shot in ("unfold", "hands", "volley", "run", "tower", "dust"):
+        elif shot in ("unfold", "gaze", "face", "hands", "volley", "wide", "run", "side", "tower", "dust"):
             g0 = ST.start("unfold") + d + (3.4 if i % 3 else 0); run = max(g - g0, 0); hd = 180 * ST.ss(0, .6, run) if run > 0 else 0; act = "run" if run > .3 else "stand"; y -= sp * max(run - .3, 0); k = int(run * sp / cast.c["mara"]["run"].speed / (cast.c["mara"]["run"].L / 60) * 8 + ph) % 8 if act == "run" else ph
             if abs(x) < 1.7: x += math.copysign(1.9, x)
         else: o.hide_render = True; continue

@@ -26,3 +26,8 @@ Every attempt, pass or fail.
 - Found: black checkerboard on house fronts (wall pieces on exactly the same plane). Fixed by offsetting them 8 mm.
 - Hands: fingers now bend at three joints on both performers; wrists meet within 0.5 mm in all holding shots tested except "found" (10 mm, open).
 - Open: eye shot misses the eye; sky too washed out; clouds are blobs; harbour empty; no crowd, fire, smoke or flashes yet; ascent blur shows steps; lit windows pure white.
+
+## Sun coverage measured by ray casting (48 rays over the sun's real 0.53 degree disc)
+- End of the pier (Ilo's eye): full sun at 27.1 s, 0% by 28.9 s; the last fall from 87% to 0% takes 0.9 s. Start of the pier: 28.6 to 29.8 s. Street: 29.5 to 30.7 s, with one 14% leak at 31.6 s. Evidence for A2.2 and A2.4 (under 3 s at any one spot). The rise itself keeps its 30 m/s.
+- Eye shot started at 30.2 s, after the sun was gone. Moved to 27.3 s so the dark crosses the eye 0.7 to 1.6 s into the shot.
+- The run was 8 s in one shot and four shots in a row looked down the same street. Split into "run" (4 s, retreating) and "side" (4 s, racing alongside). Film is now 18 shots, still 86 s.

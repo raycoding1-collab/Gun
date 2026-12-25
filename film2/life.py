@@ -105,7 +105,7 @@ class Crowd:
             if shot in ("city", "pier", "birds", "stop"):
                 if i < len(s.DAY): d = s.DAY[i]; cy = s.cy[d["sex"]]["walk"]; dr = 1 if d["hd"] == 0 else -1; y = d["y"] + (0 if d["still"] else dr * 1.05 * g); k = int(g * 1.05 / cy.speed * 60 / cy.L * 12 + d["ph"]) % 12; y = 6 + (y - 6) % 144; put(o, d["sex"], "up" if d["still"] else "walk", 0 if d["still"] else k, d["x"], y, d["hd"], d["col"]) if not (shot == "stop" or abs(y - ST.people(shot, t)["ilo"][0][1]) < 2.2) else None
                 else: d = s.ST[i]; cy = s.cy[d["sex"]]["walk"]; dr = 1 if d["hd"] == 0 else -1; k = int(g * 1.05 / cy.speed * 60 / cy.L * 12 + d["ph"]) % 12; put(o, d["sex"], "walk", k, d["x"], d["y"] + dr * 1.05 * g, d["hd"], d["col"])
-            elif shot in ("unfold", "hands", "volley", "run", "tower", "dust"):
+            elif shot in ("unfold", "gaze", "face", "hands", "volley", "wide", "run", "side", "tower", "dust"):
                 d = s.CR[i]; g0 = min(ST.start("unfold") + d["d"] + (5.2 if i % 4 else 0), blast + .15 + .7 * (d["ph"] / 12)); r = max(g - g0, 0); x, y = d["x"], d["y"]; cy = s.cy[d["sex"]]["run"]; m = max(r - .35, 0); m2 = m - .5 * (1 - math.exp(-2 * m)); y -= d["sp"] * m2; x += d["dr"] * d["sp"] * m2; x = max(min(x, 14.6), -14.6); P = ST.people(shot, t)
                 if min(np.hypot(x - P[w][0][0], y - P[w][0][1]) for w in P) < .85: x += math.copysign(1.1, x - P["mara"][0][0])
                 if y < ST.start("tower") and False: continue

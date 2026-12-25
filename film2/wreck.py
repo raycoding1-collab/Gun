@@ -3,8 +3,11 @@ import bpy, bmesh, numpy as np, math, story as ST, fx2 as FX, world2 as W2
 from scene import MB, NT; from mathutils import Matrix, Vector, Quaternion, noise as mnoise
 link = lambda o: bpy.context.scene.collection.objects.link(o)
 def rock(name, seed, mats, sub=2, amp=.35):
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=.5); o = Vector((seed * 3.7, seed * 1.3, seed * .7))
-    for v in bm.verts: n = v.co.normalized(); c = Vector([round(x * 1.6) / 1.6 for x in n]); v.co = (n * .55 + c * .45) * .5 * (1 + amp * mnoise.noise(n * 1.7 + o) * 1.6)
+    """a broken lump: hull of random corners, fine edges, crumbled surface"""
+    r = np.random.default_rng(seed + 40); bm = bmesh.new(); asp = r.uniform(.45, 1., 3); P = r.uniform(-.5, .5, (13 if sub > 1 else 24, 3)) * asp; P = P / max(np.abs(P).max(), 1e-6) * .5; [bm.verts.new(p) for p in P]; h = bmesh.ops.convex_hull(bm, input=bm.verts[:]); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS"); bmesh.ops.bevel(bm, geom=bm.edges[:] + bm.verts[:], offset=.022, segments=1, affect="EDGES"); bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    for _ in range(4): E = [e for e in bm.edges if e.calc_length() > .085]; bmesh.ops.subdivide_edges(bm, edges=E, cuts=1) if E else None; bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    bm.normal_update(); o = Vector((seed * 3.7, seed * 1.3, seed * .7)); mv = [(v, v.normal.copy(), mnoise.fractal(v.co * 5 + o, .6, 2.1, 5), mnoise.noise(v.co * 2.1 - o)) for v in bm.verts]
+    for v, n, f, g in mv: v.co += n * (.030 * f + (-.085 * max(g - .15, 0) / .5 if g > .15 else 0)) * (amp / .35)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); [me.materials.append(m) for m in mats]; return me
 def wound(seed, mats):
     """a hole punched in a wall, seen from outside: black room behind, bitten masonry edge, bent bars, a smouldering lip. local: wall plane x=0, outside +x, unit radius"""
@@ -38,7 +41,7 @@ class Wreck:
                 for y0, y1 in zip(E[:-1], E[1:]):
                     c = hx.copy(); cut(c, (0, y0, 0), (0, 1, r.uniform(-.2, .2)), -1) if y0 > -90 else None; cut(c, (0, y1, 0), (r.uniform(-.2, .2), 1, 0), 1) if y1 < 90 else None
                     if len(c.faces) < 6: c.free(); continue
-                    co = np.array([v.co for v in c.verts]); lo, hi = co.min(0), co.max(0); cen = (lo + hi) / 2; [setattr(v, "co", v.co - Vector(cen)) for v in c.verts]; me = bpy.data.meshes.new("chunk"); c.to_mesh(me); c.free(); [me.materials.append(m) for m in ob.data.materials]; o = bpy.data.objects.new("chunk", me); link(o); sz = hi - lo; k = bpy.data.objects.new("core", s.rm[int(r.integers(7))]); link(k); k.parent = o; k.scale = tuple(sz * [.86, .86, .92]); wd = np.array([FX.FALL["x"] + 13 + cen[0], FX.FALL["y"] + cen[1], ST.DECK + cen[2]]); f = cen[2] / q["h"]; P.append((o, dict(p=wd, s=float(cen[2]), r=float(min(sz) / 2), tb=max(.55, 2.35 - 1.15 * f + r.uniform(-.35, .55)) if cen[2] > 22 else 99., v=r.normal(0, 1.4, 3) * [1, 1.5, .4], w=r.normal(0, .30, 3), pile=r.uniform(.5, 2.0))))
+                    co = np.array([v.co for v in c.verts]); lo, hi = co.min(0), co.max(0); cen = (lo + hi) / 2; [setattr(v, "co", v.co - Vector(cen)) for v in c.verts]; me = bpy.data.meshes.new("chunk"); c.to_mesh(me); c.free(); [me.materials.append(m) for m in ob.data.materials]; o = bpy.data.objects.new("chunk", me); link(o); o.color = (0., ob.color[1], .45, 1.); sz = hi - lo; k = bpy.data.objects.new("core", s.rm[int(r.integers(7))]); link(k); k.parent = o; k.scale = tuple(sz * [.70, .70, .80]); wd = np.array([FX.FALL["x"] + 13 + cen[0], FX.FALL["y"] + cen[1], ST.DECK + cen[2]]); f = cen[2] / q["h"]; P.append((o, dict(p=wd, s=float(cen[2]), r=float(min(sz) / 2), tb=max(.55, 2.35 - 1.15 * f + r.uniform(-.35, .55)) if cen[2] > 22 else 99., v=r.normal(0, 1.4, 3) * [1, 1.5, .4], w=r.normal(0, .30, 3), pile=r.uniform(.5, 2.0))))
                 hx.free()
             sl.free()
         src.free(); return P

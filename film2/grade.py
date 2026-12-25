@@ -1,9 +1,14 @@
 """Lens and film: python grade.py IN OUT. Depth of field, camera motion blur, glare, tone curve, colour by story time, grain."""
 import numpy as np, cv2, glob, os, sys, math, story as ST, look as LK
 def tone(x): x = np.maximum(x, 0); return np.clip(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0, 1)
-FOCUS = dict(city=(120, 0), pier=(4.4, 2.8), birds=(30, 5.6), stop=(4.0, 2.8), rise=(5.5, 5.6), shadow=(200, 0), eye=(.21, 11), blackout=(120, 0), ascent=(60, 0), unfold=(6, 5.6), hands=(.85, 4), volley=(6, 4), run=(4.6, 4), tower=(6, 5.6), dust=(1.9, 2.8), found=(3.8, 2.8), end=(7.5, 5.6))
-def dof(img, z, shot, lens):
+FOCUS = dict(gaze=(520, 0), face=("face", 2.4), wide=(900, 0), city=(120, 0), pier=("pair", 2.8), birds=(30, 5.6), stop=("ilo", 2.8), rise=("pair", 5.6), shadow=(200, 0), eye=(.2166, 22), blackout=(120, 0), ascent=(60, 0), unfold=(6, 5.6), hands=(.85, 4), volley=(6, 4), run=("pair", 4), side=("pair", 4), tower=(6, 5.6), dust=("ilo", 2.8), found=("ilo", 2.8), end=("pair", 5.6))
+def focus(shot, t):
+    """distance the focus puller would set: on the actors where the shot is about them"""
     d, N = FOCUS[shot]
+    if isinstance(d, str): p, r, u, f, _ = ST.basis(shot, t); P = ST.people(shot, t); D_ = {k: float((P[k][0] + np.array([0, 0, 1.0]) - p) @ f) for k in ("mara", "ilo")}; d = float((P["mara"][0] + np.array([0, .10, 1.56]) - p) @ f) if d == "face" else max(.6, D_[d] if d in D_ else .5 * (D_["mara"] + D_["ilo"]))
+    return d, N
+def dof(img, z, shot, lens, t=0.):
+    d, N = focus(shot, t)
     if not N: return img
     h, w = z.shape; zz = np.maximum(z, .05); coc = (lens / N) * (lens / 1000) / max(d - lens / 1000, .05) * np.abs(zz - d) / zz * w / 36 * .5; coc = np.clip(coc, 0, w * .012); out = img.copy(); L = np.array([0, .7, 1.4, 2.4, 3.8, 5.8, 8.6, 12.5, 18, 26]); L = L[L < coc.max() * 1.3 + 1]; coc = cv2.GaussianBlur(np.maximum(coc, 0).astype("f4"), (0, 0), 1.2); hot = np.minimum(img, 160); lay = [hot]
     for r in L[1:]: k = int(math.ceil(r)); y, x = np.mgrid[-k:k + 1, -k:k + 1]; m = np.clip(r + .5 - np.hypot(x, y), 0, 1).astype("f4"); lay.append(cv2.filter2D(hot, -1, m / m.sum(), borderType=cv2.BORDER_REPLICATE))
@@ -17,9 +22,9 @@ def shutter(img, z, shot, t, n=0):
     if np.abs(v).max() < .4: return img
     v = cv2.GaussianBlur(np.clip(v, -60, 60), (0, 0), 1.5); n = int(np.clip(np.percentile(np.abs(v), 98) * 1.2, 9, 61)) | 1; G = np.stack(np.meshgrid(np.arange(w), np.arange(h)), -1).astype("f4"); return sum(cv2.remap(img, *np.moveaxis(G + v * np.float32(s), -1, 0), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for s in np.linspace(-.5, .5, n)) / n
 def finish(img, z, shot, t, fid):
-    img, z = img.astype("f4"), z.astype("f4"); h, w = z.shape; K = w / 1920; L = LK.look(shot, t); img = shutter(dof(img, z, shot, ST.basis(shot, t)[4]), z, shot, t) * L["expo"]; hot = np.minimum(np.maximum(img - 1.0, 0), 130); img = img + sum(g * cv2.GaussianBlur(hot, (0, 0), s * K) for s, g in ((3, .07), (10, .045), (32, .030), (95, .018))); img[..., 0] += .03 * cv2.GaussianBlur(hot[..., 0], (0, 0), 6 * K); y, x = np.mgrid[0:h, 0:w].astype("f4"); img *= (1 - .30 * (((x / w - .5) * 1.8)**2 + ((y / h - .5) * 1.1)**2)**1.3)[..., None]
+    img, z = img.astype("f4"), z.astype("f4"); h, w = z.shape; K = w / 1920; L = LK.look(shot, t); img = shutter(dof(img, z, shot, ST.basis(shot, t)[4], t), z, shot, t) * L["expo"]; hot = np.minimum(np.maximum(img - 1.0, 0), 130); img = img + sum(g * cv2.GaussianBlur(hot, (0, 0), s * K) for s, g in ((3, .07), (10, .045), (32, .030), (95, .018))); img[..., 0] += .03 * cv2.GaussianBlur(hot[..., 0], (0, 0), 6 * K); y, x = np.mgrid[0:h, 0:w].astype("f4"); img *= (1 - .30 * (((x / w - .5) * 1.8)**2 + ((y / h - .5) * 1.1)**2)**1.3)[..., None]
     lm = (img @ np.array([.2126, .7152, .0722], "f4"))[..., None]; ov = np.clip(np.log2(np.maximum(lm, 1e-4)) / 5, 0, .6); img = img * (1 - ov) + lm * np.array([1.05, 1., .93], "f4") * ov; c = tone(img * .80); l = (c @ np.array([.2126, .7152, .0722], "f4"))[..., None]; d = L["dark"]; sh = LK.mixa([.95, 1.0, 1.07], [.82, .98, 1.18], d); hi = LK.mixa([1.03, 1.0, .95], [1.05, .99, .93], d); c = l + (c - l) * (1.06 - .06 * d); c = np.clip(c * (sh * (1 - l) + hi * l), 0, 1)**(1 / 2.2); c = c + .045 * (c - .5) * (1 - np.abs(2 * c - 1)) * 2; r = np.random.default_rng(fid); gr = cv2.GaussianBlur(r.standard_normal((h, w)).astype("f4"), (0, 0), .8 * max(K, .5)); c = c + (gr[..., None] * .015 * (1 - .6 * l)); return np.clip(c * 255 + r.random((h, w, 1)) - .5, 0, 255).astype("u1")
 if __name__ == "__main__":
     os.makedirs(sys.argv[2], exist_ok=True)
     for f in sorted(glob.glob(sys.argv[1] + "/f*.npz")):
-        b = os.path.basename(f)[:-4]; fid, shot = int(b[1:6]), b[7:]; d = np.load(f); im = finish(d["img"], d["z"], shot, fid / 24 - ST.start(shot), fid); cv2.imwrite(f"{sys.argv[2]}/{b}.png", im[..., ::-1]); l = (im / 255.)**2.2 @ [.2126, .7152, .0722]; print(b, "mean %.3f  white %.2f%%  black %.2f%%" % (l.mean(), 100 * (im.min(-1) >= 254).mean(), 100 * (im.max(-1) <= 2).mean()))
+        b = os.path.basename(f)[:-4]; fid, shot = int(b[1:6]), b[7:]; d = np.load(f); im = finish(d["img"], d["z"], shot, fid / 24 - ST.start(shot), fid); cv2.imwrite(f"{sys.argv[2]}/{b}.png", im[..., ::-1]); l = (im / 255.)**2.2 @ [.2126, .7152, .0722]; print(b, "mean %.3f  white %.2f%%  black %.2f%%" % (l.mean(), 100 * (cv2.blur(im.min(-1).astype('f4'), (5, 5)) >= 232).mean(), 100 * (im.max(-1) <= 2).mean()))
