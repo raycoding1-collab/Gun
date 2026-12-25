@@ -4,7 +4,7 @@ import people as PP, wardrobe as WD, hands as HD
 B = PP.BONES
 HT = -36.                                                                     # how far she turns her cheek to him
 SP = 21.                                                                     # how far she folds over him
-GRIP = (.058, .000)                                                         # where his palm sits against hers: up, sideways
+GRIP = (.046, .002)                                                         # where his palm sits against hers: up, sideways
 def orth(M): U, _, Vt = np.linalg.svd(M); return U @ Vt
 def rz(a): c, s = math.cos(a), math.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
 class Cycle:

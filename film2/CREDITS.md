@@ -12,3 +12,5 @@ Story, creature, city, vehicles, clothing, effects, lighting and mix were made f
 Tools: Blender (Cycles, cloth), Intel Open Image Denoise, FFmpeg, Python with NumPy, SciPy and OpenCV, and a volume renderer written for this film (`vol2.cpp`).
 
 Gravemouth, Mara and Ilo are original. The film is not connected with, or endorsed by, any other film, series or company.
+
+The files in `film2/data` are the base bodies, the garments fitted to them and four of the CMU motion clips, kept here so that any machine can render the film.

@@ -1,7 +1,7 @@
 """Lens and film: python grade.py IN OUT. Depth of field, camera motion blur, glare, tone curve, colour by story time, grain."""
 import numpy as np, cv2, glob, os, sys, math, ctypes as ct, story as ST, look as LK
 def tone(x): x = np.maximum(x, 0); return np.clip(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0, 1)
-FOCUS = dict(gaze=(520, 0), face=("face", 2.4), wide=(900, 0), city=(120, 0), pier=("pair", 2.8), birds=(30, 5.6), stop=("ilo", 2.8), rise=("pair", 5.6), shadow=(200, 0), eye=(.2166, 22), blackout=(120, 0), ascent=(60, 0), unfold=(6, 5.6), hands=(.85, 4), volley=(6, 4), run=("pair", 4), side=("pair", 4), tower=(6, 5.6), dust=("ilo", 2.8), found=("ilo", 2.8), end=("pair", 5.6))
+FOCUS = dict(gaze=(520, 0), face=("face", 2.4), wide=(900, 0), city=(120, 0), pier=("pair", 2.8), birds=(30, 5.6), stop=("ilo", 2.8), rise=("pair", 5.6), shadow=(200, 0), eye=(.2166, 22), blackout=(120, 0), ascent=(60, 0), unfold=(6, 5.6), hands=(.57, 3.2), volley=(6, 4), run=("pair", 4), side=("pair", 4), tower=(6, 5.6), dust=("ilo", 2.8), found=("ilo", 2.8), end=("pair", 5.6))
 def focus(shot, t):
     """distance the focus puller would set: on the actors where the shot is about them"""
     d, N = FOCUS[shot]

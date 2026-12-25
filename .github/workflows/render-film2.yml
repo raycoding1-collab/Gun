@@ -1,0 +1,75 @@
+# Renders the frames named in film2/render_jobs.json on 20 runners. Starts only when that file changes on the branch.
+name: Render film 2
+on:
+  push:
+    branches: [claude/sharp-albattani-pkz5va]
+    paths: [film2/render_jobs.json]
+permissions:
+  contents: write
+concurrency:
+  group: render-film2
+  cancel-in-progress: false
+env:
+  TAG: render-frames
+jobs:
+  cloth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        run: echo "shot=$(python3 -c "import json; print(','.join(json.load(open('film2/render_jobs.json')).get('cloth', [])[${{ matrix.part }}::15]))")" >> "$GITHUB_OUTPUT"
+      - if: steps.pick.outputs.shot != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - if: steps.pick.outputs.shot != ''
+        name: Simulate the clothes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6
+          pip install -q bpy==5.3.1 numpy==2.5.5 opencv-python-headless==5.1.0.95 scipy==1.18.1
+          OMP_NUM_THREADS=1 taskset -c 0 python -W ignore film2/cloth_shots.py film2/data "${{ steps.pick.outputs.shot }}"
+          gh release upload "$TAG" film2/data/cloth/*.npz --clobber
+  frames:
+    needs: cloth
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      PART: ${{ matrix.part }}
+      VOL2_SO: ${{ github.workspace }}/vol2.so
+      OMP_NUM_THREADS: 2
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6
+          pip install -q bpy==5.3.1 numpy==2.5.5 opencv-python-headless==5.1.0.95 OpenEXR==3.5.5 scikit-image==0.26.0 scipy==1.18.1
+          g++ -O3 -march=native -ffast-math -fopenmp -shared -fPIC -o "$VOL2_SO" film2/vol2.cpp
+          gh release download "$TAG" -p '*_mara.npz' -p '*_ilo.npz' -D film2/data/cloth; ls film2/data/cloth | wc -l
+      - name: Render
+        run: python -W ignore film2/share.py film2/render_jobs.json "$PART" 20 film2/data out
+      - name: Upload
+        if: always()
+        run: |
+          name=$(python -c "import json; print(json.load(open('film2/render_jobs.json'))['name'])")
+          if ls out/png/*.png >/dev/null 2>&1; then tar -cf "f2_${name}_$PART.tar" -C out/png . && gh release upload "$TAG" "f2_${name}_$PART.tar" --clobber; fi
