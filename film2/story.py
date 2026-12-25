@@ -27,7 +27,7 @@ def where(g):
 def state(g):
     """same fields as the first film's creature rig"""
     v, r, tw, en = start("volley"), start("run"), start("tower"), start("end"); z0 = start("gaze"); p = where(g); fire = 1.0 if v + .02 < g < en - 1 else 0.0; kick = math.exp(-(g - v) * 2.2) if g > v else 0
-    return dict(z=p[2], yaw=0., wing=ss(start("unfold") + .3, start("gaze") + .4, g), aim=ss(start("hands") - .2, start("hands") + 1.3, g), ribs=ss(50, 55, g), jaw=.30 * ss(49, 54, g) + .55 * ss(z0 + 2.0, z0 + 3.7, g) + .15 * kick, core=.35 + 1.0 * ss(49, 56, g), eyes=.12 * ss(37, 40, g), head=lerp(26, 6, ss(42, 53, g)) + 11 * ss(z0 - .6, z0 + 1.7, g) + 12 * ss(en, en + 3, g), head_yaw=-14 * ss(en + .4, en + 3.4, g), gun=ss(r + 3, tw, g), charge=.8 * ss(z0 + 2.2, z0 + 3.9, g) + .5 * fire, recoil=0., sway=-3 * kick, t=g, fire=fire)
+    return dict(z=p[2], yaw=0., wing=ss(start("unfold") + .3, start("gaze") + .4, g), aim=ss(start("hands") - .2, start("hands") + 1.3, g), ribs=ss(50, 55, g), jaw=.30 * ss(49, 54, g) + .55 * ss(z0 + 2.0, z0 + 3.7, g) + .15 * kick, core=.35 + 1.0 * ss(49, 56, g), eyes=.12 * ss(37, 40, g), head=lerp(26, 6, ss(42, 53, g)) + 11 * ss(z0 - .6, z0 + 1.7, g) + 12 * ss(en, en + 3, g), head_yaw=31 * ss(start("dust"), start("found"), g) * (1 - ss(en + 1.1, en + 3.2, g)), gun=ss(r + 3, tw, g), charge=.8 * ss(z0 + 2.2, z0 + 3.9, g) + .5 * fire, recoil=0., sway=-3 * kick, t=g, fire=fire)
 # ---------------------------------------------------------------- people: position, heading (0 = facing the sea, 180 = facing the city), action
 def setoff(t, t0, dur):
     """seconds' worth of travel when speed grows smoothly from nothing at t0 to full at t0 + dur"""

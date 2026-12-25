@@ -23,6 +23,12 @@ def collar(w):
         up = np.clip((hz + .070) / .055, 0, 1); up = up * up * (3 - 2 * up); near = 1 - np.clip((d - np.interp(an, A, [.19, .19, .17, .125, .110, .105, .11])) / .05, 0, 1); near[an < 50] = 1. * (d[an < 50] < .23); f = (up * near)[:, None]
         nd = np.minimum(d, rad + np.maximum(-.02 - hz, 0) * .35); dl = q / (d + 1e-9)[:, None] * (nd - d)[:, None]; sq = np.minimum(hz, top - .010 * (1 - np.clip((hz + .02) / .055, 0, 1))); dl[:, 2] += sq - hz; _CO[w] = dl * f
     return _CO[w]
+_TH = {}
+def throat(w):
+    """the body's own neck draws in under the acting head's neck, and everything above the collar bone line of it goes away"""
+    if w not in _TH:
+        r = cast.g[w]["skin"][0]; jn = cast.b[w].J["Neck"]; hz = r[:, 2] - jn[2]; c = np.array([jn[0], jn[1] - .031, 0]); q = (r - c) * [1, 1, 0]; near = np.linalg.norm(q, axis=1) < .17; top = (cast.g[w]["skin"][2][:, PP.BONES.index("Head")] > .5) | (near & (hz > .0)); k = np.clip((hz + .065) / .055, 0, 1); k = k * k * (3 - 2 * k); _TH[w] = (-q * (.26 * k * near * (np.linalg.norm(q, axis=1) < .125))[:, None], top)
+    return _TH[w]
 # ---- scene
 _, cam, sun = S1.setup(a.spp, W, H); sc = bpy.context.scene; link = sc.collection.objects.link; cam.data.clip_start = .03; sun.data.angle = math.radians(.53); sun.rotation_quaternion = Vector(ST.sun_dir()).to_track_quat("Z", "Y"); c_ = sc.cycles; c_.max_bounces = 6; c_.diffuse_bounces = 3; c_.transparent_max_bounces = 8; c_.sample_clamp_indirect = 5; c_.adaptive_threshold = .015
 try: c_.denoising_quality = "HIGH"
@@ -40,7 +46,7 @@ for _m in EM: slit_eye(_m)
 def four_eyes(g):
     """they open one after another, each with a hard strike of light"""
     z = ST.start('gaze')
-    for k, m in enumerate(EM): q = g - (z + .75 + .46 * k); GM.emi(m, 4.6 * (.028 * ST.ss(37, 40, g) + (0 if q < 0 else 1 + 2.2 * math.exp(-q * 7))))
+    for k, m in enumerate(EM): q = g - (z + .75 + .46 * k); GM.emi(m, 4.6 * (.028 * ST.ss(37, 40, g) + (0 if q < 0 else 1 + 2.2 * math.exp(-q * 7))) * (1 + 2.5 * ST.ss(ST.start("end") + 1.0, ST.start("end") + 3.2, g)))
 _c = 28.; GM.pose(C, G, "rise", _c); bpy.context.view_layer.update(); _r = np.array(C["root"].matrix_world.translation); _E = []
 for _o in bpy.data.objects:
     _p = _o
@@ -83,7 +89,7 @@ def place(shot, t):
     for w in o:
         m = cast.mesh(w, o[w]); cc = cloth(shot, w)
         for n, (v, f) in m.items():
-            if n == "skin" and (shot in RIDE or shot == "face" and w == "mara"): b_ = cast.b[w]; hm_ = cast.g[w]["skin"][2][:, PP.BONES.index("Head")] > .5; W_, J_, R_, q_ = o[w]; v = v.copy(); v[hm_] = R_ @ (W_["Head"] @ np.array([0, .02, .035]) + J_["Head"]) + q_                # the acting head takes over from the scanned one
+            if n == "skin" and (shot in RIDE or shot == "face" and w == "mara"): b_ = cast.b[w]; nk_, hm_ = throat(w); W_, J_, R_, q_ = o[w]; v = v + nk_ @ (R_ @ W_["Neck"]).T; v[hm_] = R_ @ (W_["Head"] @ np.array([0, .02, .035]) + J_["Head"]) + q_                # the acting head takes over from the scanned one
             if cc is not None and n in cc: L_ = len(cc[n]) - 1; k = min(int(t * 24 + 1e-6), L_); k2 = min(k + 1, L_); e_ = min(max(t * 24 - k, 0), 1); v = (cc[n][k] / 16000. + cc["p"][k]) * (1 - e_) + (cc[n][k2] / 16000. + cc["p"][k2]) * e_
             if n == "coat":                                                   # the collar closes round the neck
                 v = v + collar(w) @ (o[w][2] @ o[w][0]["Neck"]).T
@@ -121,18 +127,18 @@ def pose(shot, t, g, c):
 # ---- film lights on the actors, always from where the story's light really comes from
 def flat(n, size, col): L = bpy.data.lights.new(n, "AREA"); L.size = size; L.color = col; o = bpy.data.objects.new(n, L); link(o); o.visible_camera = False; return o
 KEYL, RIML = flat("key", 1.0, (1, .50, .21)), flat("rimL", 1.1, (.42, .60, 1.))
-CR = flat("creature rim", 110, (.40, .58, 1.)); BL = flat("lightning", 60, (.72, .84, 1.)); CK = flat("cold side", 120, (.46, .62, 1.)); RIG = dict(unfold=(6, 16), face=(33, 20), hands=(16, 11), rise=(0, 0))        # watts: warm glow of the furnace, cold sky from behind
+CR = flat("creature rim", 110, (.40, .58, 1.)); BL = flat("lightning", 60, (.72, .84, 1.)); CK = flat("cold side", 120, (.46, .62, 1.)); RIG = dict(unfold=(6, 16), face=(33, 20), hands=(16, 11), found=(0, 18), rise=(0, 0))        # watts: warm glow of the furnace, cold sky from behind
 def actor_lights(shot, t, g):
     CR.hide_render = shot not in ("gaze", "unfold", "ascent")
     if not CR.hide_render: h_ = ST.where(ST.clock(shot, t)) + [0, -34, 96]; v_ = h_ + np.array([95, 120, 150]); CR.location = v_; CR.rotation_euler = (Vector(h_) - Vector(v_)).to_track_quat("-Z", "Y").to_euler(); CR.data.energy = dict(gaze=1.5e5, unfold=5e4, ascent=2.6e5)[shot]
     fl = ST.flash(g); BL.hide_render = CR.hide_render or fl < .004; CK.hide_render = shot != "ascent"
     for o_, v_, e_ in ((BL, [-190, -95, 175], 3.4e6 * fl), (CK, [-150, -150, 60], 1.5e5)):
         if not o_.hide_render: h_ = ST.where(ST.clock(shot, t)) + [0, -34, 90]; o_.location = h_ + np.array(v_, float); o_.rotation_euler = (Vector(h_) - o_.location).to_track_quat("-Z", "Y").to_euler(); o_.data.energy = e_
-    k, r = RIG.get(shot, (0, 0)); KEYL.hide_render = k == 0; RIML.hide_render = r == 0; RIML.data.color = (.80, .78, .82) if shot == "hands" else (.42, .60, 1.)
+    k, r = RIG.get(shot, (0, 0)); KEYL.hide_render = k == 0; RIML.hide_render = r == 0; RIML.data.color = dict(hands=(.80, .78, .82), found=(.70, .84, 1.)).get(shot, (.42, .60, 1.)); RIML.data.size = 2.6 if shot == "found" else 1.1
     if not k and not r: return
     P_ = ST.people(shot, t); m = (P_["mara"][0] + P_["ilo"][0]) / 2 if shot != "face" else P_["mara"][0]; at = m + [0, .1, 1.5 if shot == "face" else 1.0]; h = ST.where(ST.clock(shot, t)) + [0, -30, 75]; d = h - at; d = d / np.linalg.norm(d); d = d * [1, 1, .80] + [-.82, 0, 0]; d /= np.linalg.norm(d)
     beat = 1 + .10 * math.sin(g * 6.6) + .05 * math.sin(g * 15.1); grow = (.55 + .75 * ST.ss(.2, 1.7, t)) if shot == "face" else 1.
-    for o, e, v in ((KEYL, k * beat * grow, at + d * 3.0), (RIML, r, at + np.array([1.5, -2.1, 1.25] if shot != "hands" else [-1.15, -1.5, .75]))): o.location = v; o.rotation_euler = (Vector(at) - Vector(v)).to_track_quat("-Z", "Y").to_euler(); o.data.energy = e
+    for o, e, v in ((KEYL, k * beat * grow, at + d * 3.0), (RIML, r, at + np.array(dict(hands=[-1.15, -1.5, .75], found=[-.5, -3.1, 1.7]).get(shot, [1.5, -2.1, 1.25])))): o.location = v; o.rotation_euler = (Vector(at) - Vector(v)).to_track_quat("-Z", "Y").to_euler(); o.data.energy = e
 MOV = []; VEL0 = {}; RD = [False]
 def snapshot():
     """where everything is a hundredth of a second away"""
@@ -171,7 +177,7 @@ def knit(img, z, inv):
 def frame(shot, t, fid, fn):
     t0 = time.time(); g, c = ST.start(shot) + t, ST.clock(shot, t); q, L = params(shot, t, W, H, fid); qe, _ = params(shot, t, 640, 320, 0, True); p, r, u, f, lens = ST.basis(shot, t); qe.cam = F3(p[0], p[1], max(p[2], 20)); setenv(qe, f"{a.out}/env_{os.getpid()}_{fid}.hdr"); sun.data.energy = L["sun"]; sun.data.color = tuple(L["sun_col"]); cam.data.lens = lens; cam.matrix_world = Matrix(((r[0], u[0], -f[0], p[0]), (r[1], u[1], -f[1], p[1]), (r[2], u[2], -f[2], p[2]), (0, 0, 0, 1)))
     DT = 1 / 96; pose(shot, t - DT if t > DT else t + DT, g - DT if t > DT else g + DT, c - DT if t > DT else c + DT); snap = snapshot(); pose(shot, t, g, c); speeds(snap, (1 / 48) / (DT if t > DT else -DT)); sea.update(shot, t); actor_lights(shot, t, g)
-    Lf, Pf, Sf = FX.compute(shot, t); LAMP.update(FX.lamps(Lf, p, len(LAMP.O)), dict(dust=.40, wide=.6).get(shot, 1.), 26. if shot == "wide" else 0.)
+    Lf, Pf, Sf = FX.compute(shot, t); Lf[:, 3:6] *= LK.EMBER.get(shot, 1.); LAMP.update(FX.lamps(Lf, p, len(LAMP.O)), dict(wide=.6).get(shot, 1.), 26. if shot == "wide" else 0.)
     G2["bulb"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 60 * LK.lamps_at(g); bpy.context.view_layer.update(); ex = f"{a.out}/tmp_{os.getpid()}.exr"; sc.render.filepath = ex; sc.cycles.seed = fid; sc.cycles.samples = int(a.spp * dict(wide=2., face=1.5, hands=1.5).get(shot, 1.)); bpy.ops.render.render(write_still=True); t1 = time.time()
     ch = {k: np.asarray(v.pixels, "f4") for pt in OpenEXR.File(ex, separate_channels=True).parts for k, v in pt.channels.items()}; get = lambda s: next(v for k, v in ch.items() if k.endswith(s)); rgba = np.stack([get("Combined." + k) for k in "RGBA"], -1); z = get("Depth.Z").copy(); z = np.where((rgba[..., 3] > 0) & (z > 1e8), cv2.erode(z, np.ones((3, 3))), z).astype("f4"); far = np.clip((z - 6500) / 7500, 0, 1); far = far * far * (3 - 2 * far); rgba[..., :3] = np.minimum(rgba[..., :3], 12); rgba = np.ascontiguousarray(rgba * (1 - far)[..., None], "f4"); z = np.ascontiguousarray(z)
     mats = np.ascontiguousarray(np.array([[row[:] for row in ob.matrix_world[:3]] for ob in SO], "f4").reshape(-1, 12)); sm = np.zeros((SH, SW), "f4"); LIB.raster_shadow(*[fp(x) for x in geo], fp(imesh), fp(mats), len(imesh), ct.byref(q), fp(sm)); r0 = rgba.copy(); r0[..., :3] = 0; av, at_ = vol(q, np.ascontiguousarray(r0), z, sm, FX.lamps(Lf * FX.air(shot), p, 40), FX.cull(Pf, (p, r, u, f, lens), 2300)); zf = np.ascontiguousarray(np.where(rgba[..., 3] > .5, z, 3e4), 'f4'); av, at_ = np.ascontiguousarray(av, 'f4'), np.ascontiguousarray(at_, 'f4'); a2, t2 = np.zeros_like(av), np.zeros_like(at_); LIB.airfilter(fp(av), fp(at_), fp(zf), W, H, fp(a2), fp(t2)); rim = (rgba[..., 3] > .01) & (rgba[..., 3] < .99); a2[rim], t2[rim] = av[rim], at_[rim]; img = knit(a2 + rgba[..., :3] * t2[..., None], z, np.asarray(get("near.X"), "f8")); al = np.ascontiguousarray(rgba[..., 3]); Q = np.ascontiguousarray(FX.project(Sf, (p, r, u, f, lens), W, H), "f4").reshape(-1, 9); img = np.ascontiguousarray(img, "f4"); LIB.splat(fp(Q), len(Q), fp(z), fp(al), fp(img), W, H); np.savez(fn, img=np.clip(img, 0, 6e4).astype("f2"), z=np.clip(np.where(rgba[..., 3] > .5, z, 3e4), 0, 6e4).astype("f2"), v=(np.stack([get("vel." + k) for k in "RGB"], -1) / np.maximum(rgba[..., 3:4], .05)).astype("f2")); print("%s %.2f  picture %.0fs  air %.0fs" % (shot, t, t1 - t0, time.time() - t1), flush=True)

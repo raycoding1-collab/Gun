@@ -90,7 +90,7 @@ def compute_(shot, t):
         if ok.any(): th = np.array([theta(max(x, 0)) for x in tb]); P = np.stack([FALL["x"] + 6 * h01(k, 32) - s0 * np.sin(th) + 0 * k, FALL["y"] + (h01(k, 33) - .5) * 28, D + s0 * np.cos(th)], -1) - UP * (1.4 * np.clip(a, 0, 5) ** 1.5)[:, None] - np.array([5., 0, 0]) * np.clip(a, 0, 2)[:, None]; A.puff(P[ok], (4 + 5.5 * np.clip(a, 0, 5) ** .7)[ok], (.20 * np.exp(-np.clip(a, 0, 9) / 2.2) * np.minimum(a * 4, 1))[ok], DUST * .85, 0, (h01(k, 34) * 9)[ok])
         a = q - T_HIT
         if a > 0:
-            k = np.arange(230); dly = .5 * h01(k, 35); b = np.clip(a - dly, 0, None); sg = np.where(h01(k, 36) < .72, 1, -1); R = 118 * (1 - np.exp(-b * .62)) * (.35 + .70 * h01(k, 37) ** .6); rad = (4.5 + 7.5 * b ** .5) * (.6 + .7 * h01(k, 38)); P = np.stack([-13 + 26 * h01(k, 39) + .5 * b, FALL["y"] + (h01(k, 33) - .5) * 20 + sg * R, D + rad * .45 + (2 + 15 * h01(k, 45) ** 1.3) * (1 - np.exp(-b * 1.1))], -1); dn = .30 * np.exp(-b / 7.0) * np.minimum(b * 5, 1) * (1 - .55 * ss(S_("found"), S_("end") + 2, g)) * dict(tower=1., dust=.10, found=.07, end=.10).get(shot, 1.)
+            k = np.arange(230); dly = .5 * h01(k, 35); b = np.clip(a - dly, 0, None); sg = np.where(h01(k, 36) < .72, 1, -1); R = 118 * (1 - np.exp(-b * .62)) * (.35 + .70 * h01(k, 37) ** .6); rad = (4.5 + 7.5 * b ** .5) * (.6 + .7 * h01(k, 38)); P = np.stack([-13 + 26 * h01(k, 39) + .5 * b, FALL["y"] + (h01(k, 33) - .5) * 20 + sg * R, D + rad * .45 + (2 + 15 * h01(k, 45) ** 1.3) * (1 - np.exp(-b * 1.1))], -1); dn = .30 * np.exp(-b / 7.0) * np.minimum(b * 5, 1) * (1 - .55 * ss(S_("found"), S_("end") + 2, g)) * dict(tower=1., dust=.10, found=.07, end=.045 - .035 * ss(-.4, 2.2, t)).get(shot, 1.)
             if shot == "tower":                                                  # the front itself: a cliff of rolling dust, wall to wall, lit from inside by what burns in it
                 dn = dn * 0; yf = -192 + 30 * a - 2.2 * a * a; H = 8 + 9.5 * a + 3.2 * a * a; k2 = np.arange(520); hz = h01(k2, 101) ** .85; ph = 6.283 * h01(k2, 102); hw = lambda q: 1 - .30 * np.sin(q * 3.1 + 1) * np.sin(q * 1.7)     # lobes, not a plane
                 X = (h01(k2, 103) - .5) * 35; lob = 3.2 * np.sin(X * .36 + 1.3) + 2.0 * np.sin(X * .83 + hz * 5 + .8 * a); back = 13 * h01(k2, 104) ** 1.7; nose = -9 * ((hz - .30) / .70) ** 2 * np.sign(1) + 0.; roll = ph + (2.2 - .6 * hz) * a
@@ -101,6 +101,7 @@ def compute_(shot, t):
     if shot in ("dust", "found", "end"):                                     # what hangs in the air around them
         C_, R_, U_, F_, _ = ST.basis(shot, t); r = np.random.default_rng(21); n = 46; X = np.array([0, -127., D]) + r.uniform(-1, 1, (n, 3)) * [11, 20, 0] + np.outer(np.ones(n), WIND * .35 * (g - S_("dust"))) + UP * r.uniform(.4, 5.5, n)[:, None]; dens = {"dust": .115 - .04 * ss(1, 4, t), "found": .070 - .035 * ss(0, 3.6, t), "end": .020}[shot]; rad = r.uniform(2.6, 6.0, n); A.puff(X, rad, dens * r.uniform(.35, 1.1, n), DUST * r.uniform(.8, 1.15), 0, r.uniform(0, 9, n))
         k = np.arange(170); P = np.stack([-9 + 18 * h01(k, 80) + .7 * np.sin(g * .9 + k), -136 + 24 * h01(k, 81) + .5 * np.sin(g * 1.3 + 2 * k), D + np.mod(7 * h01(k, 82) + (.35 + .5 * h01(k, 83)) * g, 7)], -1); v = np.stack([.7 * .9 * np.cos(g * .9 + k), .5 * 1.3 * np.cos(g * 1.3 + 2 * k), .35 + .5 * h01(k, 83)], -1); A.streak(P, P - v / 48, .005 + .007 * h01(k, 84), np.array([9., 3.2, .7])[None] * (.25 + .75 * np.sin(g * 5 * h01(k, 85) + k) ** 2)[:, None])
+    if shot == "end": L_, P_, S_2 = pack(A); return L_, part(P_, t), S_2
     return pack(A)
 # ---------------------------------------------------------------- the whole city under fire, for the wide shot
 WD = S_("wide"); FAR = []; _r = np.random.default_rng(33)
@@ -150,6 +151,9 @@ def wide(A, g, t, s, o, sky):
     if t > 3.32: a = t - 3.32; k = np.arange(420); _, r_, u_, f_, _ = ST.basis("wide", t); P0 = c0 + f_ * (1.2 + 9 * h01(k, 95))[:, None] + r_ * ((h01(k, 96) - .5) * 11)[:, None] + u_ * ((h01(k, 97) - .5) * 6 - 1.5 + 2 * a)[:, None]; v = (c0 - o) / np.linalg.norm(c0 - o) * 16 * math.exp(-a * 2.2) - UP * 5 * a; P = P0 + v * a * .4; A.streak(P, P + v / 48 + UP * .004, .004 + .006 * h01(k, 98), (np.asarray(sky) * 2.2 + np.array([.30, .14, .05]))[None] * (.3 + h01(k, 99))[:, None] * math.exp(-a * 1.1))
 cat = lambda x, n: np.concatenate(x) if x else np.zeros((0, n))
 def pack(A): return cat(A.L, 7), cat(A.P, 10), cat(A.S, 10)
+def part(P, t):
+    """in the last shot the smoke drifts apart in front of its face"""
+    p, r, u, f, le = ST.basis("end", t); h = ST.where(ST.clock("end", t)) + np.array([0, -30, 100.]); s = lambda X: (lambda q: ((q @ r) / np.maximum(q @ f, .1), (q @ u) / np.maximum(q @ f, .1), q @ f))(X - p); hx, hy, _ = s(h[None]); x, y, z = s(P[:, :3]); d = np.hypot((x - hx) * .75, (y - hy + .03) * .9) - .35 * P[:, 3] / np.maximum(z, 1); k = ss(.7, 2.7, t); P = P.copy(); P[:, 4] *= np.where(P[:, 8] > 0, 1, 1 - .94 * k * (1 - np.clip((d - .16) / .16, 0, 1))); return P
 def compute(shot, t):
     L, P, S = compute_(shot, t)
     if shot == "tower" and len(L): b = L[:, 1] > -121; L[b, 3:6] *= ST.lerp(1, .28, ss(1.8, 3.2, t))                   # once they stop and stare, the light is in front of them
