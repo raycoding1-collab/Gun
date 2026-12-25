@@ -126,3 +126,4 @@ Every attempt, pass or fail.
 - A12.3 stays open: the horns' shadow is readable on the sea, not on the streets.
 - Sound re-timed: breath tied to the eye shot (-37 dB), swell to -14 dB as the sun is put out. 19 of 19 measured items pass.
 - The stare: gap in the skull closed with dried jaw muscle; rim light on edges no longer breaks into dots.
+- FAIL then fixed: the spray at its waist was a flat blue slab with a straight dark edge. Light now scatters through the mist into its own shadow, its fill light comes from the warm haze around it, and the plumes differ in thickness. Checked in rise 5.0 / 7.8, shadow 1.0 / 2.6 / 3.5 and city 2.0: PASS.
