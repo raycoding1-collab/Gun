@@ -70,7 +70,7 @@ def compute_(shot, t):
     for j, (t0, x, y, h, S) in enumerate(FIRES):
         a = g - t0
         if a < 0: continue
-        up = min(a / 1.2, 1); k = np.arange(5); ph = np.modf(g * (1.1 + .3 * h01(k + j * 9, 1)) + h01(k + j * 9, 2))[0]; X = np.array([math.copysign(15.3, x) if h > 0 else x, y, D + h]); A.puff(X + np.stack([(h01(k + j, 3) - .5) * S * .5, (h01(k + j, 4) - .5) * S * .5, S * (.15 + 1.0 * ph)], -1), S * (.36 - .16 * ph) * (.6 + .4 * up), .55 * up * (1 - ph) ** .6, (.3, .26, .22), 2.1 * (1 - .75 * ph) * up, h01(k + j, 5) * 9 + np.floor(g * 1.1 + h01(k + j * 9, 2)) * 1.7); A.light(X + UP * S * .6, FIRE, (60 if shot == "tower" and y > -121 else 260) * S * up * (1 + .25 * math.sin(g * 17 + j) + .16 * math.sin(g * 29 + 2 * j)), 2.5)
+        up = min(a / 1.2, 1); k = np.arange(5); ph = np.modf(g * (1.1 + .3 * h01(k + j * 9, 1)) + h01(k + j * 9, 2))[0]; X = np.array([math.copysign(15.3, x) if h > 0 else x, y, D + h]); A.puff(X + np.stack([(h01(k + j, 3) - .5) * S * .5, (h01(k + j, 4) - .5) * S * .5, S * (.15 + 1.0 * ph)], -1), S * (.36 - .16 * ph) * (.6 + .4 * up), .55 * up * (1 - ph) ** .6, (.3, .26, .22), 2.1 * (1 - .75 * ph) * up, h01(k + j, 5) * 9 + np.floor(g * 1.1 + h01(k + j * 9, 2)) * 1.7); A.light(X + UP * S * .6, FIRE, (60 if shot == "tower" and y > -121 else 260) * S * up * (1 + .25 * math.sin(g * 17 + j) + .16 * math.sin(g * 29 + 2 * j)), 2.5 + 1e-6 * (j + 1))   # the last digits of the radius carry the fire's number, so lamps() can keep it in one group
         n = 9; k = np.arange(n); T_ = 9.; ph = np.modf(g / T_ + h01(k + j * 13, 6))[0]; age = ph * T_; ok = age < a; A.puff((X + UP * S * 1.2 + WIND * (age ** 1.25)[:, None] * 1.0 + UP * (4.2 * age ** .85)[:, None])[ok], (S * (.45 + .20 * age))[ok], (.13 * np.sin(np.pi * np.minimum(ph * 1.6, 1) * .5 + .0) * (1 - ph) ** .8 * np.minimum(ph * 9, 1))[ok], (.085, .078, .072), 0, (h01(k + j * 13, 7) * 9)[ok])
     # ---- the throat gun: one round over their heads into the foot of the tower. everything turns white, then the tower starts to go
     q = g - TW - .10; TB = np.array([FALL["x"] - 2., FALL["y"] + 15., D + 15.])
@@ -112,9 +112,9 @@ for _j, _o in enumerate(_r.permutation(9)):
     _x, _dr, _t, _y = -640 + 1230 * _j / 8 + _r.uniform(-40, 40), _r.uniform(-.20, .20), WD + .85 + .16 * _o, -36.
     while _y > -1250: FAR.append((_t + (-36 - _y) / 265, _x + _dr * (-36 - _y) + _r.normal(0, 9), _y, _r.uniform(4, 85) if _r.random() < .45 else _r.uniform(3, 20), _r.uniform(14, 25) * (1.6 if _r.random() < .10 else 1))); _y -= 21 * _r.uniform(.7, 1.35)
 FAR1 = np.array(sorted(FAR)); TOP = {}; _r = np.random.default_rng(71)
-for _n in range(38):                                                         # the second wave: it walks along the waterfront towards us, and every blast is bigger than the last
-    _u = _n / 37; _x = -110 + 720 * _u + _r.normal(0, 7); _t = WD + 2.80 + 2.1 * _u ** .92 + _r.uniform(-.05, .05); FAR.append((_t, _x, -37 - 16 * _r.random(), _r.uniform(2, 30), (13 + 12 * _u) * (.75 + 1.1 * _r.random() ** 2.2)))
-    if _n % 2: FAR.append((_t + .13, _x + _r.normal(0, 12), -95 - 70 * _r.random(), _r.uniform(28, 92), (15 + 13 * _u) * (.7 + 1.0 * _r.random() ** 2)))
+for n2_ in range(38):                                                         # the second wave: it walks along the waterfront towards us, and every blast is bigger than the last
+    u2_ = n2_ / 37; x2_ = -110 + 720 * u2_ + _r.normal(0, 7); t2_ = WD + 2.80 + 2.1 * u2_ ** .92 + _r.uniform(-.05, .05); FAR.append((t2_, x2_, -37 - 16 * _r.random(), _r.uniform(2, 30), (13 + 12 * u2_) * (.75 + 1.1 * _r.random() ** 2.2)))
+    if n2_ % 2: FAR.append((t2_ + .13, x2_ + _r.normal(0, 12), -95 - 70 * _r.random(), _r.uniform(28, 92), (15 + 13 * u2_) * (.7 + 1.0 * _r.random() ** 2)))
 FAR = np.array(sorted(FAR))
 def choose_towers(BLD):
     """tall blocks that a line of fire runs into; each gives way at its base and drops into its own dust"""
@@ -167,15 +167,29 @@ def compute(shot, t):
     return L, P, S
 def project(S, cam, w, h, near=.35):
     p, r, u, f, lens = cam; tx = 18 / lens; k = w / 2 / tx; a, b = S[:, :3] - p, S[:, 3:6] - p; za, zb = a @ f, b @ f; ok = (za > near) & (zb > near); a, b, za, zb, S = a[ok], b[ok], za[ok], zb[ok], S[ok]; X = lambda q, z: (w / 2 + (q @ r) / z * k, h / 2 - (q @ u) / z * k); (x0, y0), (x1, y1) = X(a, za), X(b, zb); zm = (za + zb) / 2; T = np.exp(-zm / 3800)[:, None]; ok = (np.maximum(x0, x1) > -20) & (np.minimum(x0, x1) < w + 20) & (np.maximum(y0, y1) > -20) & (np.minimum(y0, y1) < h + 20); return np.column_stack([x0, y0, x1, y1, np.minimum(S[:, 6] / zm * k, w * .02), np.minimum(za, zb), S[:, 7:10] * T])[ok]
-def lamps(L, cam, n):
-    """the lights that matter most from here. The strongest seen from the lens lead; the rest join the leader nearest to them, measured against how far away they are.
-    So a fire in the street never melts into gun flashes 400 m behind it, and no energy is lost"""
+_FG = {}
+def fire_groups(ref, n):
+    """every fire of the film gets its group once per shot, from a fixed point of view, so a group never jumps from one frame to the next"""
+    key = (tuple(np.round(ref, 2)), n)
+    if key not in _FG:
+        X = np.array([(math.copysign(15.3, x) if h > 0 else x, y, D + h + S * .6) for _, x, y, h, S in FIRES]); S_n = np.array([f[4] for f in FIRES]); d = np.linalg.norm(X - ref, axis=1); left = np.ones(len(X), bool); lead = []
+        for _ in range(min(n, len(X))): q = np.where(left, S_n / (d + 10) ** 1.6, -1); i = int(np.argmax(q)); lead.append(i); left &= np.linalg.norm(X - X[i], axis=1) > .16 * (d + 10)
+        lead = np.unique(lead); _FG[key] = np.argmin(np.linalg.norm(X[:, None] - X[lead][None], axis=-1) / (np.minimum(d[:, None], d[lead][None]) + 12), 1), len(lead)
+    return _FG[key]
+def merge(K, k, n, I):
+    out = np.zeros((n, 7))
+    for j in range(n):
+        m = k == j
+        if m.any(): w = I[m] / max(I[m].sum(), 1e-9); q = (K[m, :3] * w[:, None]).sum(0); out[j] = [*q, *K[m, 3:6].sum(0), math.sqrt((w * (K[m, 6] ** 2 + .5 * ((K[m, :3] - q) ** 2).sum(1))).sum())]
+    return out[out[:, 6] > 0]
+def lamps(L, cam, n, ref=None):
+    """the lights that matter most from here. Fires that burn on are grouped once per shot and never regrouped; flashes share what is left: the strongest seen from the lens lead, the rest
+    join the leader nearest to them, measured against how far away they are. So a fire in the street never melts into gun flashes 400 m behind it, and no energy is lost"""
     if not len(L): return L
-    d = np.linalg.norm(L[:, :3] - cam, axis=1); K, d = L[d < 2500], d[d < 2500]
-    if len(K) <= n: return K
-    I = K[:, 3:6].sum(1); o = np.argsort(-I / (d + 14) ** 1.6)[:n]; gap = np.linalg.norm(K[:, None, :3] - K[o][None, :, :3], axis=-1) / (np.minimum(d[:, None], d[o][None]) + 12); k = np.argmin(gap, 1); k[o] = np.arange(n); out = np.zeros((n, 7))
-    for j in range(n): m = k == j; w = I[m] / max(I[m].sum(), 1e-9); q = (K[m, :3] * w[:, None]).sum(0); out[j] = [*q, *K[m, 3:6].sum(0), math.sqrt((w * (K[m, 6] ** 2 + .5 * ((K[m, :3] - q) ** 2).sum(1))).sum())]
-    return out
+    d = np.linalg.norm(L[:, :3] - cam, axis=1); L, d = L[d < 2500], d[d < 2500]; fid = np.round((L[:, 6] - 2.5) * 1e6).astype(int) - 1; fire = (fid >= 0) & (fid < len(FIRES)); F = np.zeros((0, 7))
+    if fire.any(): k, m = fire_groups(cam if ref is None else ref, n * 2 // 3); F = merge(L[fire], k[fid[fire]], m, L[fire, 3:6].sum(1)); L, d, n = L[~fire], d[~fire], n - len(F)
+    if len(L) > n: I = L[:, 3:6].sum(1); o = np.argsort(-I / (d + 14) ** 1.6)[:n]; gap = np.linalg.norm(L[:, None, :3] - L[o][None, :, :3], axis=-1) / (np.minimum(d[:, None], d[o][None]) + 12); k = np.argmin(gap, 1); k[o] = np.arange(n); L = merge(L, k, n, I)
+    return np.concatenate([F, L])
 if __name__ == "__main__":
     print("tower reaches the far roofs %.2f s into its shot; flat at %.2f s" % (T_HIT, float(np.interp(1.5, _th, np.arange(_n) / 200))), "hits", len(HIT), "fires", len(FIRES))
     for sh, t in (("rise", 4), ("ascent", 4), ("volley", .1), ("volley", 1.6), ("run", 4), ("tower", 3.5), ("dust", 2), ("end", 3)): L, P, S = compute(sh, t); print(sh, t, "lights", len(L), "puffs", len(P), "streaks", len(S), "finite", all(np.isfinite(x).all() for x in (L, P, S)))

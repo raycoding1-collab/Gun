@@ -77,7 +77,7 @@ true,
 [
 "A4.2",
 true,
-"42.0 dB apart"
+"46.8 dB apart"
 ],
 [
 "A10.7",
@@ -92,6 +92,6 @@ true,
 [
 "mix",
 true,
-"loudest half second before the attack -14.4 dB, in it -11.2 dB"
+"loudest half second before the attack -14.4 dB, in it -10.7 dB"
 ]
 ]
