@@ -8,6 +8,12 @@ for x in job["frames"]:
     else: F.append(int(x))
 F = sorted(set(F))[part::of]; n = job.get("procs", 2); P = []; t0 = time.time(); print("part", part, "has", len(F), "frames", flush=True)
 for i in range(min(n, len(F))): P.append(subprocess.Popen([sys.executable, "-W", "ignore", D + "/final.py", assets, out + "/hdr", "--list", ",".join(map(str, F[i::n])), "--w", str(job["w"]), "--spp", str(job["spp"]), "--threads", str(4 // n), "--budget", str(job.get("minutes", 300) * 60)]))
+os.makedirs(out + "/png", exist_ok=True); import glob
+while F:                                                                     # finish each picture as soon as it is whole, then drop its raw file: a raw 4K picture is about 90 MB
+    live = any(p.poll() is None for p in P)
+    for f in sorted(glob.glob(out + "/hdr/f*.npz")):
+        if not live or time.time() - os.path.getmtime(f) > 20: import grade; grade.one(f, out + "/png"); sys.stdout.flush(); os.remove(f)
+    if not live: break
+    time.sleep(5)
 bad = [p.wait() for p in P]
-if F: subprocess.run([sys.executable, "-W", "ignore", D + "/grade.py", out + "/hdr", out + "/png"], check=True)
 got = len([f for f in os.listdir(out + "/png") if f.endswith(".png")]) if F else 0; print("made %d of %d frames in %.0f min" % (got, len(F), (time.time() - t0) / 60)); sys.exit(1 if any(bad) else 0)
