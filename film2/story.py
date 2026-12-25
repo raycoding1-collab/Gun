@@ -44,32 +44,32 @@ def kite(shot, t):
     if shot in ("city", "pier"): return p + V(1.3, 6.5, 6.3) + fl
     if shot == "birds": return p + V(1.3, 6.5, 6.3 - 1.0 * ss(3, 5, t)) + fl * .6
     if shot == "stop": k = ss(.8, 3.4, t); return p + V(1.2, 6.2, lerp(5.3, 1.0, k)) + fl * .4 * (1 - k)
-    if shot in ("rise", "eye", "blackout", "shadow"): return p + V(.9, 1.6, .9) + .12 * fl
+    if shot in ("rise", "eye", "blackout", "shadow"): return p + V(1.25, 2.3, .72) + .12 * fl
     if shot == "ascent":
-        c = where(g); u = ss(.5, 8.3, t); a = math.radians(lerp(-96, -38, u)); r = lerp(150, 118, u); ring = V(c[0] + r * math.cos(a), c[1] + r * math.sin(a), lerp(8, c[2] + 235, u ** .92)); k = ss(.5, 3.4, t); return (p + V(.9, 1.6, 1.4)) * (1 - k) + ring * k + fl * (1 + 3 * k)
+        c = where(g); u = ss(.5, 8.3, t); a = math.radians(lerp(-96, -38, u)); r = lerp(150, 118, u); ring = V(c[0] + r * math.cos(a), c[1] + r * math.sin(a), lerp(8, c[2] + 235, u ** .92)); k = ss(.5, 3.4, t); return (p + V(1.25, 2.3, .9)) * (1 - k) + ring * k + fl * (1 + 3 * k)
     if shot == "end": return V(1.9 - .5 * t + .4 * math.sin(t * 2.1), -126.5 - .25 * t, DECK + 5.4 - .95 * t)
     return None
 # ---------------------------------------------------------------- camera: position, target, lens, roll, handheld amount, step rate
 def camera(shot, t):
     u = t / (LEN[shot] / FPS); g = clock(shot, t); P = people(shot, t); m, i = P["mara"][0], P["ilo"][0]; c = where(g)
-    if shot == "city": return V(lerp(-13, -9, u), lerp(-168, -158, u), lerp(47, 44, u)), V(lerp(2, 1, u), 40, lerp(6, 7, u)), 30, 0, .10, 0
+    if shot == "city": return V(lerp(-13, -9, u), lerp(-168, -158, u), lerp(47, 44, u)), V(lerp(3, 1, u), 40, lerp(24, 25, u)), 27, 0, .10, 0
     if shot == "pier": return V(.85, m[1] - 4.3, DECK + 1.10), V(.0, m[1] + 6, DECK + 1.75 + .35 * ss(1, 4, t)), 30, 0, .8, 1.8
     if shot == "birds": return V(-7.6, 118, 1.0), V(-1.5, 140, 1.9), 28, 0, 0, 0
     if shot == "stop": return V(.75, lerp(153.2, 155.2, ss(0, 4, t)), DECK + 1.12), V(.45, 175, DECK + 2.0), 45, 0, .25, 0
     if shot == "rise": return V(.05, lerp(153.3, 153.8, u), DECK + .92), V(.05, 760, lerp(78, 122, ss(.5, 7.5, t))), 33, 0, .22, 0
     if shot == "shadow": return V(lerp(46, 40, u), lerp(-64, -52, u), 88), V(lerp(-4, 0, u), lerp(180, 92, ss(0, 4, t)), 0), 28, lerp(-2, 1, u), .2, 0
-    if shot == "eye": e = i + EYE_ILO; return e + V(.115, .30, .012), e + V(-.004, 0, 0), 85, 0, .05, 0
+    if shot == "eye": e = i + EYE_ILO; return e + V(.077, .215, -.002), e + V(.004, 0, -.0075), 120, 0, .035, 0
     if shot == "blackout": return V(-10, 186, 4.6), V(6, -60, 34), 30, 0, 0, 0
     if shot == "ascent":
         k = kite(shot, t); q = ss(.2, 2.8, t); a = V(.2, 153.6, DECK + 1.3); b = k + V(9, -27, lerp(5, -13, ss(1.5, 4, t))); return a * (1 - q) + b * q, lerp(V(.6, 175, DECK + 3.2), V(c[0], c[1], k[2] + 22 - 60 * ss(6, 8, t)), q), lerp(32, 24, q), lerp(0, 5, ss(2, 6, t)) - 4 * ss(6, 8, t), .3 + .5 * q, 0
     if shot == "unfold": return V(1.3, -79.5, DECK + 1.35), V(c[0] * .6, c[1], lerp(14, 372, ss(.6, 5.4, t))), 24, 0, .3, 0
     if shot == "hands": h = HAND + V(-.02, -73.9, DECK); return h + V(.10, lerp(-.80, -.70, u), -.34), h + V(-.02, 1.0, .235), 24, 0, .22, 0
-    if shot == "volley": return V(1.0, -78.6 + 1.0 * ss(.05, .5, t), DECK + 1.1), V(4, 60, DECK + lerp(34, 26, u)), 24, 0, 1.0 + 3.0 * math.exp(-max(t - .04, 0) * 2.5) * (t > .04), 0
+    if shot == "volley": k = ss(.26, .72, t); return V(1.0, -78.6 + 1.0 * ss(.05, .5, t), DECK + 1.1), V(4, 60, DECK + lerp(92, lerp(34, 26, u), k)), lerp(18, 24, k), 0, 1.0 + 3.0 * math.exp(-max(t - .04, 0) * 2.5) * (t > .04), 0
     if shot == "run": return V(1.5 + .3 * math.sin(t), m[1] - 4.4 - .7 * math.sin(t * .8), DECK + 1.15), V(-.1, m[1] + 14, DECK + 3.6 + 1.0 * math.sin(t * .9)), 26, 2 * math.sin(t * 1.3), 2.0, 2.9
     if shot == "tower": k = ss(.75, 1.25, t); a = V(-.1, m[1] + 8, DECK + 1.4); b = V(9, m[1] - 70, DECK + 34); return V(1.7, m[1] + 5.0, DECK + .75), lerp(V(-8, m[1] - 14, DECK + 2), b, k), 24, -4 * k, 1.8, 2.9 if t < 2 else 0
     if shot == "dust": return V(lerp(.1, .3, u), m[1] - 1.7, DECK + 1.0), V(.15, m[1] + 1, DECK + .85), 40, 5 * math.sin(t * 1.1), 2.2, 0
     if shot == "found": return V(-.5, lerp(-131.6, -130.4, ss(0, 4, t)), DECK + 1.0), V(.55, -127.2, DECK + .72), 50, 0, .4, 0
-    e = ss(-.4, 5.2, t); return V(.5, lerp(-134.6, -143, e), DECK + lerp(.95, 3.4, e)), V(lerp(5, 8, e), 60, DECK + lerp(58, 74, e)), lerp(22, 20, e), 0, .2, 0
+    e = ss(-.4, 5.2, t); y = lerp(-134.4, -141.5, e); return V(.35, y, DECK + .50), V(lerp(5, 8, e), 60, DECK + .5 + .305 * (60 - y)), lerp(21, 19, e), 0, .2, 0
 HAND, EYE_ILO = V(0, 0, .80), V(0, .10, 1.13)                                # set by the cast once bodies are loaded
 def hand(t, seed, f): r = np.random.default_rng(seed); ph = r.uniform(0, 6.28, 6); return sum(a * math.sin(6.283 * q * t + p) for a, q, p in zip((1, .55, .30, .16, .07), (.23, .61, 1.07, 1.9, 3.3), ph)) / 1.5
 def basis(shot, t):

@@ -1,7 +1,8 @@
 """Performance: seamless gait cycles from motion capture, hand-holding, and posed garment meshes."""
 import numpy as np, os, math
-import people as PP, wardrobe as WD
+import people as PP, wardrobe as WD, hands as HD
 B = PP.BONES
+GRIP = (.022, -.018)                                                         # where his palm sits against hers: up, sideways
 def orth(M): U, _, Vt = np.linalg.svd(M); return U @ Vt
 def rz(a): c, s = math.cos(a), math.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
 class Cycle:
@@ -43,6 +44,12 @@ class Cast:
                 import bpy
                 bpy.ops.wm.read_factory_settings(use_empty=True); g = WD.make(WD.Field(b), who); np.savez(fn, g=np.array([g], object))
             s.g[who] = np.load(fn, allow_pickle=True)["g"][0]; s.c[who] = {k: Cycle(PP.Clip(f"{A}/bvh/{n}.bvh"), b) for k, n in (("walk", "35_01" if who == "mara" else "07_01"), ("run", "09_01" if who == "mara" else "09_05"))}
+        s.h = {w: {d: HD.Hand(*s.g[w]["skin"][:2], s.b[w].J, d) for d in ("Left", "Right")} for w in s.b}; s.pose = {}; s.fist = {}
+        for w in s.h:
+            for h in s.h[w].values(): q = h.v[h.ids]; a = (q - h.w) @ h.fwd; k = .54 if w == "mara" else .40; m = (a > .20 * h.L) & (a < .36 * h.L); c = q[m].mean(0); h.hp = np.percentile((q[m] - c) @ h.palm, 80); h.pc = c + h.fwd * (k - .28) * h.L; h.rest = np.stack([h.fwd, np.cross(h.palm, h.fwd), h.palm], 1)
+    def lay(s, who, W, J, side, fwd, palm, c, thick=0.):
+        """put a hand: finger direction, palm direction and the point its palm touches (all body-local); half the wrist twist goes to the forearm"""
+        h = s.h[who][side]; f = fwd / np.linalg.norm(fwd); p = palm - f * (palm @ f); p /= np.linalg.norm(p); Q = np.stack([f, np.cross(p, f), p], 1) @ h.rest.T; w = c - p * (h.hp + thick) - Q @ (h.pc - h.w); reach(s.b[who], W, J, side, w); e = w - J[side + "Hand"]; A = W[side + "ForeArm"]; ax = J[side + "Hand"] - J[side + "ForeArm"]; ax /= np.linalg.norm(ax); D = Q @ A.T; tw = 2 * math.atan2(np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]]) @ ax, 1 + np.trace(D)); W[side + "ForeArm"] = HD.rodr(ax, np.array([.5 * tw]))[0] @ A; W[side + "Hand"] = Q; return e
     SPEED = dict(walk=1.15, run=3.3, stumble=1.1)
     def eye(s):
         """Ilo's right-eye centre in body space, from the base model's own eye position"""
@@ -51,16 +58,27 @@ class Cast:
         b = s.b[who]
         if act == "stand": return stand(b, t, 0 if who == "mara" else 2, look)
         return s.c[who]["run" if act in ("run", "stumble") else "walk"].pose(t, s.SPEED[act])
-    def pair(s, P, hold=True, look=0.):
-        """world joints for both; P = story.people(); hands meet halfway when holding"""
-        out = {}; s.mid = None
+    def pair(s, P, hold=True, look=0., tight=1., kite=False):
+        """world joints for both; P = story.people(). Holding: her palm faces back, his faces forward, her fingers close over the back of his hand"""
+        out = {}; s.mid = None; s.pose = {w: {d: HD.RELAX for d in ("Left", "Right")} for w in P}; s.fist = {}
         for who in ("mara", "ilo"): p, hd, act, t = P[who]; W, J = s.joints(who, act, t, look); W, J = dict(W), dict(J); out[who] = [W, J, rz(math.radians(180 - hd)), p]
-        gap = np.nan
+        gap = np.nan; east = "mara" if P["mara"][0][0] > P["ilo"][0][0] else "ilo"; side = {}
+        for who in out: W, J, R, p = out[who]; q = 1 if who != east else -1; side[who] = max(("Left", "Right"), key=lambda k: q * (R @ J[k + "Arm"])[0])
         if hold:
-            east = "mara" if P["mara"][0][0] > P["ilo"][0][0] else "ilo"; tgt = {}
-            for who in out: W, J, R, p = out[who]; q = 1 if who != east else -1; side = max(("Left", "Right"), key=lambda k: q * (R @ J[k + "Arm"])[0]); tgt[who] = (side, R @ J[side + "Arm"] + p)
-            a, c = tgt["mara"][1], tgt["ilo"][1]; mid = np.array([(a[0] * .42 + c[0] * .58), (a[1] + c[1]) / 2, min(a[2] - .53, c[2] - .20)]); gap = 0; s.mid = mid
-            for who in out: W, J, R, p = out[who]; gap = max(gap, reach(s.b[who], W, J, tgt[who][0], R.T @ (mid - p)))
+            sh = {w: out[w][2] @ out[w][1][side[w] + "Arm"] + out[w][3] for w in out}; a, c = sh["mara"], sh["ilo"]; mid = np.array([(a[0] * .40 + c[0] * .60), (a[1] + c[1]) / 2, min(a[2] - .60, c[2] - .12)]); Rm = out["mara"][2]; F = Rm @ np.array([0, -1., 0]); E = np.array([c[0] - a[0], c[1] - a[1], 0]); E -= F * (E @ F); E /= np.linalg.norm(E); U = np.array([0, 0, 1.]); n = F * .95 - E * .30; n /= np.linalg.norm(n); sep = .002 + .030 * (1 - tight); base = {w: ({k: v.copy() for k, v in out[w][0].items()}, {k: v.copy() for k, v in out[w][1].items()}) for w in out}
+            for it in range(9):
+                miss = []
+                for who, fw, pm in (("mara", -U * .93 + E * .36, -n), ("ilo", -E * .80 + U * .58, n)): R, p = out[who][2:]; W, J = ({k: v.copy() for k, v in q.items()} for q in base[who]); out[who][0], out[who][1] = W, J; miss.append(R @ s.lay(who, W, J, side[who], R.T @ fw, R.T @ pm, R.T @ (mid + (U * GRIP[0] + E * GRIP[1] if who == "ilo" else 0) - p), sep))
+                gap = max(map(np.linalg.norm, miss)); s.mid = mid; s.miss = [round(1000 * float(np.linalg.norm(m)), 1) for m in miss]
+                if gap < .0005: break
+                mid = mid - (miss[0] + miss[1]) * .9
+            s.pose["mara"][side["mara"]] = HD.mixp(HD.OPEN, HD.WRAP, tight); s.pose["ilo"][side["ilo"]] = HD.mixp(HD.RELAX, HD.CLING, tight)
+        if kite:
+            W, J, R, p = out["ilo"]; o = "Left" if side["ilo"] == "Right" else "Right"; sx = np.sign(J[o + "Arm"][0]); c = J[o + "Arm"] + np.array([sx * .015, -.235, -.075]); s.lay("ilo", W, J, o, np.array([-sx * .55, -.45, .70]), np.array([-sx * .75, .45, -.2]), c); s.pose["ilo"][o] = HD.FIST; h = s.h["ilo"][o]; s.fist["ilo"] = R @ (W[o + "Hand"] @ (h.pc - h.w + h.palm * .012) + J[o + "Hand"]) + p
         return out, gap
     def mesh(s, who, o):
-        W, J, R, p = o; b = s.b[who]; W1, P1 = {k: v[None] for k, v in W.items()}, {k: v[None] for k, v in J.items()}; return {n: (WD.lbs(v, w, b.J, W1, P1, 0) @ R.T + p, f) for n, (v, f, w, pin) in s.g[who].items()}
+        W, J, R, p = o; b = s.b[who]; W1, P1 = {k: v[None] for k, v in W.items()}, {k: v[None] for k, v in J.items()}; r = {}
+        for n, (v, f, w, pin) in s.g[who].items():
+            if n == "skin": [v := h.bend(v, s.pose.get(who, {}).get(d, HD.RELAX)) for d, h in s.h[who].items()]
+            r[n] = (WD.lbs(v, w, b.J, W1, P1, 0) @ R.T + p, f)
+        return r

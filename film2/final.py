@@ -1,0 +1,91 @@
+"""Finished frames: python final.py ASSETS OUT --at shot:t,... | --frames a:b:step  [--w 1920 --spp 40]. Linear HDR + depth per frame, resumable."""
+import sys, os, math, time, argparse, ctypes as ct, numpy as np; D0 = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [D0]; sys.path.append(D0 + "/../film")
+import bpy, cv2, OpenEXR; from mathutils import Matrix, Vector
+ap = argparse.ArgumentParser(); ap.add_argument("assets"); ap.add_argument("out"); ap.add_argument("--at"); ap.add_argument("--frames"); ap.add_argument("--w", type=int, default=1920); ap.add_argument("--spp", type=int, default=40); ap.add_argument("--threads", type=int, default=0); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); T0 = time.time(); W, H = a.w, int(a.w * 804 / 1920) // 2 * 2
+import story as ST, actors as AC, wardrobe as WD, town, look as LK
+cast = AC.Cast(a.assets); _W, _J = cast.joints("ilo", "stand", 1., 26); _e = cast.b["ilo"]; ST.EYE_ILO = AC.rz(math.pi) @ (_W["Head"] @ (cast.eye() - _e.J["Head"]) + _J["Head"]); cast.pair(ST.people("hands", 1.)); ST.HAND = cast.mid - ST.V(-.02, -73.9, ST.DECK)
+bpy.ops.wm.read_factory_settings(use_empty=True); import timeline as TL, scene as S1, gravemouth as GM, world2 as W2; TL.state = lambda s, t: ST.state(t); from sea2 import Sea; import fx2 as FX, life as LF, wreck as WK, eye as EY; sc = bpy.context.scene; link = sc.collection.objects.link
+# ---- volumetric engine
+LIB = ct.CDLL(os.environ.get("VOL2_SO", D0 + "/vol2.so")); F3, F2, fl = ct.c_float * 3, ct.c_float * 2, ct.c_float; SW, SH = 3000, 1400
+class P(ct.Structure): _fields_ = [("cam", F3), ("r", F3), ("u", F3), ("f", F3), ("tanx", fl), ("tany", fl), ("sun", F3), ("sunc", F3)] + [(n, fl) for n in ("time", "hole", "swirl", "fog", "cover", "flash")] + [("sr", F3), ("su", F3), ("smin", F2), ("smax", F2), ("amb", fl)] + [(n, ct.c_int) for n in ("w", "h", "sw", "sh", "nl", "np", "frame", "env")] + [("zen", F3), ("hor", F3), ("am", F3)] + [(n, fl) for n in ("glow", "disc", "dsmin", "veil", "rveil", "cx", "cy", "basez")]
+fp = lambda x: None if x is None else x.ctypes.data_as(ct.c_void_p)
+def params(shot, t, w, h, fid, env=False):
+    q = P(); L = LK.look(shot, t); p, r, u, f, lens = ST.basis(shot, t); q.cam, q.r, q.u, q.f = F3(*p), F3(*r), F3(*u), F3(*f); q.tanx = 18 / lens; q.tany = q.tanx * h / w; s = ST.sun_dir(); q.sun, q.sunc = F3(*s), F3(*L["sunc"]); sr = np.cross([0, 0, 1.], s); sr /= np.linalg.norm(sr); su = np.cross(s, sr); q.sr, q.su = F3(*sr), F3(*su); q.smin, q.smax = F2(-450, -330), F2(450, 640); q.sw, q.sh = SW, SH; q.time = ST.clock(shot, t); q.swirl = .4 + .02 * q.time; q.zen, q.hor, q.am = F3(*L["zen"]), F3(*L["hor"]), F3(*L["am"]); c = ST.where(ST.clock(shot, t)); q.cx, q.cy, q.basez, q.dsmin = c[0], c[1], 170, .12; q.w, q.h, q.frame, q.env = w, h, fid, int(env)
+    for k in ("fog", "cover", "amb", "glow", "disc", "veil", "rveil"): setattr(q, k, float(L[k]))
+    return q, L
+def vol(q, rgba, z, sh, lights, puffs): o, tr = np.zeros((q.h, q.w, 3), "f4"), np.zeros((q.h, q.w), "f4"); lights = np.ascontiguousarray(lights, "f4").reshape(-1, 7); puffs = np.ascontiguousarray(puffs, "f4").reshape(-1, 10); q.nl, q.np = len(lights), len(puffs); LIB.render_vol(ct.byref(q), fp(rgba), fp(z), fp(sh), fp(lights), fp(puffs), fp(o), fp(tr)); return o, tr
+# ---- scene
+_, cam, sun = S1.setup(a.spp, W, H); sc = bpy.context.scene; link = sc.collection.objects.link; cam.data.clip_start = .03; sun.data.angle = math.radians(.53); sun.rotation_quaternion = Vector(ST.sun_dir()).to_track_quat("Z", "Y"); c_ = sc.cycles; c_.max_bounces = 6; c_.diffuse_bounces = 3; c_.transparent_max_bounces = 8; c_.sample_clamp_indirect = 5; c_.adaptive_threshold = .015
+try: c_.denoising_quality = "HIGH"
+except Exception: pass
+if a.threads: sc.render.threads_mode = "FIXED"; sc.render.threads = a.threads
+G2, BLD, CARS = W2.build(); G = GM.materials(); C = GM.build(G); sea = Sea(); BOATS = LF.harbour(G2); GULLS = LF.Gulls(); CROWD = LF.Crowd(cast, a.assets); FO = next(o for o, b in BLD if b["kind"] == "fall"); WR = WK.Wreck(G2, FO); LAMP = WK.Lamps(); EYE = EY.EyeRig(a.assets); _c = 28.; GM.pose(C, G, "rise", _c); bpy.context.view_layer.update(); _r = np.array(C["root"].matrix_world.translation); _E = []
+for _o in bpy.data.objects:
+    _p = _o
+    while _p.parent: _p = _p.parent
+    if _p == C["root"] and _o.type == "MESH" and len(_o.data.vertices) > 20: _v = np.array([_o.matrix_world @ _o.data.vertices[int(i)].co for i in np.linspace(0, len(_o.data.vertices) - 1, 14)]); _E.append(_v - _r)
+FX.EMIT = np.concatenate(_E); FX.EMIT = FX.EMIT[FX.EMIT[:, 2] > 10]; print("water emitters", len(FX.EMIT), "z range", FX.EMIT[:, 2].min().round(), FX.EMIT[:, 2].max().round(), "tower pieces", len(WR.T), "debris", len(WR.D), flush=True)
+def cloth_mat(name, col, rough, kind):
+    m = W2.NT(name); at = m.n("ShaderNodeAttribute", attribute_name="rest").outputs["Vector"]; N, L = m.t.nodes, m.t.links; dirt = m.ramp(m.noise(at, 5, 6, .65), [(.48, 0.), (.72, 1.)]); f = m.noise(at, 60, 3); c = m.mix(m.math("MULTIPLY", dirt, .7), col, tuple(x * .5 for x in col)); c = m.mix(.35, c, m.ramp(f, [(.3, .55), (.7, 1.)]), "MULTIPLY")
+    if kind == "hivis":
+        sp = m.n("ShaderNodeSeparateXYZ"); L.new(at, sp.inputs[0])
+        for lo in (.86, 1.02): k = m.n("ShaderNodeMath", operation="COMPARE"); L.new(sp.outputs[2], k.inputs[0]); k.inputs[1].default_value = lo; k.inputs[2].default_value = .024; c = m.mix(k.outputs[0], c, m.mix(f, (.40, .41, .40), (.56, .57, .56)))
+    L.new(c, m.b.inputs["Base Color"]); m.b.inputs["Roughness"].default_value = rough; wv = m.n("ShaderNodeTexWave"); wv.inputs["Scale"].default_value = 260; L.new(at, wv.inputs["Vector"]); m.bump(m.math("ADD", m.math("MULTIPLY", wv.outputs[1], .5 if kind != "rain" else 0.), m.noise(at, 380 if kind != "skin" else 240, 3)), .22 if kind != "skin" else .10, .0015)
+    if kind == "skin": m.b.inputs["Subsurface Weight"].default_value = .12; m.b.inputs["Subsurface Radius"].default_value = (.012, .004, .002)
+    if kind == "rain": m.b.inputs["Coat Weight"].default_value = .35; m.b.inputs["Coat Roughness"].default_value = .22; tr = m.n("ShaderNodeBsdfTranslucent"); L.new(c, tr.inputs[0]); ms = m.n("ShaderNodeMixShader"); ms.inputs[0].default_value = .30; out = next(n for n in N if n.type == "OUTPUT_MATERIAL"); L.new(m.b.outputs[0], ms.inputs[1]); L.new(tr.outputs[0], ms.inputs[2]); L.new(ms.outputs[0], out.inputs[0])
+    return m.mat
+YEL = (.78, .46, .022); PM = {("mara", "coat"): cloth_mat("mj", (.66, .165, .025), .82, "hivis"), ("mara", "trousers"): cloth_mat("mt", (.030, .045, .080), .88, "c"), ("mara", "boots"): cloth_mat("mb", (.045, .028, .018), .55, "c"), ("mara", "skin"): cloth_mat("ms", (.42, .235, .15), .46, "skin"), ("ilo", "coat"): cloth_mat("ic", YEL, .36, "rain"), ("ilo", "hood"): cloth_mat("ih", YEL, .36, "rain"), ("ilo", "trousers"): cloth_mat("it", (.06, .08, .12), .88, "c"), ("ilo", "boots"): cloth_mat("ib", (.12, .025, .02), .28, "c"), ("ilo", "skin"): cloth_mat("is", (.45, .26, .17), .46, "skin")}; PO, CLOTH = {}, {}
+for w in ("mara", "ilo"):
+    for n, (v, f, wt, pin) in cast.g[w].items():
+        me = bpy.data.meshes.new(w + n); me.from_pydata(v.tolist(), [], f); at = me.attributes.new("rest", "FLOAT_VECTOR", "POINT"); at.data.foreach_set("vector", v.astype("f4").ravel()); me.polygons.foreach_set("use_smooth", [True] * len(f)); me.materials.append(PM[w, n]); o = bpy.data.objects.new(w + n, me); link(o); PO[w, n] = o
+        if n in ("coat", "trousers", "hood"): s = o.modifiers.new("s", "SOLIDIFY"); s.thickness = .004; s.offset = -1
+        u = o.modifiers.new("u", "SUBSURF"); u.levels = u.render_levels = 1
+HAIR = WD.hair(cast.b["mara"])[0]; hc = bpy.data.hair_curves.new("hair"); hc.add_curves([HAIR.shape[1]] * len(HAIR)); ra = hc.attributes.get("radius") or hc.attributes.new("radius", "FLOAT", "POINT"); ra.data.foreach_set("value", np.tile(np.linspace(1, .35, HAIR.shape[1]) * .00006, len(HAIR)).astype("f4")); hm = bpy.data.materials.new("hair"); hm.use_nodes = True; hb = hm.node_tree.nodes.new("ShaderNodeBsdfHairPrincipled"); hb.parametrization = "MELANIN"; hb.inputs["Melanin"].default_value = .86; hb.inputs["Melanin Redness"].default_value = .45; hb.inputs["Roughness"].default_value = .32; hm.node_tree.links.new(hb.outputs[0], hm.node_tree.nodes["Material Output"].inputs[0]); hc.materials.append(hm); link(bpy.data.objects.new("hair", hc))
+def cloth(shot, who):
+    fn = f"{a.assets}/cloth/{shot}_{who}.npz"
+    if (shot, who) not in CLOTH: CLOTH.clear() if len(CLOTH) > 3 else None; CLOTH[shot, who] = dict(np.load(fn)) if os.path.exists(fn) else None
+    return CLOTH[shot, who]
+def place(shot, t):
+    p = ST.people(shot, t); hold = shot not in ("stop", "rise", "shadow", "eye", "blackout", "ascent", "dust") and not (shot == "found" and t < 2.5); o, gap = cast.pair(p, hold, look_up(shot, t), ST.ss(.55, 1.05, t) * .8 + .2 if shot == "hands" else 1., shot in ("city", "pier", "birds", "stop")); i = int(round(t * 24))
+    for w in o:
+        m = cast.mesh(w, o[w]); cc = cloth(shot, w)
+        for n, (v, f) in m.items():
+            if cc is not None and n in cc: v = cc[n][min(i, len(cc[n]) - 1)]
+            v = v + [0, 0, .024]; me = PO[w, n].data; me.vertices.foreach_set("co", v.astype("f4").ravel()); me.update()
+    W_, J_, R_, q = o["mara"]; X = ((HAIR - cast.b["mara"].J["Head"]) @ W_["Head"].T + J_["Head"]) @ R_.T + q + [0, 0, .024]; hc.position_data.foreach_set("vector", X.astype("f4").ravel()); hc.update_tag(); return o
+def look_up(shot, t): return ST.lerp(0, 24, ST.ss(1.5, 6, t)) if shot == "rise" else 26 if shot in ("shadow", "eye", "ascent") else 30 * ST.ss(1, 5, t) if shot == "unfold" else 18 if shot == "end" else 0
+kt = bpy.data.meshes.new("k"); n = 9; V, F = [], []
+for i in range(n):
+    for j in range(n): u, v = i / (n - 1) * 2 - 1, j / (n - 1) * 2 - 1; x, z = (u - v) * .19, (u + v) * .29; V.append((x, .05 * (abs(x) / .38) - .035 * math.exp(-(x * x + z * z) * 12), z + .02))
+F = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(n - 1) for j in range(n - 1)]; kt.from_pydata(V, [], F); km = W2.NT("kite"); kv = km.coord(); kx = km.n("ShaderNodeSeparateXYZ"); km.l(kv, kx.inputs[0]); ax = km.math("ABSOLUTE", kx.outputs[0]); spar = km.math("MAXIMUM", km.math("LESS_THAN", ax, .007), km.math("LESS_THAN", km.math("ABSOLUTE", km.math("ADD", kx.outputs[2], -.045)), .006)); hem = km.math("GREATER_THAN", km.math("ADD", km.math("DIVIDE", ax, .38), km.math("DIVIDE", km.math("ABSOLUTE", km.math("ADD", kx.outputs[2], -.02)), .58)), .955); cr = km.noise(kv, 5.5, 7, .68); patch = km.math("GREATER_THAN", km.math("MULTIPLY", kx.outputs[0], 1.), .0); kc = km.mix(km.ramp(cr, [(.36, 0.), (.64, 1.)]), (.46, .050, .030), (.27, .028, .020)); kc = km.mix(km.math("MULTIPLY", patch, .55), kc, (.50, .13, .035)); kc = km.mix(km.math("MULTIPLY", km.math("MAXIMUM", spar, hem), .82), kc, (.045, .022, .014)); km.l(kc, km.b.inputs["Base Color"]); km.b.inputs["Roughness"].default_value = .8; km.bump(cr, .6, .012); tr = km.n("ShaderNodeBsdfTranslucent"); km.l(kc, tr.inputs[0]); ms = km.n("ShaderNodeMixShader"); ms.inputs[0].default_value = .34; km.l(km.b.outputs[0], ms.inputs[1]); km.l(tr.outputs[0], ms.inputs[2]); km.l(ms.outputs[0], next(q for q in km.t.nodes if q.type == "OUTPUT_MATERIAL").inputs[0]); kt.materials.append(km.mat); kt.polygons.foreach_set("use_smooth", [True] * len(F)); KO = bpy.data.objects.new("kite", kt); link(KO); STR = [None]
+def do_kite(shot, t, o):
+    k = ST.kite(shot, t); g = ST.clock(shot, t); KO.hide_render = k is None
+    if STR[0]: me = STR[0].data; bpy.data.objects.remove(STR[0]); bpy.data.meshes.remove(me); STR[0] = None
+    if k is None: return
+    KO.location = k; KO.rotation_euler = (-.5 + .25 * math.sin(g * 3), .25 * math.sin(g * 2.2), .25 * math.sin(g * 1.7)); M = KO.rotation_euler.to_matrix(); tail0 = np.array(k) + np.array(M @ Vector((0, 0, -.56))); u = np.linspace(0, 1, 26); wind = np.array([.35, .8, -.55]); tail = tail0 + np.outer(u * 1.9, wind / np.linalg.norm(wind)) + np.stack([.10 * np.sin(u * 9 - g * 9) * u, .05 * np.cos(u * 8 - g * 8) * u, .09 * np.sin(u * 7 - g * 7) * u], 1); L = [tail]
+    if shot in ("city", "pier", "birds", "stop"): h = cast.fist["ilo"] + [0, 0, .024]; s = np.linspace(0, 1, 40)[:, None]; sag = .12 + .9 * (ST.ss(1, 3.4, t) if shot == "stop" else 0); L.append(h * (1 - s) + np.array(k) * s - np.array([0, 0, 1]) * sag * 4 * s * (1 - s))
+    STR[0] = W2.tubes(L, .0035, G2["cloth"][0], G2, "string", 5)
+# ---- light rig that follows the story
+ENVF = []                                                                   # a new file name every frame: the renderer caches skies by name
+def setenv(q, fn): im, _ = vol(q, None, None, None, np.zeros((0, 7)), np.zeros((0, 10))); im[160:] = im[158:159].mean((0, 1)) * .30; im = np.minimum(im, 6.); cv2.imwrite(fn, im[..., ::-1]); [bpy.data.images.remove(i) for i in list(bpy.data.images) if 'env_' in i.filepath]; S1.set_env(fn); ENVF.append(fn); [os.remove(f) for f in ENVF[:-2] if os.path.exists(f)]; del ENVF[:-2]
+gt = {}; names = {}; vs, ts, ms_, mc = [], [], [], []; nv = nt = 0; bpy.context.view_layer.update(); SO = [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith("eye_") and o.name.split(".")[0] not in ("ocean", "string", "gullP", "crowdP", "debris", "wound", "crater", "chunk", "core", "boat") and not (o.name.startswith("pavements"))]
+for o in SO:
+    me = o.data
+    if me.name in names: continue
+    names[me.name] = len(ms_); v = np.zeros(len(me.vertices) * 3, "f4"); me.vertices.foreach_get("co", v); me.calc_loop_triangles(); q = np.zeros(len(me.loop_triangles) * 3, "i4"); me.loop_triangles.foreach_get("vertices", q); vs.append(v); ts.append(q + nv); ms_.append(nt); mc.append(len(q) // 3); nv += len(v) // 3; nt += len(q) // 3
+geo = [np.concatenate(vs), np.concatenate(ts).astype("i4"), np.array(ms_, "i4"), np.array(mc, "i4")]; imesh = np.array([names[o.data.name] for o in SO], "i4"); print("ready %.0fs, %.2fM triangles, %d objects" % (time.time() - T0, nt / 1e6, len(SO)), flush=True)
+def frame(shot, t, fid, fn):
+    t0 = time.time(); g, c = ST.start(shot) + t, ST.clock(shot, t); q, L = params(shot, t, W, H, fid); qe, _ = params(shot, t, 640, 320, 0, True); p, r, u, f, lens = ST.basis(shot, t); qe.cam = F3(p[0], p[1], max(p[2], 20)); setenv(qe, f"{a.out}/env_{os.getpid()}_{fid}.hdr"); sun.data.energy = L["sun"]; sun.data.color = tuple(L["sun_col"]); cam.data.lens = lens; cam.matrix_world = Matrix(((r[0], u[0], -f[0], p[0]), (r[1], u[1], -f[1], p[1]), (r[2], u[2], -f[2], p[2]), (0, 0, 0, 1)))
+    o = place(shot, t); do_kite(shot, t, o); ey_ = shot == "eye"; PO["ilo", "skin"].hide_render = ey_; PO["ilo", "hood"].hide_render = ey_; EYE.update(ey_, ST.people(shot, t)["ilo"][0] + ST.EYE_ILO, 1., (1.5 - 3 * ST.ss(.9, 1.0, t) + 1.2 * ST.ss(1.7, 1.78, t), 7 + 5 * ST.ss(.9, 1.0, t) + 3 * ST.ss(1.7, 1.78, t)), .25 + .17 * ST.ss(.5, 2.4, t)); GM.pose(C, G, shot, c); w = ST.where(c); C["root"].matrix_world = Matrix.Translation((w[0], w[1], 0)) @ C["root"].matrix_world; sea.update(shot, t)
+    for ob, b in BLD: ob.color[0] = LK.power_at(b, g); ob.color[2] = .12 + min(.55, .16 * sum(1 for h in FX.HIT if h[0] < g and abs(h[2] - b["y"]) < 9 and h[1] * b["x"] > 0)) if abs(b["x"]) < 40 else .12
+    for k, ob in enumerate(CARS): ob.color[0] = 1. if k % 3 == 0 and ST.start("eye") < g < ST.start("volley") + 2 + k * .4 else 0.
+    LF.float_(BOATS, shot, t, Sea.level(shot, t)); GULLS.update(shot, t); CROWD.update(shot, t); WR.update(shot, t); Lf, Pf, Sf = FX.compute(shot, t); LAMP.update(FX.lamps(Lf, p, len(LAMP.O)))
+    G2["bulb"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 60 * LK.lamps_at(g); bpy.context.view_layer.update(); ex = f"{a.out}/tmp_{os.getpid()}.exr"; sc.render.filepath = ex; sc.cycles.seed = fid; bpy.ops.render.render(write_still=True); t1 = time.time()
+    ch = {k: np.asarray(v.pixels, "f4") for pt in OpenEXR.File(ex, separate_channels=True).parts for k, v in pt.channels.items()}; get = lambda s: next(v for k, v in ch.items() if k.endswith(s)); rgba = np.stack([get("Combined." + k) for k in "RGBA"], -1); z = get("Depth.Z").copy(); z = np.where((rgba[..., 3] > 0) & (z > 1e8), cv2.erode(z, np.ones((3, 3))), z).astype("f4"); far = np.clip((z - 6500) / 7500, 0, 1); far = far * far * (3 - 2 * far); rgba[..., :3] = np.minimum(rgba[..., :3], 12); rgba = np.ascontiguousarray(rgba * (1 - far)[..., None], "f4"); z = np.ascontiguousarray(z)
+    mats = np.ascontiguousarray(np.array([[row[:] for row in ob.matrix_world[:3]] for ob in SO], "f4").reshape(-1, 12)); sm = np.zeros((SH, SW), "f4"); LIB.raster_shadow(*[fp(x) for x in geo], fp(imesh), fp(mats), len(imesh), ct.byref(q), fp(sm)); img, _ = vol(q, rgba, z, sm, FX.merge_lights(Lf * FX.AIR, 26), FX.cull(Pf, (p, r, u, f, lens), 1300)); al = np.ascontiguousarray(rgba[..., 3]); Q = np.ascontiguousarray(FX.project(Sf, (p, r, u, f, lens), W, H), "f4").reshape(-1, 9); img = np.ascontiguousarray(img, "f4"); LIB.splat(fp(Q), len(Q), fp(z), fp(al), fp(img), W, H); np.savez(fn, img=np.clip(img, 0, 6e4).astype("f2"), z=np.clip(np.where(rgba[..., 3] > .5, z, 3e4), 0, 6e4).astype("f2")); print("%s %.2f  picture %.0fs  air %.0fs" % (shot, t, t1 - t0, time.time() - t1), flush=True)
+J = []
+if a.at: J += [(k.split(":")[0], float(k.split(":")[1])) for k in a.at.split(",")]
+if a.frames: J += [ST.locate(i) for i in range(*map(int, a.frames.split(":")))]
+for s, t in J:
+    fid = int(round((ST.start(s) + t) * 24)); fn = f"{a.out}/f{fid:05d}_{s}.npz"
+    if not os.path.exists(fn): frame(s, t, fid, fn)

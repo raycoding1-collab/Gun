@@ -16,3 +16,13 @@ Every attempt, pass or fail.
 ## Sound, first pass
 - Built from 82 real recordings (Mixkit licence allows film use; files never go in the repo).
 - A4.2 measured: silence -71.8 dB, first volley -13.8 dB, 58 dB apart (needs 20). A10.7 peak -1.57 dB. Still to be judged by ear (C10).
+
+## Rough cut 2 and look test C
+- Rough cut 2: all 17 shots readable. Fixed after it: end shot kept losing the two figures; eye shot showed half a face; opening had too little sky.
+- Look test C: sleeves separate, folds real, no trousers visible in the two views checked. Measured show-through still up to 0.45% of points (2.3 cm Mara, 4.8 cm Ilo at worst), so B1.3 and A8.2 stay open until checked frame by frame.
+
+## First finished-look frames (17 small stills, one per shot)
+- Found: every dark shot was lit by the bright day sky of the first frame (the renderer caches skies by file name). Fixed with a new name per frame; tested on the volley shot.
+- Found: black checkerboard on house fronts (wall pieces on exactly the same plane). Fixed by offsetting them 8 mm.
+- Hands: fingers now bend at three joints on both performers; wrists meet within 0.5 mm in all holding shots tested except "found" (10 mm, open).
+- Open: eye shot misses the eye; sky too washed out; clouds are blobs; harbour empty; no crowd, fire, smoke or flashes yet; ascent blur shows steps; lit windows pure white.
