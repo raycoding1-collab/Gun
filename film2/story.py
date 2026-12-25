@@ -65,6 +65,15 @@ def kite(shot, t):
         c = where(g); u = ss(.5, 8.3, t); a = math.radians(lerp(-96, -60, u)); r = 152 - 40 * math.sin(math.pi * min(u * 1.05, 1)) ** 2; ring = V(c[0] + r * math.cos(a), c[1] + r * math.sin(a), lerp(8, c[2] + 238, u ** .92)); k = ss(.5, 3.4, t); return (p + V(1.25, 2.3, .9)) * (1 - k) + ring * k + fl * (1 + 1.6 * k)
     if shot == "end": return V(1.9 - .5 * t + .4 * math.sin(t * 2.1), -126.5 - .25 * t, DECK + 5.4 - .95 * t)
     return None
+# ---------------------------------------------------------------- lightning: when, how strong, how far away (metres, for the thunder)
+BOLT = [("ascent", 3.30, .75, 420), ("ascent", 4.98, 1.0, 260), ("ascent", 7.02, .70, 700), ("unfold", 2.70, .85, 900)]
+def flash(g):
+    """0..1. Each strike is a leader, a main stroke and a slow afterglow in the cloud: never more than two peaks a second"""
+    f = 0.
+    for sh, t, s, _ in BOLT:
+        q = g - start(sh) - t
+        if q > 0: f += s * (.45 * math.exp(-q / .045) * (q < .16) + (q > .16) * (math.exp(-(q - .16) / .13) + .38 * math.exp(-(q - .16) / .42)))
+    return min(f, 1.25)
 # ---------------------------------------------------------------- camera: position, target, lens, roll, handheld amount, step rate
 def acting(t):
     """Mara's face over four seconds: awe, then fear, then her eyes find Ilo and she decides"""

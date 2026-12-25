@@ -108,10 +108,13 @@ def pose(shot, t, g, c):
 # ---- film lights on the actors, always from where the story's light really comes from
 def flat(n, size, col): L = bpy.data.lights.new(n, "AREA"); L.size = size; L.color = col; o = bpy.data.objects.new(n, L); link(o); o.visible_camera = False; return o
 KEYL, RIML = flat("key", 1.0, (1, .50, .21)), flat("rimL", 1.1, (.42, .60, 1.))
-CR = flat("creature rim", 110, (.40, .58, 1.)); RIG = dict(unfold=(6, 16), face=(33, 20), hands=(9, 14), rise=(0, 0))        # watts: warm glow of the furnace, cold sky from behind
+CR = flat("creature rim", 110, (.40, .58, 1.)); BL = flat("lightning", 60, (.72, .84, 1.)); CK = flat("cold side", 120, (.46, .62, 1.)); RIG = dict(unfold=(6, 16), face=(33, 20), hands=(9, 14), rise=(0, 0))        # watts: warm glow of the furnace, cold sky from behind
 def actor_lights(shot, t, g):
     CR.hide_render = shot not in ("gaze", "unfold", "ascent")
-    if not CR.hide_render: h_ = ST.where(ST.clock(shot, t)) + [0, -34, 96]; v_ = h_ + np.array([95, 120, 150]); CR.location = v_; CR.rotation_euler = (Vector(h_) - Vector(v_)).to_track_quat("-Z", "Y").to_euler(); CR.data.energy = dict(gaze=1.5e5, unfold=5e4, ascent=9e4)[shot]
+    if not CR.hide_render: h_ = ST.where(ST.clock(shot, t)) + [0, -34, 96]; v_ = h_ + np.array([95, 120, 150]); CR.location = v_; CR.rotation_euler = (Vector(h_) - Vector(v_)).to_track_quat("-Z", "Y").to_euler(); CR.data.energy = dict(gaze=1.5e5, unfold=5e4, ascent=2.6e5)[shot]
+    fl = ST.flash(g); BL.hide_render = CR.hide_render or fl < .004; CK.hide_render = shot != "ascent"
+    for o_, v_, e_ in ((BL, [-190, -95, 175], 3.4e6 * fl), (CK, [-150, -150, 60], 1.5e5)):
+        if not o_.hide_render: h_ = ST.where(ST.clock(shot, t)) + [0, -34, 90]; o_.location = h_ + np.array(v_, float); o_.rotation_euler = (Vector(h_) - o_.location).to_track_quat("-Z", "Y").to_euler(); o_.data.energy = e_
     k, r = RIG.get(shot, (0, 0)); KEYL.hide_render = k == 0; RIML.hide_render = r == 0
     if not k and not r: return
     P_ = ST.people(shot, t); m = (P_["mara"][0] + P_["ilo"][0]) / 2 if shot != "face" else P_["mara"][0]; at = m + [0, .1, 1.5 if shot == "face" else 1.0]; h = ST.where(ST.clock(shot, t)) + [0, -30, 75]; d = h - at; d = d / np.linalg.norm(d); d = d * [1, 1, .80] + [-.82, 0, 0]; d /= np.linalg.norm(d)

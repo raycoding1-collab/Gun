@@ -34,8 +34,8 @@ def compute_(shot, t):
     if shot == "wide": wide(A, g, t, s, o, sky); return pack(A)
     if shot == "ascent":                                                     # spray and low cloud that the camera climbs through
         r = np.random.default_rng(3)
-        for q in np.linspace(1.2, 7.8, 17): p, R_, U_, F_, _ = ST.basis(shot, q); s_ = r.uniform(6, 15); A.puff(p + F_ * r.uniform(9, 34) + R_ * r.uniform(-13, 13) + UP * r.uniform(-2, 16), s_, r.uniform(.020, .055), W, 0, r.uniform(0, 9))
-        for q in np.linspace(3.6, 6.4, 7): p = ST.basis(shot, q)[0]; A.puff(p + np.array([r.uniform(-34, 34), r.uniform(0, 60), r.uniform(5, 18)]), r.uniform(18, 34), r.uniform(.018, .034), W, 0, r.uniform(0, 9))
+        for q in np.linspace(1.2, 7.8, 17): p, R_, U_, F_, _ = ST.basis(shot, q); s_ = r.uniform(6, 15); A.puff(p + F_ * r.uniform(9, 34) + R_ * r.uniform(-13, 13) + UP * r.uniform(-2, 16), s_, r.uniform(.020, .055) * (1 - .72 * ss(3.8, 4.8, q)), W, 0, r.uniform(0, 9))
+        for q in np.linspace(3.6, 6.4, 7): p = ST.basis(shot, q)[0]; A.puff(p + np.array([r.uniform(-34, 34), r.uniform(0, 60), r.uniform(5, 18)]), r.uniform(18, 34), r.uniform(.005, .010), W, 0, r.uniform(0, 9))
         k = np.arange(240); p, R_, U_, F_, _ = ST.basis(shot, t); vel = (ST.basis(shot, t + .02)[0] - ST.basis(shot, max(t - .02, 0))[0]) / .04; cell = np.array([24., 24., 24.]); q = np.stack([h01(k, 40), h01(k, 41), h01(k, 42)], -1) * cell - np.outer(np.full(240, t), [0, 0, 7.]); q = p + np.mod(q - p + cell / 2, cell) - cell / 2; rel = (np.array([0, 0, -7.]) - 0 * vel) / 24 * .5; e = ss(.8, 2, t) * (1 - .6 * ss(5, 8, t)); A.streak(q, q + rel - vel / 24 * .5, .0022 + .0040 * h01(k, 43) ** 2, (np.full(3, sky.mean()) * .8 + sky * .5 + sunl * .1)[None] * (.4 + h01(k, 44))[:, None] * e)
     if g < V0: 
         if shot in ("unfold", "gaze", "face", "hands"): k = np.arange(150); ph = np.modf(g / 5 + h01(k, 50))[0]; P = np.stack([-15 + 30 * h01(k, 51) + .8 * np.sin(g + k), -72 + 34 * h01(k, 52) - 3 * h01(k, 53), D + 13 - 14 * ph], -1); A.streak(P, P + UP * .03, .008, np.array([.12, .13, .14])[None] * (.4 + h01(k, 54))[:, None])
