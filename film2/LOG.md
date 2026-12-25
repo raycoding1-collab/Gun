@@ -164,3 +164,9 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - 1080 of 1080 pictures, no gaps. Worst second 2.0 flashes (tower), none over 3. Pure white 0.00 %. No jump that is not a cut, a lightning flash or a blast.
 - FAIL, fixed (tower): the last 1.5 s were almost as bright as day. Exposure now falls after the impact.
 - Ticks whose proof came from the old cameras, finish or size are open again in CHECKLIST.md.
+
+## The eye again, at 100 % (after run m6)
+- FAIL, fixed: upper lashes were an even comb that stopped dead at both corners. Now uneven, leaning together in groups, short at the inner corner, thin at the tip.
+- FAIL, fixed: a woven-looking patch beside the inner corner. Two causes: two crossing sets of fine lines in the skin, and skin torn between the two lids as they open. The lines bend and fade now; past the corners the skin moves as one piece.
+- FAIL, fixed: the lower lid's edge hung over the pink corner like a strip with a dark gap behind it. The lids meet at the corner and the flesh runs back under the skin.
+- The eye pictures of run c7 were made before this and are rendered again.
