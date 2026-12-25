@@ -41,7 +41,7 @@ def hold(shot, t):
     if shot == "volley": return float(1 - ss(.50, .85, t) + ss(1.32, 1.72, t))
     return -float(ss(1.75, 2.75, t)) if shot == "found" else 1.                  # below zero: not hands but an embrace
 def look(shot, t): return lerp(0, 24, ss(1.5, 6, t)) if shot == "rise" else 26 if shot in ("shadow", "eye", "ascent") else 30 * ss(1, 5, t) if shot == "unfold" else 18 if shot == "end" else 0
-def tight(shot, t): return ss(.72, 1.18, t) if shot == "hands" else 1.
+def tight(shot, t): return ss(.80, 1.06, t) if shot == "hands" else 1.
 def people(shot, t):
     y0, d = dict(city=(20, 1), pier=(62, 1), birds=(104, 1)).get(shot, (0, 1)); w = 1.15
     if shot in ("city", "pier", "birds"): y = y0 + w * t; return dict(mara=(V(-.42, y, DECK), 0, "walk", t), ilo=(V(.36, y + .15, DECK), 0, "walk", t))

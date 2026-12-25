@@ -21,7 +21,7 @@ def dof(img, z, shot, lens, t=0., e=None, ek=None):
 def dof_(img, z, shot, lens, t=0.):
     """what is behind the focus never picks up the sharp thing in front of it, and what is nearer than the focus spreads softly over what is behind it"""
     d, N = focus(shot, t)
-    if not N: return img
+    if not N or shot == "eye": return img                                      # the eye is blurred by the renderer's own lens, so single lashes stay whole
     h, w = z.shape; zz = np.maximum(z, .05); sg = np.sign(zz - d); coc = (lens / N) * (lens / 1000) / max(d - lens / 1000, .05) * np.abs(zz - d) / zz * w / 36 * .5; coc = np.clip(coc, 0, w * .012).astype("f4"); RR = np.array([0, .7, 1.4, 2.4, 3.8, 5.8, 8.6, 12.5, 18, 26]); hot = np.minimum(img, 7 if shot in ("face", "hands") else 160); near = (sg < 0) & (coc > 1.2)
     def stack(c, W):
         """W = whose light may spread. Each radius is a blur of only the light allowed into it"""

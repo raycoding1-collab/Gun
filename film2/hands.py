@@ -34,13 +34,14 @@ class Hand:
         for k, t in enumerate(s.tips):
             own = [i for i in ids if i in G[k] and all(G[k][i] <= G[j].get(i, 1e9) for j in range(5) if j != k)]; g = np.array([G[k][i] for i in own]); P = v[own]; r = np.array([abs(G[k][i] - min(G[j].get(i, 1e9) for j in range(5) if j != k)) for i in own]); web = np.percentile(g[r < .008], 5) if (r < .008).any() else .5 * s.L
             d1 = P[(g > web * .55) & (g < web * .85)].mean(0); d = v[t] - d1; d /= np.linalg.norm(d); base = v[t] - d * (web + (.018 if k else .012) * s.L / .19); Lf = np.linalg.norm(v[t] - base); s.dig.append(dict(d=d, b=base, L=Lf, web=web, own=np.array(own)))
+        md = s.dig[2]["d"] + s.dig[3]["d"]; md /= np.linalg.norm(md); s.fan = [0.] + [math.degrees(math.atan2(np.cross(md, q["d"]) @ pn, md @ q["d"])) for q in s.dig[1:]]      # how far the resting mesh spreads each finger
         s.ids = ids; s.v = v; s.W = []                                                    # soft membership: how much each vertex belongs to a digit
         for k, q in enumerate(s.dig): x = (v[ids] - q["b"]) @ q["d"] / q["L"]; lat = np.linalg.norm(v[ids] - q["b"] - np.clip(x, 0, 1)[:, None] * q["L"] * q["d"], axis=1); own = np.isin(ids, q["own"]); s.W.append((x, np.where(own, 1., np.clip(1 - (lat - .010 * s.L / .19) / (.008 * s.L / .19), 0, 1) * np.clip((.45 - x) / .2, 0, 1) * .6)))
     def bend(s, v, pose, thumb_in=0.):
         """pose = {digit: (knuckle, middle, end) degrees, spread}. v is the rest mesh; returns a bent copy"""
         o = v.copy(); X = v[s.ids].copy(); st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
         for k, q in enumerate(s.dig):
-            a = pose[s.NAMES[k]]; x, own = s.W[k]; d = q["d"]; ax = np.cross(d, s.palm) if k else np.cross(d, (s.across * .75 + s.palm * .65)); ax /= np.linalg.norm(ax); J = (0., .46, .74) if k else (0., .42, .72); Y = X.copy()
+            a = tuple(pose[s.NAMES[k]]) + (0.,) * (4 - len(pose[s.NAMES[k]])); a = a[:3] + (a[3] - pose.get("fan", (0.,))[0] * s.fan[k],); x, own = s.W[k]; d = q["d"]; ax = np.cross(d, s.palm) if k else np.cross(d, (s.across * .75 + s.palm * .65)); ax /= np.linalg.norm(ax); J = (0., .46, .74) if k else (0., .42, .72); Y = X.copy()
             for j, (x0, w) in reversed(list(enumerate(zip(J, (.11, .08, .07))))): c = q["b"] + d * q["L"] * x0; R = rodr(ax, np.radians(a[j]) * st(x0 - w, x0 + w, x)); Y = np.einsum("nij,nj->ni", R, Y - c) + c
             if len(a) > 3: c = q["b"]; R = rodr(s.palm, np.radians(a[3]) * st(-.15, .15, x)); Y = np.einsum("nij,nj->ni", R, Y - c) + c
             X = X + (Y - X) * own[:, None]
@@ -67,12 +68,12 @@ def nails(g, hs):
     nv_ = np.concatenate([v] + V).astype(np.asarray(v).dtype); nw = np.concatenate([w] + W_).astype(np.asarray(w).dtype)
     for h in hs: h.v = nv_
     g_ = (nv_, [tuple(map(int, q)) for q in f] + F, nw, None if pin is None else np.concatenate([pin, np.zeros(n - n0, np.asarray(pin).dtype)])); return g_, dict(along=along, mine=mine, plate=plate)
-RELAX = dict(thumb=(12, 12, 10), index=(14, 18, 10), middle=(18, 22, 12), ring=(22, 26, 14), little=(26, 28, 14))
-OPEN = dict(thumb=(0, 4, 4), index=(4, 8, 4), middle=(6, 9, 4), ring=(9, 12, 6), little=(12, 14, 8))
+RELAX = dict(thumb=(12, 12, 10), index=(14, 18, 10), middle=(18, 22, 12), ring=(22, 26, 14), little=(26, 28, 14), fan=(.45,))
+OPEN = dict(thumb=(0, 4, 4), index=(4, 8, 4), middle=(6, 9, 4), ring=(9, 12, 6), little=(12, 14, 8), fan=(.60,))
 WRAP = dict(thumb=(12, 63, 60, -14), index=(16, 60, 50, -10), middle=(30, 44, 43, -4), ring=(36, 15, 18, 0), little=(28, 12, 0, -7))      # solved on the two meshes: fingertips land on the back of his hand
 CLING = dict(thumb=(-10, 1, 6, 8), index=(22, 20, 10, -5), middle=(34, 30, 22, -1), ring=(24, 22, 18, 4), little=(14, 22, 14, 10))
 FIST = dict(thumb=(40, 40, 30), index=(70, 85, 45), middle=(74, 88, 48), ring=(76, 88, 48), little=(76, 86, 48))
-def mixp(a, b, u): q = lambda p: tuple(p) + (0.,) * (4 - len(p)); return {k: tuple(x * (1 - u) + y * u for x, y in zip(q(a[k]), q(b[k]))) for k in a}
+def mixp(a, b, u): q = lambda p: tuple(p) + (0.,) * (4 - len(p)); return {k: tuple(x * (1 - u) + y * u for x, y in zip(q(a.get(k, (0.,))), q(b.get(k, (0.,))))) for k in {**a, **b}}
 if __name__ == "__main__":
     import sys, actors as AC; c = AC.Cast(sys.argv[1])
     for who in ("mara", "ilo"):

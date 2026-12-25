@@ -106,3 +106,15 @@ Every attempt, pass or fail.
 - FAIL, fixed: spray of the shock front in the wide shot had become thick white dashes; now fine and dim.
 - FAIL A10.7, fixed: a copy whose sound was compressed twice peaked at +5.6 dB. Compressed once from the master it peaks at -1.6 dB. Rule: sound is always encoded once, straight from the master.
 - Next: ten finished seconds at 2560x1072, all 24 pictures a second, hands to wide (gate C4).
+
+## Ten finished seconds, first try (252 pictures at 2560x1072, hands to wide): FAIL, all fixed
+- Flashes: worst second 0.5, none over 3. No gaps.
+- FAIL A7: the road behind Mara burned to flat white and tinted her trousers green. Cause: the mirror image of the merged fire lamps in wet asphalt. The renderer ignores a lamp's "specular" setting, so each fire lamp is now two: one lights surfaces, a twin a few centimetres away makes the wet shine, 16 to 50% as strong. Flat white in the six attack stills: 0.00%.
+- FAIL A8: a stranger's blurred head rose into the close-up of the hands. Nobody else is in that shot now.
+- FAIL A8: Mara's reaching fingers were spread like a rake and closed too slowly. The spread is measured and halved; the grab takes 0.26 s.
+- FAIL A7: Mara's face too dark while running. Soft flickering firelight from the burning houses they run towards.
+- Falling glass thinner; raindrops that pass right by the lens fade out.
+
+## Full-size stills of the last 12 shots
+- FAIL, fixed (eye): the iris stood in front of the white of the eye and showed a hard dark crescent; thin lashes broke into dots. The iris now sits inside the eyeball and this shot is blurred by the renderer's own lens.
+- FAIL, fixed (city): sunlit puddles on a dry afternoon looked like torn paper. The road is dry until the thing brings the water.

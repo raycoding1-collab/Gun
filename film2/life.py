@@ -104,6 +104,7 @@ class Crowd:
         def put(o, sex, act, k, x, y, hd, col, sc=1.): o.hide_render = False; o.data = s.mesh(sex, act, k); o.location = (x, y, ST.DECK + .024 + (.15 if abs(x) > 11.2 else 0)); o.rotation_euler.z = math.radians(180 - hd); o.scale = (sc,) * 3; o.color = col
         for i, o in enumerate(s.O):
             o.hide_render = True
+            if shot == "hands": continue                                           # nobody else in the picture: only the two hands
             if shot in ("city", "pier", "birds", "stop"):
                 if i < len(s.DAY): d = s.DAY[i]; cy = s.cy[d["sex"]]["walk"]; dr = 1 if d["hd"] == 0 else -1; y = d["y"] + (0 if d["still"] else dr * 1.05 * g); k = int(g * 1.05 / cy.speed * 60 / cy.L * 12 + d["ph"]) % 12; y = 6 + (y - 6) % 144; put(o, d["sex"], "up" if d["still"] else "walk", 0 if d["still"] else k, d["x"], y, d["hd"], d["col"]) if not (shot == "stop" or abs(y - ST.people(shot, t)["ilo"][0][1]) < 2.2) else None
                 else: d = s.ST[i]; cy = s.cy[d["sex"]]["walk"]; dr = 1 if d["hd"] == 0 else -1; k = int(g * 1.05 / cy.speed * 60 / cy.L * 12 + d["ph"]) % 12; put(o, d["sex"], "walk", k, d["x"], d["y"] + dr * 1.05 * g, d["hd"], d["col"])

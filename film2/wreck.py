@@ -87,8 +87,11 @@ class Wreck:
                 M = np.array(o.matrix_world)[:3, :3]; lo = float((s.hull(o.data) @ M[2]).min()); heap = max(0, 1 - abs(p[1] - FX.FALL["y"]) / 24) * (p[0] > -4); o.matrix_world.translation = Vector((p[0], p[1], ST.DECK - .15 - lo + heap * c["r"] * c["pile"] * 1.6))
 class Lamps:
     """a fixed pool of real lights that follows the brightest events"""
-    def __init__(s, n=20): s.O = []; [s.O.append(bpy.data.objects.new("evl", bpy.data.lights.new("evl", "POINT"))) or link(s.O[-1]) for _ in range(n)]
-    def update(s, L, k=1., big=0.):
+    def __init__(s, n=20): s.O = []; [s.O.append(bpy.data.objects.new("evl", bpy.data.lights.new("evl", "POINT"))) or link(s.O[-1]) for _ in range(2 * n)]; s.G = s.O[n:]; s.O = s.O[:n]; [setattr(o, "visible_diffuse", False) for o in s.G]
+    def update(s, L, k=1., big=0., spec=1.):
+        """spec below 1: the light on surfaces stays, its mirror image in wet asphalt and paint is a twin lamp that much weaker"""
         for i, o in enumerate(s.O):
             o.hide_render = i >= len(L)
-            if i < len(L): p = L[i]; I = max(float(p[3:6].max()), 1e-6); o.location = p[:3]; o.data.color = tuple(p[3:6] / I); o.data.energy = 39.5 * I * .10 * k; o.data.shadow_soft_size = max(float(min(p[6] * .4, 9)), big if p[2] > 60 else 0.)
+            if i < len(L): p = L[i]; I = max(float(p[3:6].max()), 1e-6); o.location = (p[0], p[1], p[2] if spec > .9 else max(p[2], ST.DECK + 2.6)); o.data.color = tuple(p[3:6] / I); o.data.energy = 39.5 * I * .10 * k; o.data.shadow_soft_size = max(float(min(p[6] * .4, 9)), big if p[2] > 60 else 0.)
+            q = s.G[i]; o.visible_glossy = spec > .9; q.hide_render = o.hide_render or spec > .9
+            if not q.hide_render: q.location = o.location + Vector((.11, .07, .31)); q.data.color = o.data.color; q.data.energy = o.data.energy * spec; q.data.shadow_soft_size = o.data.shadow_soft_size
