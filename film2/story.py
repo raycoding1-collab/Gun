@@ -2,7 +2,7 @@
 World: metres, Z up. Sea is +Y, city is -Y, quay edge y=0, pier runs out along x=0. Every camera until the tower looks toward +Y, so left and right never flip."""
 import numpy as np, math
 FPS, W, H = 24, 1920, 804
-SHOTS = [("city", 5), ("pier", 5), ("birds", 4), ("stop", 3.5), ("rise", 8), ("eye", 3), ("shadow", 4), ("blackout", 4), ("ascent", 8), ("unfold", 5), ("gaze", 4), ("face", 4), ("hands", 2.5), ("volley", 3), ("wide", 5), ("run", 3), ("side", 3.5), ("tower", 5), ("dust", 3), ("found", 3.5), ("end", 4)]
+SHOTS = [("city", 5), ("pier", 5), ("birds", 4), ("stop", 3.5), ("rise", 7), ("eye", 3), ("over", 2), ("shadow", 3), ("blackout", 4), ("ascent", 8), ("unfold", 5), ("gaze", 4), ("face", 4), ("hands", 2.5), ("volley", 3), ("wide", 5), ("run", 3), ("side", 3.5), ("tower", 5), ("dust", 3), ("found", 3.5), ("end", 4)]
 T0 = 3.5                                                                    # story time of the first picture; the rise starts at 21 s on this clock whatever the opening does
 NAMES = [n for n, _ in SHOTS]; LEN = {n: int(s * FPS) for n, s in SHOTS}; TOTAL = sum(LEN.values())
 def start(n): return T0 + sum(LEN[m] for m in NAMES[:NAMES.index(n)]) / FPS
@@ -17,7 +17,7 @@ V = lambda *a: np.array(a, float)
 SUN_EL, SUN_AZ = 15.0, 88.0
 def sun_dir(): e, a = math.radians(SUN_EL), math.radians(SUN_AZ); return V(math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))
 DECK, PIER_END, EYE = 3.0, 168.0, 1.52
-CLOCK = dict(eye=27.3, shadow=29.0)                                        # the light leaves his eye, then the whole city: both step back a little so we see the shadow arrive
+CLOCK = dict(rise=22.0, eye=27.3, over=28.6, shadow=30.0)                                        # the light leaves his eye, then the whole city: both step back a little so we see the shadow arrive
 CLOCK["wide"] = start("volley") - .2                          # the first volley again, seen from a kilometre away
 def clock(shot, t): return CLOCK.get(shot, start(shot)) + t
 # ---------------------------------------------------------------- the creature: one continuous performance over film time g
@@ -36,17 +36,17 @@ def slow(t, t1, dur): return t - setoff(t, t1 - dur / 2, dur)                 # 
 def doing(act): return act if isinstance(act, str) else (act[1] if act[2] > .5 else act[0])
 def hold(shot, t):
     """how firmly they hold hands, 0 to 1. In the volley she lets go as she turns and takes his other hand"""
-    if shot in ("stop", "rise", "shadow", "eye", "blackout", "ascent", "unfold", "gaze", "face", "dust"): return 0.
+    if shot in ("stop", "rise", "over", "shadow", "eye", "blackout", "ascent", "unfold", "gaze", "face", "dust"): return 0.
     if shot == "hands": return float(ss(.02, .86, t))                          # apart since the sea drew back; now her hand finds his
     if shot == "volley": return float(1 - ss(.50, .85, t) + ss(1.32, 1.72, t))
     return -float(ss(1.75, 2.75, t)) if shot == "found" else 1.                  # below zero: not hands but an embrace
-def look(shot, t): return lerp(0, 24, ss(1.5, 6, t)) if shot == "rise" else 26 if shot in ("shadow", "eye", "ascent") else 30 * ss(1, 5, t) if shot == "unfold" else 18 if shot == "end" else 0
+def look(shot, t): return lerp(0, 24, ss(1.5, 6, t)) if shot == "rise" else 26 if shot in ("over", "shadow", "eye", "ascent") else 30 * ss(1, 5, t) if shot == "unfold" else 18 if shot == "end" else 0
 def tight(shot, t): return ss(.80, 1.06, t) if shot == "hands" else 1.
 def people(shot, t):
     y0, d = dict(city=(20, 1), pier=(62, 1), birds=(104, 1)).get(shot, (0, 1)); w = 1.15
     if shot in ("city", "pier", "birds"): y = y0 + w * t; return dict(mara=(V(-.42, y, DECK), 0, "walk", t), ilo=(V(.36, y + .15, DECK), 0, "walk", t))
     if shot == "stop": a, b = slow(t, 2.6, .8), slow(t, .9, .7); return dict(mara=(V(-1.0, 152.5 + 1.0 * a, DECK), 0, ("stand", "walk", 1 - ss(2.25, 3.0, t), t, a, 0), t), ilo=(V(.55, 157.0 + .9 * b, DECK), 0, ("stand", "walk", 1 - ss(.60, 1.3, t), t, b, 0), t))
-    if shot in ("rise", "shadow", "eye", "blackout", "ascent"): return dict(mara=(V(-.55, 157.2, DECK), 0, "stand", t), ilo=(V(.55, 157.9, DECK), 0, "stand", t))
+    if shot in ("rise", "over", "shadow", "eye", "blackout", "ascent"): return dict(mara=(V(-.55, 157.2, DECK), 0, "stand", t), ilo=(V(.55, 157.9, DECK), 0, "stand", t))
     if shot in ("unfold", "gaze", "face", "hands"): return dict(mara=(V(-.42, -74, DECK), 0, "stand", t), ilo=(V(.34, -73.8, DECK), 0, "stand", t))
     if shot == "wide": return dict(mara=(V(-.42, -82, DECK), 180, "run", t), ilo=(V(.34, -81.6, DECK), 180, "run", t))
     if shot == "volley": q = lambda d: ("stand", "run", ss(.85 + d, 1.35 + d, t), t, setoff(t, .85 + d, .3), 12 * ss(.85 + d, 1.3 + d, t) * (1 - .75 * ss(1.6 + d, 2.6 + d, t))); return dict(mara=(V(-.42, -74 - 3.3 * setoff(t, .90, .8), DECK), 180 * ss(.50, 1.25, t), q(0), t), ilo=(V(.34, -73.8 - 3.3 * setoff(t, 1.0, .8), DECK), 180 * ss(.62, 1.40, t), q(.1), t))
@@ -61,7 +61,7 @@ def kite(shot, t):
     if shot in ("city", "pier"): return p + V(1.3, 6.5, 6.3) + fl
     if shot == "birds": return p + V(1.3, 6.5, 6.3 - 1.0 * ss(3, 5, t)) + fl * .6
     if shot == "stop": k = ss(.8, 3.4, t); return p + V(1.2, 6.2, lerp(5.3, 1.0, k)) + fl * .4 * (1 - k)
-    if shot in ("rise", "eye", "blackout", "shadow"): return p + V(1.25, 2.3, .72) + .12 * fl
+    if shot in ("rise", "eye", "blackout", "over", "shadow"): return p + V(1.25, 2.3, .72) + .12 * fl
     if shot == "ascent":
         c = where(g); u = ss(.5, 8.3, t); a = math.radians(lerp(-96, -60, u)); r = 152 - 40 * math.sin(math.pi * min(u * 1.05, 1)) ** 2; ring = V(c[0] + r * math.cos(a), c[1] + r * math.sin(a), lerp(8, c[2] + 238, u ** .92)); k = ss(.5, 3.4, t); return (p + V(1.25, 2.3, .9)) * (1 - k) + ring * k + fl * (1 + 1.6 * k)
     if shot == "end": return V(1.9 - .5 * t + .4 * math.sin(t * 2.1), -126.5 - .25 * t, DECK + 5.4 - .95 * t)
@@ -87,7 +87,8 @@ def camera(shot, t):
     if shot == "birds": return V(-7.6, 118, 1.0), V(-1.5, 140, 1.9), 28, 0, 0, 0
     if shot == "stop": return V(.75, lerp(153.2, 155.2, ss(0, 4, t)), DECK + 1.12), V(.45, 175, DECK + 2.0), 45, 0, .25, 0
     if shot == "rise": return V(.05, lerp(153.3, 153.8, u), DECK + .92), V(.05, 760, lerp(78, 122, ss(.5, 7.5, t))), 33, 0, .22, 0
-    if shot == "shadow": return V(lerp(-9, -8, u), lerp(-168, -164, u), lerp(41, 42, u)), V(lerp(1, 4, u), 40, lerp(33, 51, ss(.3, 3.6, t))), 23, lerp(0, 1.2, ss(2.2, 4, t)), .16 + .35 * ss(2.6, 3.6, t), 0      # the first view of the film again: the same roofs, the same street, and now this in front of the sun
+    if shot == "over": return V(lerp(-16, -14, u), lerp(-172, -166, u), lerp(112, 109, u)), V(-20, lerp(118, 62, ss(-.4, 2.3, t)), 0), 29, lerp(-1.2, .8, u), .22, 0      # high in the city, towards the sun: only the shadow, its horns running at us over the bright harbour
+    if shot == "shadow": t = t + 1; u = t / 4; return V(lerp(-9, -8, u), lerp(-168, -164, u), lerp(41, 42, u)), V(lerp(1, 4, u), 40, lerp(33, 51, ss(.3, 3.6, t))), 23, lerp(0, 1.2, ss(2.2, 4, t)), .16 + .35 * ss(2.6, 3.6, t), 0      # the first view of the film again: the same roofs, the same street, and now this in front of the sun
     if shot == "eye": e = i + EYE_ILO; return e + V(.077, .215, -.002), e + V(.004, 0, -.0075), 120, 0, .035, 0
     if shot == "blackout": return V(-10, 186, 4.6), V(6, -60, 34), 30, 0, 0, 0
     if shot == "ascent":

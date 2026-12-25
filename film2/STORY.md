@@ -10,8 +10,9 @@ Original story and characters. 90 seconds, 24 fps, 2.39:1.
 | 0:10.0 | Gulls leave all at once; water slides back from the pier | Low, locked off | Something is wrong | Gulls stop. Sound thins out |
 | 0:14.0 | Ilo stops. The kite string goes slack | Slow push to his back | He sees it first | One low note, barely there |
 | 0:17.5 | Horns, then a skull, lift in front of the sun | Long lens, from behind their heads | It rises, slowly | Deep groan, water pouring |
-| 0:25.5 | Darkness crosses Ilo's eye; the shape reflected in it | Extreme close-up | Awe turns to fear | His breath only |
-| 0:28.5 | The first view of the film again, the same roofs and street. Now the thing stands in front of the sun; its shadow comes over the pier, up the street and over us. Windows light up as the day goes out | From the rooftops, drifting, tilting up as it grows | Day becomes night, and we see how big it is | Wind drop, sub-bass swell |
+| 0:24.5 | Darkness crosses Ilo's eye; the shape reflected in it | Extreme close-up | Awe turns to fear | His breath only |
+| 0:27.5 | Only its shadow: horns, guns and folded wings run over the shining harbour, under the boats, onto the quay and the crossing | From high in the city, looking down towards the sun | It is bigger than the harbour | Low breath of the thing, wind |
+| 0:29.5 | The first view of the film again, the same roofs and street. Now the thing stands in front of the sun; its shadow comes over the pier, up the street and over us. Windows light up as the day goes out | From the rooftops, drifting, tilting up as it grows | Day becomes night, and we see how big it is | Wind drop, sub-bass swell |
 | 0:32.5 | Streetlights flicker on, then whole districts go black. The lamp above the two of them is the last light left. It stutters and dies | Wide, locked | No help is coming | Relays, transformer thumps, dying hum |
 | 0:36.5 | The wind tears the kite from Ilo's hand; we fly up with it, past chest, shoulders, skull | Rising with the kite, one take | How big it really is | Wind climbing, then nothing |
 | 0:44.5 | From street level it hangs over the towers; wings unfold beyond the frame | Tilt up from a crowd | It is too big to see at once | Metal unlocking, slow, huge |

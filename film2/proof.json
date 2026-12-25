@@ -2,7 +2,7 @@
 [
 "A1.1",
 true,
-"the rise runs 27 s across 5 shots (rise, shadow, eye, blackout, ascent), all at story speed"
+"the rise runs 27 s across 6 shots (rise, eye, over, shadow, blackout, ascent), all at story speed"
 ],
 [
 "A1.3",
@@ -57,12 +57,12 @@ true,
 [
 "B2.1",
 true,
-"90.0 s, 21 shots, 2160 pictures"
+"90.0 s, 22 shots, 2160 pictures"
 ],
 [
 "B2.6",
 true,
-"mean shot: calm 5.1 s, attack 3.9 s, loss 3.8 s (loss slower than run and side: True)"
+"mean shot: calm 4.9 s, attack 3.9 s, loss 3.8 s (loss slower than run and side: True)"
 ],
 [
 "B1.2",
@@ -82,16 +82,16 @@ true,
 [
 "A10.7",
 true,
-"true peak -1.52 dB, no clipped samples"
+"true peak -1.53 dB, no clipped samples"
 ],
 [
 "A3.5",
 true,
-"wind and body: level -22 -22 -21 -20 -18 dB, brightness 1929 1169 4423 2972 3956 Hz, then -25 dB at the top"
+"wind and body: level -22 -22 -21 -20 -18 dB, brightness 1936 1144 4424 2972 3956 Hz, then -25 dB at the top"
 ],
 [
 "mix",
 true,
-"loudest half second before the attack -13.6 dB, in it -10.7 dB"
+"loudest half second before the attack -14.0 dB, in it -10.7 dB"
 ]
 ]

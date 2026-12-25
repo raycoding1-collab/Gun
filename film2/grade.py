@@ -5,7 +5,7 @@ BURN = [0.]                                                                 # sh
 def shoulder(x, k=.62, s=.50):
     """film's long shoulder: above k, every doubling of light adds the same small step, so glare and fire keep their shape"""
     m = np.maximum(x.max(-1, keepdims=True), 1e-6); return x * np.where(m > k, (k + s * np.log1p(np.maximum(m - k, 0) / s)) / m, 1)
-FOCUS = dict(gaze=(520, 0), face=("face", 2.4), wide=(900, 0), city=(120, 0), pier=("pair", 2.8), birds=(30, 5.6), stop=("ilo", 2.8), rise=("pair", 5.6), shadow=(200, 0), eye=(.2166, 22), blackout=(120, 0), ascent=(60, 0), unfold=(6, 5.6), hands=(.57, 3.2), volley=(6, 4), run=("pair", 4), side=("pair", 4), tower=(6, 5.6), dust=("ilo", 2.8), found=("ilo", 2.8), end=("pair", 5.6))
+FOCUS = dict(gaze=(520, 0), face=("face", 2.4), wide=(900, 0), city=(120, 0), pier=("pair", 2.8), birds=(30, 5.6), stop=("ilo", 2.8), rise=("pair", 5.6), over=(200, 0), shadow=(200, 0), eye=(.2166, 22), blackout=(120, 0), ascent=(60, 0), unfold=(6, 5.6), hands=(.57, 3.2), volley=(6, 4), run=("pair", 4), side=("pair", 4), tower=(6, 5.6), dust=("ilo", 2.8), found=("ilo", 2.8), end=("pair", 5.6))
 def focus(shot, t):
     """distance the focus puller would set: on the actors where the shot is about them"""
     d, N = FOCUS[shot]
@@ -77,7 +77,7 @@ def sunglare(img, z, L, K):
     return img + sum((g * k * f) * cv2.GaussianBlur(a, (0, 0), s * K)[..., None] * (c * (1 - b) + b * np.array([1., .9, .78], "f4")) for s, g, b in ((7, 30., .9), (18, 40., .8), (48, 62., .45), (130, 105., .2), (380, 230., .05))) * K ** 2
 def plainsea(img, z, shot, t):
     """open water by day mirrors sky and sun, both nearly one colour. Faint green and pink patches there are noise in the renderer's colour, not light: keep every wave, smooth only the tint"""
-    if shot not in ("city", "pier", "birds", "stop", "rise", "shadow"): return img
+    if shot not in ("city", "pier", "birds", "stop", "rise", "over", "shadow"): return img
     h, w = z.shape; p, r, u, f, le = ST.basis(shot, t); Y = 1 - (np.arange(h) + .5) / h * 2; X = (np.arange(w) + .5) / w * 2 - 1; tx = 18 / le; d = f[2] + (X * tx)[None] * r[2] + (Y * tx * h / w)[:, None] * u[2]; m = ((np.abs(p[2] + z * d + 1.6) < 2.8) & (z < 2.9e4)).astype("f4")
     if m.mean() < .002: return img
     y = (img @ np.array([.2126, .7152, .0722], "f4"))[..., None]; g = np.minimum(y, 4); K = w / 2560; b = lambda a, s: cv2.GaussianBlur(a, (0, 0), s); c = b(img / np.maximum(y, 1e-4) * g * m[..., None], 34 * K) / np.maximum(b(g[..., 0] * m, 34 * K), 1e-4)[..., None]; k = b(m, 1.2)[..., None] * m[..., None]; return img * (1 - k) + c * y * k

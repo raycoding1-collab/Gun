@@ -127,3 +127,12 @@ Every attempt, pass or fail.
 - Sound re-timed: breath tied to the eye shot (-37 dB), swell to -14 dB as the sun is put out. 19 of 19 measured items pass.
 - The stare: gap in the skull closed with dried jaw muscle; rim light on edges no longer breaks into dots.
 - FAIL then fixed: the spray at its waist was a flat blue slab with a straight dark edge. Light now scatters through the mist into its own shadow, its fill light comes from the warm haze around it, and the plumes differ in thickness. Checked in rise 5.0 / 7.8, shadow 1.0 / 2.6 / 3.5 and city 2.0: PASS.
+
+## New shot: only its shadow (2 s, between his eye and the rooftops)
+Needed for A12.3: horns readable on the sea and the streets. Four tries.
+- Straight down: FAIL. The sun is 15 degrees up, so horns stretch into stripes.
+- From the pier back at the waterfront: FAIL. Vague patches, and front light makes the city look artificial.
+- High in the city towards the sun: right idea, but too dark and the glitter too narrow. The water was far too smooth for that height: wind at 5 m/s means a roughness near 0.4 (Cox-Munk), it had 0.1.
+- Kept: roughness .27-.37, more fine waves, exposure up. Horns, guns and folded wings run over the harbour, under the boats, onto the quay and the crossing. Stills .05 / .7 / 1.3 / 1.95: PASS for A12.3 and A12.4; motion still to be checked at full rate.
+- The rise is 1 s shorter (it now opens as the horn tips break the water) and the rooftop shot 1 s shorter. 22 shots, 90 s. Frame numbers up to 419 and from 780 on are unchanged.
+- Sound re-timed: 19 of 19 measured items pass.
