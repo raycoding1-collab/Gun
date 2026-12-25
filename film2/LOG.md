@@ -141,3 +141,7 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - No gaps. Worst second 0.5 flashes, none over 3. Pure white 0.00 %. Pure black at most 0.46 % on average per shot (8 % only in the instant before the first gun fires).
 - At 100 %: faces, skull, guns, fire, wet street: PASS.
 - FAIL then fixed: in the close-up her fingers hung apart like claws. His hand sat too low in hers, so two fingers slid off its edge. 20 palm positions solved on the real meshes; the best closes all four side by side. Checked at .5 / .8 / .95 / 1.1 / 1.6 s and in the run: PASS as stills. Hands, volley, run and side must be rendered again with the new grip.
+
+## Full-size stills with the current code (gate C2)
+- pier 2.5, birds 2.0, stop 3.0, blackout 2.0, ascent 3.5, unfold 3.5, gaze 2.5, face 2.0, tower 3.5, dust 2.0, found 2.6, end 2.0, each 2560x1072: looked at one by one, no fault found. Pure white at most 0.89 % (stop, the sun's path on the sea), pure black at most 1.02 % (face).
+- Still to review at this size: rise, eye, over, shadow (run c5), city, wide.
