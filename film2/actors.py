@@ -4,7 +4,8 @@ import people as PP, wardrobe as WD, hands as HD
 B = PP.BONES
 HT = -36.                                                                     # how far she turns her cheek to him
 SP = 21.                                                                     # how far she folds over him
-GRIP = (.046, .002)                                                         # where his palm sits against hers: up, sideways
+HF = dict(mara=(-.96, .24), ilo=(-.06, -.99))                              # which way each hand's fingers point: (up, toward him)
+GRIP = (.034, -.010)                                                         # where his palm sits against hers: up, sideways
 def orth(M): U, _, Vt = np.linalg.svd(M); return U @ Vt
 def rz(a): c, s = math.cos(a), math.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
 class Cycle:
@@ -57,6 +58,8 @@ class Cast:
         s.h = {w: {d: HD.Hand(*s.g[w]["skin"][:2], s.b[w].J, d) for d in ("Left", "Right")} for w in s.b}; s.pose = {}; s.fist = {}
         for w in s.h:
             for h in s.h[w].values(): q = h.v[h.ids]; a = (q - h.w) @ h.fwd; k = .54 if w == "mara" else .40; m = (a > .20 * h.L) & (a < .36 * h.L); c = q[m].mean(0); h.hp = np.percentile((q[m] - c) @ h.palm, 80); h.pc = c + h.fwd * (k - .28) * h.L; h.rest = np.stack([h.fwd, np.cross(h.palm, h.fwd), h.palm], 1)
+        s.mark = {}
+        for w in s.h: s.g[w]["skin"], s.mark[w] = HD.nails(s.g[w]["skin"], list(s.h[w].values()))
     def lay(s, who, W, J, side, fwd, palm, c, thick=0.):
         """put a hand: finger direction, palm direction and the point its palm touches (all body-local); half the wrist twist goes to the forearm"""
         h = s.h[who][side]; f = fwd / np.linalg.norm(fwd); p = palm - f * (palm @ f); p /= np.linalg.norm(p); Q = np.stack([f, np.cross(p, f), p], 1) @ h.rest.T; w = c - p * (h.hp + thick) - Q @ (h.pc - h.w); reach(s.b[who], W, J, side, w); e = w - J[side + "Hand"]; A = W[side + "ForeArm"]; ax = J[side + "Hand"] - J[side + "ForeArm"]; ax /= np.linalg.norm(ax); D = Q @ A.T; tw = 2 * math.atan2(np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]]) @ ax, 1 + np.trace(D)); W[side + "ForeArm"] = HD.rodr(ax, np.array([.5 * tw]))[0] @ A; W[side + "Hand"] = Q; return e
@@ -84,7 +87,7 @@ class Cast:
             sh = {w: out[w][2] @ out[w][1][side[w] + "Arm"] + out[w][3] for w in out}; a, c = sh["mara"], sh["ilo"]; mid = np.array([(a[0] * .40 + c[0] * .60), (a[1] + c[1]) / 2, min(a[2] - .60, c[2] - .12)]); Rm = out["mara"][2]; F = Rm @ np.array([0, -1., 0]); E = np.array([c[0] - a[0], c[1] - a[1], 0]); E -= F * (E @ F); E /= np.linalg.norm(E); U = np.array([0, 0, 1.]); n = F * .95 - E * .30; n /= np.linalg.norm(n); sep = .002 + .030 * (1 - tight); base = {w: ({k: v.copy() for k, v in out[w][0].items()}, {k: v.copy() for k, v in out[w][1].items()}) for w in out}
             for it in range(9):
                 miss = []
-                for who, fw, pm in (("mara", -U * .93 + E * .36, -n), ("ilo", -E * .80 + U * .58, n)): R, p = out[who][2:]; W, J = ({k: v.copy() for k, v in q.items()} for q in base[who]); out[who][0], out[who][1] = W, J; miss.append(R @ s.lay(who, W, J, side[who], R.T @ fw, R.T @ pm, R.T @ (mid + (U * GRIP[0] + E * GRIP[1] if who == "ilo" else 0) - p), sep))
+                for who, fw, pm in (("mara", U * HF["mara"][0] + E * HF["mara"][1], -n), ("ilo", U * HF["ilo"][0] + E * HF["ilo"][1], n)): R, p = out[who][2:]; W, J = ({k: v.copy() for k, v in q.items()} for q in base[who]); out[who][0], out[who][1] = W, J; miss.append(R @ s.lay(who, W, J, side[who], R.T @ fw, R.T @ pm, R.T @ (mid + (U * GRIP[0] + E * GRIP[1] if who == "ilo" else 0) - p), sep))
                 gap = max(map(np.linalg.norm, miss)); s.mid = mid; s.miss = [round(1000 * float(np.linalg.norm(m)), 1) for m in miss]
                 if gap < .0005: break
                 mid = mid - (miss[0] + miss[1]) * .9

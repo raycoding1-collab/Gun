@@ -45,12 +45,34 @@ class Hand:
             if len(a) > 3: c = q["b"]; R = rodr(s.palm, np.radians(a[3]) * st(-.15, .15, x)); Y = np.einsum("nij,nj->ni", R, Y - c) + c
             X = X + (Y - X) * own[:, None]
         o[s.ids] = X; return o
+def nails(g, hs):
+    """a real plate on every finger tip, laid on the skin and sunk at its root and sides. Adds it to the skin mesh and tells the hand how it bends. Returns per-point marks: how far along its finger, how much it belongs to one, and where on a nail it is"""
+    from mathutils.bvhtree import BVHTree; from mathutils import Vector
+    v, f, w, pin = g; n0 = len(v); V, F, W_ = [], [], []; along, mine, plate = np.full(n0, -1.), np.zeros(n0), np.full(n0, -9.); T = BVHTree.FromPolygons(np.asarray(v, float).tolist(), [list(map(int, q)) for q in f]); nu, nv = 11, 9; n = n0
+    for h in hs:
+        ids0 = h.ids.copy()
+        for k, q in enumerate(h.dig): x, own = h.W[k]; m = own > .99; along[ids0[m]] = x[m]; mine[ids0[m]] = 1.
+        for k, q in enumerate(h.dig):
+            d, L = q["d"], q["L"]; flex = h.palm if k else h.across * .75 + h.palm * .65; up = -(flex - d * (flex @ d)); up /= np.linalg.norm(up); sd = np.cross(d, up); x, own = h.W[k]; own = own[:len(ids0)] > .99; xs = x[:len(ids0)][own]; P = h.v[ids0[own]] - q["b"]; x0, x1 = (.835, .972) if k else (.815, .965); X, Z = np.meshgrid(np.linspace(-1, 1, nu), np.linspace(-1, 1, nv), indexing="ij"); u, s_ = X.ravel(), Z.ravel(); xx = (x0 + x1) / 2 + (x1 - x0) / 2 * u * (1 - .16 * s_ ** 2 * (u > 0) - .10 * s_ ** 2 * (u < 0)); c = np.array([np.average(P[abs(xs - a) < .05] @ sd) if (abs(xs - a) < .05).any() else 0. for a in xx]); c = np.full_like(c, np.median(c)); half = np.percentile(abs(P[(xs > x0) & (xs < x1)] @ sd - np.median(c)), 92) * .80; o = q["b"] + np.outer(xx * L, d) + np.outer(c + s_ * half * (1 - .10 * (u < -.6)), sd); hit = np.empty((len(o), 3)); ok = np.ones(len(o), bool)
+            for i, a in enumerate(o):
+                r = T.ray_cast(Vector(a + up * .04), Vector(-up), .08)
+                if r[0] is None: ok[i] = False
+                else: hit[i] = r[0]
+            if not ok.all(): j = np.array([np.argmin(np.linalg.norm(o[ok] - a, axis=1)) for a in o[~ok]]); hit[~ok] = o[~ok] + up * ((hit[ok][j] - o[ok][j]) @ up)[:, None]
+            hs_ = L / .097; H = (hit - o) @ up; cv = H.reshape(nu, nv); mid = cv[:, nv // 2][:, None]; H = (.55 * cv + .45 * (mid - .9 * half * (1 - np.sqrt(np.clip(1 - (.62 * Z) ** 2, 0, 1))))).ravel(); rim = np.maximum(np.abs(s_) ** 6, np.clip(-u, 0, 1) ** 8); lift = np.where(u > .6, .00055 + .0005 * np.clip((u - .6) / .4, 0, 1), .00050) - .0011 * rim * (u < .7); pts = o + up * (H + lift * hs_)[:, None]; a = len(ids0) and int(ids0[own][np.argmin(abs(xs - (x0 + x1) / 2))]); V.append(pts); W_.append(np.repeat(np.asarray(w)[a][None], len(pts), 0)); F += [(n + i * nv + j, n + i * nv + j + 1, n + (i + 1) * nv + j + 1, n + (i + 1) * nv + j) for i in range(nu - 1) for j in range(nv - 1)]
+            if np.cross(pts[1] - pts[0], pts[nv] - pts[0]) @ up < 0: F[-(nu - 1) * (nv - 1):] = [q_[::-1] for q_ in F[-(nu - 1) * (nv - 1):]]
+            m = len(pts); new = np.arange(n, n + m); h.ids = np.concatenate([h.ids, new]); xv = np.full(m, (x0 + x1) / 2)
+            for j in range(5): e = h.W[j]; h.W[j] = (np.concatenate([e[0], xv if j == k else np.zeros(m) - 1]), np.concatenate([e[1], np.full(m, 1. if j == k else 0.)]))
+            along = np.concatenate([along, xv]); mine = np.concatenate([mine, np.ones(m)]); plate = np.concatenate([plate, u]); n += m
+    nv_ = np.concatenate([v] + V).astype(np.asarray(v).dtype); nw = np.concatenate([w] + W_).astype(np.asarray(w).dtype)
+    for h in hs: h.v = nv_
+    g_ = (nv_, [tuple(map(int, q)) for q in f] + F, nw, None if pin is None else np.concatenate([pin, np.zeros(n - n0, np.asarray(pin).dtype)])); return g_, dict(along=along, mine=mine, plate=plate)
 RELAX = dict(thumb=(12, 12, 10), index=(14, 18, 10), middle=(18, 22, 12), ring=(22, 26, 14), little=(26, 28, 14))
 OPEN = dict(thumb=(0, 4, 4), index=(4, 8, 4), middle=(6, 9, 4), ring=(9, 12, 6), little=(12, 14, 8))
-WRAP = dict(thumb=(20, 34, 30), index=(26, 104, 70), middle=(26, 104, 70), ring=(28, 100, 66), little=(34, 92, 60))
-CLING = dict(thumb=(10, 22, 18), index=(50, 46, 24), middle=(54, 48, 26), ring=(56, 50, 26), little=(58, 50, 26))
+WRAP = dict(thumb=(12, 63, 60, -14), index=(16, 60, 50, -10), middle=(30, 44, 43, -4), ring=(36, 15, 18, 0), little=(28, 12, 0, -7))      # solved on the two meshes: fingertips land on the back of his hand
+CLING = dict(thumb=(-10, 1, 6, 8), index=(22, 20, 10, -5), middle=(34, 30, 22, -1), ring=(24, 22, 18, 4), little=(14, 22, 14, 10))
 FIST = dict(thumb=(40, 40, 30), index=(70, 85, 45), middle=(74, 88, 48), ring=(76, 88, 48), little=(76, 86, 48))
-def mixp(a, b, u): return {k: tuple(x * (1 - u) + y * u for x, y in zip(a[k], b[k])) for k in a}
+def mixp(a, b, u): q = lambda p: tuple(p) + (0.,) * (4 - len(p)); return {k: tuple(x * (1 - u) + y * u for x, y in zip(q(a[k]), q(b[k]))) for k in a}
 if __name__ == "__main__":
     import sys, actors as AC; c = AC.Cast(sys.argv[1])
     for who in ("mara", "ilo"):

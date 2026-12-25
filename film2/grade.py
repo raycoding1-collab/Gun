@@ -12,13 +12,28 @@ def focus(shot, t):
     if isinstance(d, str): p, r, u, f, _ = ST.basis(shot, t); P = ST.people(shot, t); D_ = {k: float((P[k][0] + np.array([0, 0, 1.0]) - p) @ f) for k in ("mara", "ilo")}; d = float((P["mara"][0] + np.array([0, .10, 1.56]) - p) @ f) if d == "face" else max(.6, D_[d] if d in D_ else .5 * (D_["mara"] + D_["ilo"]))
     return d, N
 def dof(img, z, shot, lens, t=0.):
+    """what is behind the focus never picks up the sharp thing in front of it, and what is nearer than the focus spreads softly over what is behind it"""
     d, N = focus(shot, t)
     if not N: return img
-    h, w = z.shape; zz = np.maximum(z, .05); coc = (lens / N) * (lens / 1000) / max(d - lens / 1000, .05) * np.abs(zz - d) / zz * w / 36 * .5; coc = np.clip(coc, 0, w * .012); out = img.copy(); L = np.array([0, .7, 1.4, 2.4, 3.8, 5.8, 8.6, 12.5, 18, 26]); L = L[L < coc.max() * 1.3 + 1]; coc = cv2.GaussianBlur(np.maximum(coc, 0).astype("f4"), (0, 0), 1.2); hot = np.minimum(img, 160); lay = [hot]
-    for r in L[1:]: k = int(math.ceil(r)); y, x = np.mgrid[-k:k + 1, -k:k + 1]; m = np.clip(r + .5 - np.hypot(x, y), 0, 1).astype("f4"); lay.append(cv2.filter2D(hot, -1, m / m.sum(), borderType=cv2.BORDER_REPLICATE))
-    out = np.zeros_like(img); 
-    for i in range(len(L)): lo = L[i - 1] if i else -1; hi = L[i + 1] if i + 1 < len(L) else 1e9; wt = np.clip(np.minimum((coc - lo) / max(L[i] - lo, 1e-3), (hi - coc) / max(hi - L[i], 1e-3)), 0, 1) if i + 1 < len(L) else np.clip((coc - lo) / max(L[i] - lo, 1e-3), 0, 1); out += lay[i] * wt[..., None]
-    return out
+    h, w = z.shape; zz = np.maximum(z, .05); sg = np.sign(zz - d); coc = (lens / N) * (lens / 1000) / max(d - lens / 1000, .05) * np.abs(zz - d) / zz * w / 36 * .5; coc = np.clip(coc, 0, w * .012).astype("f4"); RR = np.array([0, .7, 1.4, 2.4, 3.8, 5.8, 8.6, 12.5, 18, 26]); hot = np.minimum(img, 160); near = (sg < 0) & (coc > 1.2)
+    def stack(c, W):
+        """W = whose light may spread. Each radius is a blur of only the light allowed into it"""
+        L = RR[RR < c.max() * 1.3 + 1]; out, cov = np.zeros_like(img), np.zeros((h, w), "f4")
+        for i, r in enumerate(L):
+            lo = L[i - 1] if i else -1; hi = L[i + 1] if i + 1 < len(L) else 1e9; wt = np.clip((c - lo) / max(L[i] - lo, 1e-3), 0, 1); wt = np.minimum(wt, np.clip((hi - c) / max(hi - L[i], 1e-3), 0, 1)) if i + 1 < len(L) else wt
+            if i == 0: out += hot * wt[..., None]; continue
+            k = int(math.ceil(r)); y, x = np.mgrid[-k:k + 1, -k:k + 1]; m = np.clip(r + .5 - np.hypot(x, y), 0, 1).astype("f4"); m /= m.sum(); a = (W * np.clip(c / (.62 * r), .0, 1) ** 2 + 1e-5).astype("f4"); n = cv2.filter2D(a, -1, m, borderType=cv2.BORDER_REPLICATE); out += cv2.filter2D(hot * a[..., None], -1, m, borderType=cv2.BORDER_REPLICATE) / n[..., None] * wt[..., None]
+        return out
+    far_c = np.where(near, 0, coc); far = stack(far_c, (~near).astype("f4"))
+    if near.mean() < 2e-5: return far
+    out = far; K = np.where(near, coc, 0); al, cl = np.zeros((h, w), "f4"), np.zeros_like(img)                       # near things: spread the thing and its outline together, then lay it over
+    L = RR[(RR > 0) & (RR < K.max() * 1.3 + 1)]
+    for i, r in enumerate(L):
+        lo = L[i - 1] if i else 0; hi = L[i + 1] if i + 1 < len(L) else 1e9; wt = np.clip((K - lo) / max(r - lo, 1e-3), 0, 1); wt = (np.minimum(wt, np.clip((hi - K) / max(hi - r, 1e-3), 0, 1)) if i + 1 < len(L) else wt).astype("f4") * near; k = int(math.ceil(r)); y, x = np.mgrid[-k:k + 1, -k:k + 1]; m = np.clip(r + .5 - np.hypot(x, y), 0, 1).astype("f4"); m /= m.sum(); al += cv2.filter2D(wt, -1, m, borderType=cv2.BORDER_REPLICATE); cl += cv2.filter2D(hot * wt[..., None], -1, m, borderType=cv2.BORDER_REPLICATE)
+    nz = near.astype("u1"); bg = far
+    if al.max() > 0:                                                          # behind a near thing's soft edge we need what it hides: borrow the nearest far colour
+        m0 = (~near).astype("f4"); s_ = max(float(K.max()), 1.) * .8; den = cv2.GaussianBlur(m0, (0, 0), s_); fill = cv2.GaussianBlur(far * m0[..., None], (0, 0), s_) / np.maximum(den, 1e-3)[..., None]; bg = np.where(near[..., None], fill, far)
+    a = np.clip(al, 0, 1)[..., None]; return cl / np.maximum(al, 1e-4)[..., None] * a + bg * (1 - a)
 _L = ct.CDLL(os.environ.get("VOL2_SO", os.path.dirname(os.path.abspath(__file__)) + "/vol2.so")); fp = lambda x: x.ctypes.data_as(ct.c_void_p)
 def clean(vel, z):
     """a pixel on a silhouette holds one thing's distance and a mix of two things' speeds. Give it the speed of its nearest whole neighbours at the same distance"""

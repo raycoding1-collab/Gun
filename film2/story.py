@@ -78,8 +78,8 @@ def flash(g):
 # ---------------------------------------------------------------- camera: position, target, lens, roll, handheld amount, step rate
 def acting(t):
     """Mara's face over four seconds: awe, then fear, then her eyes find Ilo and she decides"""
-    k = lambda *p: float(np.interp(t, p[::2], p[1::2])); e = lambda a, b: float(ss(a, b, t)); dn = e(2.16, 2.34); bl = max(0, 1 - abs(t - 2.14) / .085); br = math.sin(6.283 * (t * .62 + .1)); s1 = 1.6 * (e(.70, .74) - e(1.32, 1.36)); fear = .45 + .55 * e(.5, 1.5) - .45 * e(2.6, 3.4)
-    return dict(dart=(-(2.0 + s1) * (1 - dn) - 13 * dn - 1.2 * e(3.0, 3.05), 15 * (1 - dn) - 21 * dn + .8 * e(1.02, 1.06)), pupil=.36 + .08 * e(.2, 1.4), tilt=(9 + 1.6 * e(.2, 1.4) - 15 * e(2.22, 2.95), -5.5 * e(2.2, 2.9)), ex=dict(jaw=1.2 + 2.1 * e(.35, 1.3) + .5 * br * (1 - e(2.6, 3.2)) - 1.9 * e(2.7, 3.4), wide=5 + 5 * e(.3, 1.2) - 30 * bl - 15 * dn, lowlid=2.5 * e(.6, 1.5) + 2.5 * e(2.9, 3.5), fear=fear, knit=.25 * e(.8, 1.6) + .75 * e(2.7, 3.4), stretch=.35 * e(.4, 1.4) + .25 * e(2.8, 3.4)), rise=.0035 * br)
+    k = lambda *p: float(np.interp(t, p[::2], p[1::2])); e = lambda a, b: float(ss(a, b, t)); dn = e(2.16, 2.34); bl = max(0, 1 - abs(t - 2.14) / .085); br = math.sin(6.283 * (t * .62 + .1)); s1 = 1.6 * (e(.70, .74) - e(1.32, 1.36)); fear = .45 + .55 * e(.5, 1.5) - .22 * e(2.6, 3.4)
+    return dict(dart=(-(2.0 + s1) * (1 - dn) - 12 * dn - 1.2 * e(3.0, 3.05), 15 * (1 - dn) - 15.5 * dn + .8 * e(1.02, 1.06)), pupil=.36 + .08 * e(.2, 1.4), tilt=(9 + 1.6 * e(.2, 1.4) - 15 * e(2.22, 2.95), -5.5 * e(2.2, 2.9)), ex=dict(jaw=1.2 + 2.1 * e(.35, 1.3) + .5 * br * (1 - e(2.6, 3.2)) - 1.9 * e(2.7, 3.4), wide=5 + 5 * e(.3, 1.2) - 30 * bl - 5.5 * dn, lowlid=2.5 * e(.6, 1.5) + 2.5 * e(2.9, 3.5), fear=fear, knit=.25 * e(.8, 1.6) + .40 * e(2.7, 3.4), stretch=.35 * e(.4, 1.4) + .25 * e(2.8, 3.4)), rise=.0035 * br)
 def camera(shot, t):
     u = t / (LEN[shot] / FPS); g = clock(shot, t); P = people(shot, t); m, i = P["mara"][0], P["ilo"][0]; c = where(g)
     if shot == "city": return V(lerp(-13, -9, u), lerp(-168, -158, u), lerp(47, 44, u)), V(lerp(3, 1, u), 40, lerp(24, 25, u)), 27, 0, .10, 0
@@ -96,7 +96,7 @@ def camera(shot, t):
     if shot == "unfold": return V(1.3, -79.5, DECK + 1.35), V(c[0] * .6, c[1], lerp(14, 372, ss(.5, 4.7, t))), 24, 0, .3, 0
     if shot == "hands": h = HAND + V(-.02, -73.9, DECK); return h + V(.055, lerp(-.56, -.43, ss(-.2, 1.7, t)), -.215), h + V(.035, 1.0, lerp(.40, .60, ss(.1, 1.0, t))), 32, 0, .22, 0
     if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 106 - 12 * e), 37, 0, .35, 0
-    if shot == "face": e = ss(-.5, 4.5, t); return m + V(.36 - .12 * e, lerp(1.36, 1.16, e), 1.49), m + V(.015, .10, 1.515), 85, 0, .30, 0
+    if shot == "face": e = ss(-.5, 4.5, t); return m + V(.36 - .12 * e, lerp(1.36, 1.16, e), 1.505), m + V(.015, .10, 1.537), 85, 0, .30, 0
     if shot == "wide": e = ss(-1, 7, t); return V(lerp(930, 900, e), lerp(424, 398, e), 12 + 3 * e), V(-13, lerp(52, 40, e), 262), 16.5, 0, .25, 0
     if shot == "volley": k = ss(.28, .86, t); y = m[1] * .55 + i[1] * .45; a = V(1.0, -78.6 + .7 * ss(.05, .5, t), DECK + 1.1); b = V(.62 - .25 * ss(1, 3, t), y - 3.75, DECK + 1.02 + .10 * math.sin(t * 5.2)); d = b * k + a * (1 - k); return d, V(lerp(4, -.10, k), lerp(60, y, k ** 1.6), DECK + lerp(92, 1.58 + .05 * math.sin(t * 3.1), k ** .55)), lerp(18, 27, k), -2.5 * k, 1.0 + 3.0 * math.exp(-max(t - .04, 0) * 2.5) * (t > .04), 0
     if shot == "run":                                                          # low in front of them; the operator tips up, sees it, cannot hold it, and comes back to them

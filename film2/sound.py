@@ -87,6 +87,7 @@ hitw = WD + 3.32; bed(far_, loop(1190, 7, a=60, b=100, hi=900), env((0, 0), (WD,
 for i, s_, g_, lo_, hi_ in ((1686, .34, 2.1, None, 120), (1562, .42, 1.7, None, None), (1703, .36, 1.5, None, 2600), (1693, .8, 1.1, 300, None), (2777, .38, 1.2, None, 1800)): far_.put(rec(i, 0, 3, s_, lo=lo_, hi=hi_, fi=.001, fo=1.6), hitw, g_, 0, .5, .5)
 far_.put(rec(1190, 95, 99, 1.1, lo=700, fi=.02, fo=1.6), hitw + .05, .55, 0, .3, .8)
 for i in range(26): t = hitw + .30 + 2.6 * (i / 26); far_.put(rec((1687, 1703, 1562, 1701, 2782, 1278)[i % 6], 0, 2.4, r.uniform(.38, .62), hi=float(r.uniform(700, 1700)), fi=.002, fo=1.0), t, r.uniform(.30, .62), float(r.uniform(-.8, .3)), .7)
+for t_, i_, s_, g_ in ((4.02, 1703, .50, .80), (4.30, 1562, .44, .95), (4.52, 1686, .40, 1.15), (4.74, 1703, .38, 1.30)): far_.put(rec(i_, 0, 3, s_, hi=3400, fi=.001, fo=1.6), WD + t_, g_, -.35, .4, .5)     # the second wave arrives, each one nearer
 # ---- near-silence: cloth, a breath, 162 guns settling
 near.put(rec(2653, 1.6, 2.2, 1.7, lo=700, fo=.3), AT["hands"] + .55, .020, .1, 0); near.put(rec(2237, 0, 1.2, 1.05, lo=250, fo=.4), AT["hands"] + 1.0, .016, .1, 0); beast.put(rec(2858, 0, .5, .8, hi=3000), AT["hands"] + .35, .012, 0, .3)
 # ---- the attack. rounds outrun their own sound: impact first, then the guns

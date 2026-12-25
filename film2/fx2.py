@@ -29,7 +29,7 @@ def compute_(shot, t):
         F = TL.feathers(s); B = np.array([f[0] for f in F]) + o; Dn = np.array([f[1] for f in F]); Ln = np.array([f[2] for f in F]); wet = max(1 - max(c - 27, 0) / 16, .06); n = 460; k = np.arange(n); f = (h01(k, 13) * len(F)).astype(int); along = h01(k, 14) ** .6; q0 = o + EMIT[(h01(k, 13) * len(EMIT)).astype(int)] if EMIT is not None else B[f] + Dn[f] * (Ln[f] * along)[:, None] + np.stack([h01(k, 15) - .5, h01(k, 16) - .5, 0 * k], -1) * 5; hv = h01(k, 17) ** 3
         for j in range(17):                                                  # one falling sheet, cut into pieces that stretch, thin and tear
             a = j * .23 + .23 * np.modf(c / .23 + h01(k, 18))[0]; b = a + .20; z = lambda q: q0[:, 2] + (ST.RISE * .6) * 0 - .5 * GR * q * q / (1 + q * .22); p0, p1 = q0.copy(), q0.copy(); dx = (h01(k * 31 + np.floor(c / .23 + h01(k, 18)).astype(int) - j, 19) - .5); p0[:, 2], p1[:, 2] = z(a), z(b); p0[:, 0] += dx * a * 1.2; p1[:, 0] += dx * b * 1.2; tear = h01(k * 17 + np.floor(c / .23 + h01(k, 18)).astype(int) - j, 20) < (.95 - .10 * a) * wet * (.35 + .9 * hv); ok = tear & (p1[:, 2] > 0) & (q0[:, 2] > 3)
-            if ok.any(): br = (.20 + 1.1 * hv[ok]) * (1 - a[ok] / 4.4); col = (sky * .30 + sky.mean() * .45 + sunl * .12) * .85; A.streak(p0[ok], p1[ok], (.16 + .55 * hv[ok]) * (1 + .5 * a[ok]), col[None] * br[:, None])
+            if ok.any(): br = (.20 + 1.1 * hv[ok]) * (1 - a[ok] / 4.4) * (1 - .93 * ss(5.4, 6.5, t) if shot == "ascent" else 1); col = (sky * .30 + sky.mean() * .45 + sunl * .12) * .85; A.streak(p0[ok], p1[ok], (.16 + .55 * hv[ok]) * (1 + .5 * a[ok]), col[None] * br[:, None])
         k2 = np.arange(70); ph = np.modf(c / 3.3 + h01(k2, 12))[0]; f = (h01(k2, 21) * len(F)).astype(int); p0 = B[f] + Dn[f] * (Ln[f] * .9)[:, None]; P = p0 - UP * (.5 * GR * .5 * (ph * 3.3)**2)[:, None]; ok = (P[:, 2] > 0) & (p0[:, 2] > 5); A.puff(P[ok], (5 + 15 * ph)[ok], (.032 * wet * np.sin(np.pi * ph))[ok], W, 0, (h01(k2, 14) * 9)[ok])
     if shot == "city":                                                        # chimneys and laundries at work, lit from behind by the sun
         for j, (x, y, z, w) in enumerate(((-22, -52, 21.5, 1.), (30, -68, 24.5, .8), (-57, -36, 22.5, 1.3), (70, -40, 21.5, 1.1), (27, -114, 29, .55), (-30, -122, 28, .5), (96, -34, 24, 1.2))):
@@ -111,13 +111,17 @@ WD = S_("wide"); FAR = []; _r = np.random.default_rng(33)
 for _j, _o in enumerate(_r.permutation(9)):
     _x, _dr, _t, _y = -640 + 1230 * _j / 8 + _r.uniform(-40, 40), _r.uniform(-.20, .20), WD + .85 + .16 * _o, -36.
     while _y > -1250: FAR.append((_t + (-36 - _y) / 265, _x + _dr * (-36 - _y) + _r.normal(0, 9), _y, _r.uniform(4, 85) if _r.random() < .45 else _r.uniform(3, 20), _r.uniform(14, 25) * (1.6 if _r.random() < .10 else 1))); _y -= 21 * _r.uniform(.7, 1.35)
-FAR = np.array(sorted(FAR)); TOP = {}
+FAR1 = np.array(sorted(FAR)); TOP = {}; _r = np.random.default_rng(71)
+for _n in range(38):                                                         # the second wave: it walks along the waterfront towards us, and every blast is bigger than the last
+    _u = _n / 37; _x = -110 + 720 * _u + _r.normal(0, 7); _t = WD + 2.80 + 2.1 * _u ** .92 + _r.uniform(-.05, .05); FAR.append((_t, _x, -37 - 16 * _r.random(), _r.uniform(2, 30), (13 + 12 * _u) * (.75 + 1.1 * _r.random() ** 2.2)))
+    if _n % 2: FAR.append((_t + .13, _x + _r.normal(0, 12), -95 - 70 * _r.random(), _r.uniform(28, 92), (15 + 13 * _u) * (.7 + 1.0 * _r.random() ** 2)))
+FAR = np.array(sorted(FAR))
 def choose_towers(BLD):
     """tall blocks that a line of fire runs into; each gives way at its base and drops into its own dust"""
     for i, (o, b) in enumerate(BLD):
         if b["kind"] != "tower" or b["h"] < 62 or b["y"] < -760: continue
-        d = np.hypot(FAR[:, 1] - b["x"], (FAR[:, 2] - b["y"]) * .6); k = int(np.argmin(d))
-        if d[k] < 26: TOP[i] = (float(FAR[k, 0]) + .15, b, float(np.sign(math.sin(b["x"] * 7 + b["y"]))))
+        d = np.hypot(FAR1[:, 1] - b["x"], (FAR1[:, 2] - b["y"]) * .6); k = int(np.argmin(d))
+        if d[k] < 26: TOP[i] = (float(FAR1[k, 0]) + .15, b, float(np.sign(math.sin(b["x"] * 7 + b["y"]))))
 def topple(i, g):
     """(lean angle, sideways direction, drop in metres) of building i"""
     t0, b, sd = TOP[i]; q = max(g - t0, 0); f = max(q - .35, 0); return min(.020 * q**2.2, .5), sd, .5 * 6.2 * f * f
