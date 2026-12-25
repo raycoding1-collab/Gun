@@ -160,7 +160,7 @@ def wide(A, g, t, s, o, sky):
     qs = t - .22; R2 = (340 * qs)**2 - (o[2] + 10)**2                             # the shock front skates over the harbour and lifts the water as it goes
     if R2 > 0:
         R = math.sqrt(R2); k = np.arange(260); th = math.atan2(c0[1] - o[1], c0[0] - o[0]) + (h01(k, 90) - .5) * 1.9; rr = R - 26 * h01(k, 91)**2; P = np.stack([o[0] + rr * np.cos(th), o[1] + rr * np.sin(th), 1.5 + 4 * h01(k, 92)], -1); ok = P[:, 1] > 4; A.puff(P[ok], (4 + 5 * h01(k, 93))[ok], .085, (.62, .66, .70), 0, (h01(k, 94) * 9)[ok])
-    if t > 3.32: a = t - 3.32; k = np.arange(420); _, r_, u_, f_, _ = ST.basis("wide", t); P0 = c0 + f_ * (1.2 + 9 * h01(k, 95))[:, None] + r_ * ((h01(k, 96) - .5) * 11)[:, None] + u_ * ((h01(k, 97) - .5) * 6 - 1.5 + 2 * a)[:, None]; v = (c0 - o) / np.linalg.norm(c0 - o) * 16 * math.exp(-a * 2.2) - UP * 5 * a; P = P0 + v * a * .4; A.streak(P, P + v / 48 + UP * .004, .004 + .006 * h01(k, 98), (np.asarray(sky) * 2.2 + np.array([.30, .14, .05]))[None] * (.3 + h01(k, 99))[:, None] * math.exp(-a * 1.1))
+    if t > 3.32: a = t - 3.32; k = np.arange(420); _, r_, u_, f_, _ = ST.basis("wide", t); P0 = c0 + f_ * (1.2 + 9 * h01(k, 95))[:, None] + r_ * ((h01(k, 96) - .5) * 11)[:, None] + u_ * ((h01(k, 97) - .5) * 6 - 1.5 + 2 * a)[:, None]; v = (c0 - o) / np.linalg.norm(c0 - o) * 16 * math.exp(-a * 2.2) - UP * 5 * a; P = P0 + v * a * .4; A.streak(P, P + v / 48 + UP * .004, .0012 + .0042 * h01(k, 98) ** 3, (np.asarray(sky) * 1.5 + np.array([.16, .085, .035]))[None] * (.12 + .9 * h01(k, 99) ** 2)[:, None] * math.exp(-a * 1.1))
 cat = lambda x, n: np.concatenate(x) if x else np.zeros((0, n))
 def pack(A): return cat(A.L, 7), cat(A.P, 10), cat(A.S, 10)
 def part(P, t):

@@ -95,3 +95,14 @@ Every attempt, pass or fail.
 - FAIL, fixed: in the embrace her fingertips behind the hood read as a nose. Hand turned upward, jacket simulated again (p99 6.1 cm).
 - FAIL, fixed: gulls had goose necks. Faint green and pink patches on the day sea: tint smoothed, waves untouched.
 - Falling water no longer tapers like a comet; the embrace and the opening of the street shot are lifted.
+
+## Measured (noise.py, raw frames at final size)
+- A7.6: ground in sun against the same ground in shade: pier 7.5:1, end of the pier 6.6:1, rise 5.7:1; blackout 1.0:1. Target 4:1 to 8:1, then under 2:1.
+- A2.4: on his face the light falls from 90% to 10% in 1.25 s (under 3 s), while the rise goes on for 27 s.
+- A9.5: the same picture rendered twice with other random numbers. Noise .19 to .38, grain .89 to 1.20 (of 255). First try FAIL (grain too faint, noise above it in up to 18% of the picture); grain raised to a normal film level, now under it on average in all five shots, in 92 to 100% of tiles.
+
+## Motion test 5 (1,080 pictures) and the rough cut with sound
+- Flashes: worst second 1.5, none over 3. Light drop into the dark 92%. Pure white 0%, pure black under 2% on average in every shot.
+- FAIL, fixed: spray of the shock front in the wide shot had become thick white dashes; now fine and dim.
+- FAIL A10.7, fixed: a copy whose sound was compressed twice peaked at +5.6 dB. Compressed once from the master it peaks at -1.6 dB. Rule: sound is always encoded once, straight from the master.
+- Next: ten finished seconds at 2560x1072, all 24 pictures a second, hands to wide (gate C4).
