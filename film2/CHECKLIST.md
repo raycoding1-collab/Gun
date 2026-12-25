@@ -15,14 +15,14 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A1.5 Every rise shot holds something of known size: a person, a car, a crane or a ferry
 
 ## A2. "Things suddenly go dark as the devil comes up slowly"
-- [x] A2.1 The scene starts in full, bright daylight  
-  *Proof: city and pier stills: mean brightness .34 and .45, sun in frame*
-- [x] A2.2 The devil itself causes the dark: it is seen covering the sun  
-  *Proof: run c5, frames 540-779: horns, then body, pass over the sun*
-- [x] A2.3 The shadow's edge visibly crosses the sea, the pier, the street and a face  
-  *Proof: sea, pier, quay and crossing in `over` 660-707; his face in `eye` 588-659*
-- [x] A2.4 From sunlit to dark in under 3 s at any one spot, while the rise stays slow  
-  *Proof: light on his face 90 to 10 % in 1.25 s; sun at the pier end 100 to 0 % in 1.8 s*
+- [ ] A2.1 The scene starts in full, bright daylight  
+  *Reopened: daylight stills are from the old pier camera*
+- [ ] A2.2 The devil itself causes the dark: it is seen covering the sun  
+  *Reopened: proof was run c5, old finish*
+- [ ] A2.3 The shadow's edge visibly crosses the sea, the pier, the street and a face  
+  *Reopened: proof was run c5, and the eye has been rebuilt*
+- [ ] A2.4 From sunlit to dark in under 3 s at any one spot, while the rise stays slow  
+  *Reopened: measured on the old eye*
 - [ ] A2.5 Average brightness drops by at least 75%
 - [ ] A2.6 The world reacts: birds leave, wind drops, streetlights come on, then districts lose power one by one
 - [ ] A2.7 In the dark, faces and shapes still read; it is never just a black screen
@@ -83,10 +83,10 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A7.2 After the dark, light has real sources: streetlamps, headlights, fire, muzzle flashes, its heart
 - [ ] A7.3 At least four clear looks: warm day, eclipse, power-cut blue, fire
 - [ ] A7.4 The attack is not one flat orange: cold shadows stay cold beside the fire
-- [x] A7.5 Light shafts and shadow shafts are visible in the haze as it covers the sun  
-  *Proof: `over` 660-707 and `shadow` 708-779: shafts between the guns*
-- [x] A7.6 Sun-to-shade contrast is measured and realistic: 4:1 to 8:1 in daylight, under 2:1 once the sun is covered  
-  *Proof: ground sun to shade 7.5 pier, 6.6 stop, 5.7 rise, 1.0 blackout*
+- [ ] A7.5 Light shafts and shadow shafts are visible in the haze as it covers the sun  
+  *Reopened: proof was run c5, old finish*
+- [ ] A7.6 Sun-to-shade contrast is measured and realistic: 4:1 to 8:1 in daylight, under 2:1 once the sun is covered  
+  *Reopened: measured with the old pier and stop cameras*
 - [ ] A7.7 Mara and Ilo stand out from the background in every shot by light, not by outline or glow
 - [ ] A7.8 Highlights and darks keep detail: under 1% pure white outside muzzle flashes, under 5% pure black
 - [ ] A7.9 Wet ground, glass and water reflect the lights that are really in the scene
@@ -106,14 +106,14 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A8.9 Compared side by side with the first film, every shot is clearly better
 
 ## A9. "Higher resolution"
-- [x] A9.1 Rendered at a true 1920x804 or more, over 3 times the pixels really rendered last time (1088x454)  
-  *Proof: 2560x1072, 5.6 times the pixels of the first film*
+- [ ] A9.1 Rendered at a true 1920x804 or more, over 3 times the pixels really rendered last time (1088x454)  
+  *Reopened: proof was 2560x1072*
 - [ ] A9.2 Never scaled up; no jagged edges, blotches or smearing at 100% zoom
-- [x] A9.3 A 2560x1072 test is rendered and timed; that size is used if the machines can finish it, and the decision is logged  
-  *Proof: timed at 1 to 5 min a picture; 2560x1072 chosen, see LOG.md*
+- [ ] A9.3 The largest size is rendered and timed (first 2560x1072, now 3840x1608); it is used if the machines can finish it, and the decision is logged  
+  *Reopened: size is now 3840x1608*
 - [ ] A9.4 Surfaces closest to the lens stay sharp: no stretched or blurry texture at 100% zoom
-- [x] A9.5 Render noise is measured before film grain is added, and is lower than the grain  
-  *Proof: noise .19-.38 against grain .89-1.20*
+- [ ] A9.5 Render noise is measured before film grain is added, and is lower than the grain  
+  *Reopened: measured with the old, coarser grain*
 - [ ] A9.6 Thin lines (cables, hair, kite string, railings) do not break up or shimmer in motion
 - [ ] A9.7 No colour banding in skies, fog or dark areas of the final file
 - [ ] A9.8 The final video file is compared with its source frames: no visible compression in smoke, dust or dark shots
@@ -138,10 +138,10 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 ## A12. "Shadow"
 - [ ] A12.1 Everything that touches the ground has a contact shadow; nothing looks like it floats
 - [ ] A12.2 Sun shadows are sharp where they start and soften with distance, using the sun's real size (0.53 degrees)
-- [x] A12.3 The devil's shadow has the devil's shape: horns and wings can be read on the sea and the streets  
-  *Proof: `over` stills .05/.7/1.3/1.95 and frames 660-707*
-- [x] A12.4 Its shadow edge has a believable softness for something that far away, never a hard cut-out line  
-  *Proof: same frames: edges several metres soft, no cut-out line*
+- [ ] A12.3 The devil's shadow has the devil's shape: horns and wings can be read on the sea and the streets  
+  *Reopened: proof was run c5, old finish*
+- [ ] A12.4 Its shadow edge has a believable softness for something that far away, never a hard cut-out line  
+  *Reopened: proof was run c5, old finish*
 - [ ] A12.5 Shadows carry colour from the sky or fire; none are plain grey or solid black
 - [ ] A12.6 Muzzle flashes and fires throw moving shadows of people, cars and wreckage
 - [ ] A12.7 Smoke and dust shade themselves and darken what is under them

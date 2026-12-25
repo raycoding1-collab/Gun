@@ -151,3 +151,16 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - Looked at across each shot: PASS. These frames can go into the film as they are.
 - city 3.0 and wide 3.6 reviewed at full size: PASS. Every shot now has a full-size still.
 - Next: hands, volley, wide, run, side (1380-1787) again with the corrected grip, for the ten finished seconds.
+
+## Feedback on the 15-second clip: the eye, the sharpness, the camera
+- FAIL A14.6 (viewer): his eye looked bored. The upper lid covered half the iris. Rebuilt: the lids snap open at .6-.8 s, white shows above the iris, the pupil widens, the camera pushes into it until the creature is seen in the reflection.
+- FAIL, fixed (eye): yellow iris with hole-like spots, facets on the white, hard lid crease, corner like a stuck-on bead, black crack at the edge of the iris when close.
+- FAIL A14.3: the finishing step removed about half of the finest detail (6.97 to 3.63), at every size. Detail recovery, finer grain and a sharper lens bring it to 5.65. Cloth has threads, wear and creases now.
+- Size: 3840x1608 is used for the final film. More pixels alone changed little until the finish was fixed.
+- Seven new cameras (pier, stop, blackout, unfold, gaze, tower, found), reasons in STORY.md. Dropped: the end of the pier shot face to face with them; in full front light the faces looked like a game.
+- Sound follows the new cameras: kite first, steps as we come down the string, a breath as his lids open, a rush as we look up from the puddle. 19 of 19 measured items pass.
+
+## The whole film in motion (run m6: every 2nd picture, 1280 wide, all 22 shots)
+- 1080 of 1080 pictures, no gaps. Worst second 2.0 flashes (tower), none over 3. Pure white 0.00 %. No jump that is not a cut, a lightning flash or a blast.
+- FAIL, fixed (tower): the last 1.5 s were almost as bright as day. Exposure now falls after the impact.
+- Ticks whose proof came from the old cameras, finish or size are open again in CHECKLIST.md.
