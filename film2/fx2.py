@@ -31,6 +31,9 @@ def compute_(shot, t):
             a = j * .23 + .23 * np.modf(c / .23 + h01(k, 18))[0]; b = a + .20; z = lambda q: q0[:, 2] + (ST.RISE * .6) * 0 - .5 * GR * q * q / (1 + q * .22); p0, p1 = q0.copy(), q0.copy(); dx = (h01(k * 31 + np.floor(c / .23 + h01(k, 18)).astype(int) - j, 19) - .5); p0[:, 2], p1[:, 2] = z(a), z(b); p0[:, 0] += dx * a * 1.2; p1[:, 0] += dx * b * 1.2; tear = h01(k * 17 + np.floor(c / .23 + h01(k, 18)).astype(int) - j, 20) < (.95 - .10 * a) * wet * (.35 + .9 * hv); ok = tear & (p1[:, 2] > 0) & (q0[:, 2] > 3)
             if ok.any(): br = (.20 + 1.1 * hv[ok]) * (1 - a[ok] / 4.4); col = (sky * .30 + sky.mean() * .45 + sunl * .12) * .85; A.streak(p0[ok], p1[ok], (.16 + .55 * hv[ok]) * (1 + .5 * a[ok]), col[None] * br[:, None])
         k2 = np.arange(70); ph = np.modf(c / 3.3 + h01(k2, 12))[0]; f = (h01(k2, 21) * len(F)).astype(int); p0 = B[f] + Dn[f] * (Ln[f] * .9)[:, None]; P = p0 - UP * (.5 * GR * .5 * (ph * 3.3)**2)[:, None]; ok = (P[:, 2] > 0) & (p0[:, 2] > 5); A.puff(P[ok], (5 + 15 * ph)[ok], (.032 * wet * np.sin(np.pi * ph))[ok], W, 0, (h01(k2, 14) * 9)[ok])
+    if shot == "city":                                                        # chimneys and laundries at work, lit from behind by the sun
+        for j, (x, y, z, w) in enumerate(((-22, -52, 21.5, 1.), (30, -68, 24.5, .8), (-57, -36, 22.5, 1.3), (70, -40, 21.5, 1.1), (27, -114, 29, .55), (-30, -122, 28, .5), (96, -34, 24, 1.2))):
+            k = np.arange(16) + 40 * j; T_ = 7.5; ph = np.modf(g / T_ + h01(k, 120))[0]; age = ph * T_; A.puff(np.stack([x + 2.1 * age + .35 * age * np.sin(k + .7 * g), y - .5 * age + .3 * age * (h01(k, 121) - .5), D + z + 2.3 * age ** .8], -1), w * (.8 + 1.05 * age ** .8), .16 / w * np.minimum(ph * 14, 1) * (1 - ph) ** 1.6, (.86, .86, .87), 0, h01(k, 122) * 9)
     if shot == "wide": wide(A, g, t, s, o, sky); return pack(A)
     if shot == "ascent":                                                     # spray and low cloud that the camera climbs through
         r = np.random.default_rng(3)
@@ -52,7 +55,7 @@ def compute_(shot, t):
     q = g - HA[:, 0]; on = np.flatnonzero((q >= 0) & (q < 8.5))
     for i in on:
         _, x, y, h, S = HA[i]; a = q[i]; wall = abs(x) > 12; X = np.array([math.copysign(15.6, x) if wall else x, y, D + (h if wall else 0) + .6]); nrm = np.array([-np.sign(x) * .8, 0, .35]) if wall else UP * .9; e = h01(i, 5)
-        if a < .11: A.light(X + nrm * S * .8, FIRE, 5.5e3 * S * (1 - a / .13), 4)
+        if a < .75: A.light(X + nrm * S * .8, FIRE, 5.5e3 * S * (.30 if shot == "side" else .62) * (.45 * math.exp(-a / .05) + .55 * math.exp(-a / .24)) * (1 - a / .75), 4)      # a hard edge, then the fireball's own slow fade: it glows, it does not blink
         if a < .60: u = a / .60; A.puff(X + nrm * S * (.3 + 1.5 * u ** .5), S * (.45 + 1.25 * u ** .45), .85 * (1 - u) ** .7 + .05, (.16, .13, .11), 2.5 * (1 - u) ** 1.25, e * 9)
         for j in range(7):
             th = 6.283 * h01(i * 7 + j, 6); up = h01(i * 7 + j, 7); d = np.array([math.cos(th), math.sin(th), .25 + 1.1 * up]); d = d * (1 if not wall else .8) + nrm * (.7 if wall else .2); R = S * (1.5 + 1.5 * h01(i * 7 + j, 8)) * (1 - math.exp(-a * (2.6 - up))); rad = S * (.55 + .85 * a ** .5) * (.7 + .6 * h01(i * 7 + j, 9)); P = X + d * R + WIND * .5 * a + UP * (.5 * a if up > .5 else -.12 * a * a * (h if wall else 0) * .3); P[2] = max(P[2], D + rad * .35); A.puff(P, rad, min(a / .06, 1) * .42 * math.exp(-a / 1.9) * (1 - ss(6.5, 8.5, a)), DUST * (.62 + .5 * h01(i * 7 + j, 10)), 0, h01(i * 7 + j, 11) * 9)

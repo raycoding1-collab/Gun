@@ -68,6 +68,8 @@ class Gulls:
                 k = max(t - .9 - .75 * q[4], 0); y0 = 122 + 24 * q[0]; h = 4.11
                 if k == 0: o.location = (-4.86, y0, h + .05); o.data = s.F[4]; o.rotation_euler = (0, 0, 1.6 + 1.2 * q[1]); o.scale = (.42, 1.1, 1.1)
                 else: v = np.array([-(5 + 7 * q[1]), -(2 + 9 * q[2]), 2.4 + 2.6 * q[3]]); e = k - (1 - math.exp(-k * 2.2)) / 2.2; o.location = tuple(np.array([-4.86, y0, h + .05]) + v * e + [.5 * math.sin(k * 3 + i), 0, .8 * min(k, .5)]); o.data = s.F[int((t + q[5]) * 24 * .42) % 8]; o.rotation_euler = (.25, .35 * math.sin(k * 1.7 + i), math.atan2(-v[0], v[1]))
+            elif shot == "city" and i < 5:                                     # five of them slide past the lens
+                a = t - (.7 + .32 * i); v = np.array([-6.2 + .5 * i, 4.1 + .3 * i, .55 - .2 * i]); o.location = tuple(np.array([-7.5 + 1.1 * i, -152.5 + 2.1 * i * (1 if i % 2 else .6), 44.6 - .75 * i]) + v * a + [0, 0, .25 * math.sin(a * 2.2 + i)]); o.data = s.F[int((t + q[5]) * 24 * .30) % 8] if math.sin(t * 1.1 + i * 1.9) > -.35 else s.F[1]; o.rotation_euler = (.05, -.22 + .15 * math.sin(a + i), math.atan2(-v[0], v[1]))
             else: a = q[0] * 6.28 + t * (.22 + .20 * q[1]); ra = 9 + 22 * q[5]; o.location = (-34 + 68 * q[2] + ra * math.cos(a), (-60 if shot == "city" else 118) + 95 * q[3] + ra * math.sin(a), (30 if shot == "city" else 11) + 17 * q[4]); fl = math.sin(t * .7 + i * 2.1) > -.2; o.data = s.F[int((t + q[5]) * 24 * .26) % 8] if fl else s.F[1]; o.rotation_euler = (0, -.38, a)
 # ---------------------------------------------------------------- crowd
 class Crowd:

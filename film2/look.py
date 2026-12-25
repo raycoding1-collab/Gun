@@ -2,7 +2,7 @@
 import numpy as np, math, story as ST
 A = lambda *v: np.array(v, float)
 mixa = lambda a, b, u: np.asarray(a) * (1 - u) + np.asarray(b) * u
-PUSH = dict(city=.80, stop=.80, birds=.90, gaze=1.5, face=1.25, wide=1.25, ascent=1.75, unfold=1.35, hands=1.5, tower=.95, run=.80, side=.62, dust=.78, volley=.55, found=1.15, end=1.2)                 # exposure the operator would set for the shot
+PUSH = dict(city=.84, stop=.80, birds=.90, shadow=.62, gaze=1.95, face=1.25, wide=1.25, ascent=1.75, unfold=1.35, hands=1.5, tower=.95, run=.80, side=.62, dust=.78, volley=.55, found=1.15, end=1.2)                 # exposure the operator would set for the shot
 EMBER = dict(dust=.14, found=.22, end=.28)                                    # after the attack fire is an accent in cold ash, no longer the light of the whole street
 def look(shot, t):
     c, g = ST.clock(shot, t), ST.start(shot) + t; d = ST.ss(27.0, 33.4, c); eye = ST.ss(31.8, 34.4, c); att = ST.ss(ST.start("volley"), ST.start("run") + 3, g); end = ST.ss(ST.start("dust"), ST.start("end"), g)
