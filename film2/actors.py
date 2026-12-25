@@ -77,6 +77,7 @@ class Cast:
         gap = np.nan; east = "mara" if P["mara"][0][0] > P["ilo"][0][0] else "ilo"; side = {}
         for who in out: W, J, R, p = out[who]; q = 1 if who != east else -1; side[who] = max(("Left", "Right"), key=lambda k: q * (R @ J[k + "Arm"])[0])
         hold = float(hold)
+        if hold < 0: s.hug(out, -hold)
         if hold > 0:
             sh = {w: out[w][2] @ out[w][1][side[w] + "Arm"] + out[w][3] for w in out}; a, c = sh["mara"], sh["ilo"]; mid = np.array([(a[0] * .40 + c[0] * .60), (a[1] + c[1]) / 2, min(a[2] - .60, c[2] - .12)]); Rm = out["mara"][2]; F = Rm @ np.array([0, -1., 0]); E = np.array([c[0] - a[0], c[1] - a[1], 0]); E -= F * (E @ F); E /= np.linalg.norm(E); U = np.array([0, 0, 1.]); n = F * .95 - E * .30; n /= np.linalg.norm(n); sep = .002 + .030 * (1 - tight); base = {w: ({k: v.copy() for k, v in out[w][0].items()}, {k: v.copy() for k, v in out[w][1].items()}) for w in out}
             for it in range(9):
@@ -94,6 +95,20 @@ class Cast:
         if kite:
             W, J, R, p = out["ilo"]; o = "Left" if side["ilo"] == "Right" else "Right"; sx = np.sign(J[o + "Arm"][0]); c = J[o + "Arm"] + np.array([sx * .015, -.235, -.075]); s.lay("ilo", W, J, o, np.array([-sx * .55, -.45, .70]), np.array([-sx * .75, .45, -.2]), c); s.pose["ilo"][o] = HD.FIST; h = s.h["ilo"][o]; s.fist["ilo"] = R @ (W[o + "Hand"] @ (h.pc - h.w + h.palm * .012) + J[o + "Hand"]) + p
         return out, gap
+    def hug(s, out, w):
+        """she folds over him, one hand behind his hood, one on his back; he holds on to her jacket, cheek against her, face turned out"""
+        U = np.array([0, 0, 1.]); rx = lambda d: np.array([[1, 0, 0], [0, math.cos(math.radians(d)), -math.sin(math.radians(d))], [0, math.sin(math.radians(d)), math.cos(math.radians(d))]]); pm, pi = out["mara"][3], out["ilo"][3]; d = (pi - pm) * [1, 1, 0]; d /= np.linalg.norm(d); l = np.array([-d[1], d[0], 0])
+        for who in out:
+            W, J, R, p = out[who]; b = s.b[who]; W0 = {k: v.copy() for k, v in W.items()}
+            for k in B:
+                if k in ("Spine", "Spine1") or k.endswith(("Shoulder", "Arm", "Hand")): W[k] = rx((13 if who == "mara" else 7) * w * (.5 if k == "Spine" else 1)) @ W[k]
+            W["Neck"] = rx((20 if who == "mara" else 6) * w) @ W["Neck"]; W["Head"] = (rx(30 * w) @ rz(math.radians(9 * w)) if who == "mara" else rz(math.radians(58 * w)) @ rx(4 * w)) @ W["Head"]; J = fk(b, W, J["Hips"])[1]; free = {k: v.copy() for k, v in W.items()}
+            if who == "mara": T = {"Right": (pi + d * .085 - l * .045 + U * .900, l * .93 - U * .10 + d * .12, -d * .95 + l * .1), "Left": (pi + d * .050 + l * .070 + U * 1.165, -l * .62 + U * .62 + d * .25, -d * .75 - l * .6)}
+            else: T = {k: (pm + d * .045 + sg * l * .175 + U * .955, -d * .93 + U * .25, -sg * l) for k, sg in (("Right", 1), ("Left", -1))}
+            for side, (c, f, m) in T.items():
+                s.lay(who, W, J, side, R.T @ f, R.T @ m, R.T @ (c - p), .012); s.pose[who][side] = HD.mixp(HD.RELAX, HD.OPEN if who == "mara" else HD.CLING, w)
+                for k in ("Arm", "ForeArm", "Hand"): W[side + k] = mix(free[side + k], W[side + k], w)
+            out[who][1] = fk(b, W, J["Hips"])[1]
     def mesh(s, who, o):
         W, J, R, p = o; b = s.b[who]; W1, P1 = {k: v[None] for k, v in W.items()}, {k: v[None] for k, v in J.items()}; r = {}
         for n, (v, f, w, pin) in s.g[who].items():

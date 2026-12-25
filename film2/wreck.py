@@ -72,7 +72,7 @@ class Wreck:
 class Lamps:
     """a fixed pool of real lights that follows the brightest events"""
     def __init__(s, n=20): s.O = []; [s.O.append(bpy.data.objects.new("evl", bpy.data.lights.new("evl", "POINT"))) or link(s.O[-1]) for _ in range(n)]
-    def update(s, L):
+    def update(s, L, k=1.):
         for i, o in enumerate(s.O):
             o.hide_render = i >= len(L)
-            if i < len(L): p = L[i]; I = max(float(p[3:6].max()), 1e-6); o.location = p[:3]; o.data.color = tuple(p[3:6] / I); o.data.energy = 39.5 * I * .10; o.data.shadow_soft_size = float(min(p[6] * .4, 9))
+            if i < len(L): p = L[i]; I = max(float(p[3:6].max()), 1e-6); o.location = p[:3]; o.data.color = tuple(p[3:6] / I); o.data.energy = 39.5 * I * .10 * k; o.data.shadow_soft_size = float(min(p[6] * .4, 9))

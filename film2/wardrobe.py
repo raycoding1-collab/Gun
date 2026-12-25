@@ -91,7 +91,7 @@ def tidy(garm, body):
     v, f, w, pin = garm["coat"]; pin = np.array(pin, float); cnt = {}
     for q in f:
         for i in range(len(q)): e = (min(q[i], q[(i + 1) % len(q)]), max(q[i], q[(i + 1) % len(q)])); cnt[e] = cnt.get(e, 0) + 1
-    b = np.unique([e for e, k in cnt.items() if k == 1]); hem = np.median(v[b[v[b, 2] < body.J["Hips"][2] + .1], 2]); low = v[:, 2] < hem - .012; f = [q for q in f if not low[list(q)].any()]; used = np.zeros(len(v), bool); used[np.unique([i for q in f for i in q])] = True; pin[~used] = 1.
+    b = np.unique([e for e, k in cnt.items() if k == 1]); hem = np.median(v[b[v[b, 2] < body.J["Hips"][2] + .1], 2]); low = v[:, 2] < hem - .012; f = [q for q in f if not low[list(q)].any()]; top = body.J["Neck"][2] + (.017 if body.J["Head"][2] < 1.3 else .062); f = [q for q in f if not (v[list(q), 2].min() > top - .004)]; used = np.zeros(len(v), bool); used[np.unique([i for q in f for i in q])] = True; pin[~used] = 1.
     sh = (body.J["LeftArm"][2] + body.J["RightArm"][2]) / 2; k = (body.J["Head"][2] - body.J["Hips"][2]) / .58; aw = w[:, [ix[a + b_] for a in ("Left", "Right") for b_ in ("Arm", "ForeArm", "Hand")]].sum(1); yoke = np.clip((v[:, 2] - (sh - .055 * k)) / (.075 * k), 0, 1) * np.clip((.9 - aw) / .3, 0, 1); pin = np.maximum(pin, (.62 + .36 * np.clip((v[:, 2] - sh - .01 * k) / (.03 * k), 0, 1)) * yoke); return dict(garm, coat=(v, f, w, pin))
 def preroll(body, W, P, n=26, hold=16, base=None):
     """ease from the rest pose into the clip so cloth starts clean"""

@@ -38,7 +38,7 @@ def hold(shot, t):
     """how firmly they hold hands, 0 to 1. In the volley she lets go as she turns and takes his other hand"""
     if shot in ("stop", "rise", "shadow", "eye", "blackout", "ascent", "dust"): return 0.
     if shot == "volley": return float(1 - ss(.50, .85, t) + ss(1.32, 1.72, t))
-    return float(ss(2.2, 2.9, t)) if shot == "found" else 1.
+    return -float(ss(1.75, 2.75, t)) if shot == "found" else 1.                  # below zero: not hands but an embrace
 def look(shot, t): return lerp(0, 24, ss(1.5, 6, t)) if shot == "rise" else 26 if shot in ("shadow", "eye", "ascent") else 30 * ss(1, 5, t) if shot == "unfold" else 18 if shot == "end" else 0
 def tight(shot, t): return ss(.55, 1.05, t) * .8 + .2 if shot == "hands" else 1.
 def people(shot, t):
@@ -51,8 +51,8 @@ def people(shot, t):
     if shot == "volley": q = lambda d: ("stand", "run", ss(.85 + d, 1.35 + d, t), t, setoff(t, .85 + d, .3), 12 * ss(.85 + d, 1.3 + d, t) * (1 - .75 * ss(1.6 + d, 2.6 + d, t))); return dict(mara=(V(-.42, -74 - 3.3 * setoff(t, .90, .8), DECK), 180 * ss(.50, 1.25, t), q(0), t), ilo=(V(.34, -73.8 - 3.3 * setoff(t, 1.0, .8), DECK), 180 * ss(.62, 1.40, t), q(.1), t))
     if shot in ("run", "side"): t = t + (4 if shot == "side" else 1); y = -86 - 3.3 * t; return dict(mara=(V(-.34, y, DECK), 180, "run", t), ilo=(V(.24 if shot == "side" else .29, y + (.60 if shot == "side" else .16), DECK), 180, "run", t))
     if shot == "tower": a = slow(t, 2.0, .9); y = -118 - 3.3 * a; q = lambda d: ("stand", "run", 1 - ss(1.70 + d, 2.45 + d, t), t, a, -7 * ss(1.6, 2.0, t) * (1 - ss(2.2, 2.9, t))); return dict(mara=(V(-.34, y, DECK), 180, q(0), t), ilo=(V(.29, y + .16, DECK), 180, q(.08), t))
-    if shot == "dust": return dict(mara=(V(-.5, -126, DECK), 180, "stumble", t), ilo=(V(.5 + .5 * ss(1, 2.5, t), -125.4 + 1.6 * ss(1.0, 2.6, t), DECK), 180, "stumble", t))
-    if shot == "found": return dict(mara=(V(-.75 + .62 * ss(1.0, 2.6, t), -127.9, DECK), 60, ("stand", "walk", .85 * ss(.9, 1.3, t) * (1 - ss(2.1, 2.7, t)), t, t * .8, 0), t), ilo=(V(.55, -127.3, DECK), 200, "stand", t))
+    if shot == "dust": k = ss(.75, 1.25, t); return dict(mara=(V(-.5 - .22 * ss(.5, 2.2, t), -126 + .10 * ss(.8, 2.4, t), DECK), 180 + 26 * math.sin(max(t - .5, 0) * 1.7), ("stand", "walk", .30 * ss(.5, .9, t), t, t * .35, 9 * ss(0, .5, t)), t), ilo=(V(.5 + .5 * ss(.8, 2.6, t), -125.4 + 1.6 * ss(.8, 2.6, t), DECK), 180 - 150 * ss(.45, 1.35, t), ("stand", "walk", .92 * k, t, 1.25 * setoff(t, .75, .5), 7), t))
+    if shot == "found": k, q = ss(.9, 2.35, t), ss(1.3, 2.4, t); return dict(mara=(V(lerp(-.78, .10, k), lerp(-127.98, -127.75, k), DECK), 60 + 10 * (1 - k), ("stand", "walk", .92 * ss(.8, 1.2, t) * (1 - ss(1.95, 2.5, t)), t, 1.0 * setoff(t, .8, .5), 0), t), ilo=(V(lerp(.62, .405, q), lerp(-127.28, -127.575, q), DECK), 205 + 35 * q, ("stand", "walk", .6 * ss(1.25, 1.6, t) * (1 - ss(2.0, 2.45, t)), t, .8 * setoff(t, 1.25, .4), 0), t))
     return dict(mara=(V(-.40, -131, DECK), 0, "stand", t), ilo=(V(.32, -130.9, DECK), 0, "stand", t))
 def kite(shot, t):
     """kite position; None when it is out of the story"""
@@ -88,13 +88,13 @@ def camera(shot, t):
     if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 106 - 12 * e), 37, 0, .35, 0
     if shot == "face": e = ss(-.5, 4.5, t); return m + V(.36 - .12 * e, lerp(1.36, 1.16, e), 1.49), m + V(.015, .10, 1.515), 85, 0, .30, 0
     if shot == "wide": e = ss(-1, 7, t); return V(lerp(930, 900, e), lerp(424, 398, e), 12 + 3 * e), V(-13, lerp(52, 40, e), 262), 16.5, 0, .25, 0
-    if shot == "volley": k = ss(.26, .72, t); return V(1.0, -78.6 + 1.0 * ss(.05, .5, t), DECK + 1.1), V(4, 60, DECK + lerp(92, lerp(34, 26, u), k)), lerp(18, 24, k), 0, 1.0 + 3.0 * math.exp(-max(t - .04, 0) * 2.5) * (t > .04), 0
+    if shot == "volley": k = ss(.28, .86, t); y = m[1] * .55 + i[1] * .45; a = V(1.0, -78.6 + .7 * ss(.05, .5, t), DECK + 1.1); b = V(.62 - .25 * ss(1, 3, t), y - 3.75, DECK + 1.02 + .10 * math.sin(t * 5.2)); d = b * k + a * (1 - k); return d, V(lerp(4, -.10, k), lerp(60, y, k ** 1.6), DECK + lerp(92, 1.58 + .05 * math.sin(t * 3.1), k ** .55)), lerp(18, 27, k), -2.5 * k, 1.0 + 3.0 * math.exp(-max(t - .04, 0) * 2.5) * (t > .04), 0
     if shot == "run":                                                          # low in front of them; the operator tips up, sees it, cannot hold it, and comes back to them
         k = ss(.25, 1.05, t) - .55 * ss(2.25, 2.9, t); p = V(.95 + .22 * math.sin(t), m[1] - 3.7 - .35 * math.sin(t * .8), DECK + .62); a = math.radians(lerp(9, 27.5, k)); return p, p + V(-.045 + .03 * math.sin(t * .9), math.cos(a), math.sin(a)) * 60, lerp(19, 16, k), lerp(2, -5, k) + 1.5 * math.sin(t * 1.3), 2.0, 2.9
     if shot == "side": y = lerp(m[1], i[1], .5) - .15 + .45 * math.sin(t * 1.1 + .4); return V(3.55 - .25 * math.sin(t * .9), y - .35, DECK + 1.12), V(-.2, y + .25 + .3 * math.sin(t * 1.4), DECK + 1.18), 27, 1.5 * math.sin(t * 1.7), 2.2, 2.9
     if shot == "tower": k = ss(.26, .80, t); a = V(-.1, m[1] + 8, DECK + 1.4); b = V(9, m[1] - 70, DECK + 34); d = ss(2.35, 3.35, t); b = lerp(b, V(-3, m[1] - 70, DECK + 10.5), d); return V(1.7, m[1] + 5.0, DECK + lerp(.75, 1.05, d)), lerp(V(-8, m[1] - 14, DECK + 2), b, k), 24, -4 * k * (1 - d), 1.8, 2.9 if t < 2 else 0
     if shot == "dust": return V(lerp(.1, .3, u), m[1] - 1.7, DECK + 1.0), V(.15, m[1] + 1, DECK + .85), 40, 5 * math.sin(t * 1.1), 2.2, 0
-    if shot == "found": return V(-.5, lerp(-131.6, -130.4, ss(0, 4, t)), DECK + 1.0), V(.55, -127.2, DECK + .72), 50, 0, .4, 0
+    if shot == "found": k = ss(0, 3.4, t); return V(lerp(2.15, 1.75, k), lerp(-131.9, -131.0, k), DECK + 1.12), V(lerp(.45, .18, k), -127.6, DECK + 1.09 + .15 * ss(1.7, 3.4, t)), 38 + 13 * ss(1.5, 3.5, t), 0, .4, 0
     e = ss(-.4, 4.3, t); y = lerp(-134.4, -141.5, e); return V(.35, y, DECK + .50), V(lerp(5, 8, e), 60, DECK + .5 + .305 * (60 - y)), lerp(21, 19, e), 0, .2, 0
 HAND, EYE_ILO = V(0, 0, .80), V(0, .10, 1.13)                                # set by the cast once bodies are loaded
 def hand(t, seed, f): r = np.random.default_rng(seed); ph = r.uniform(0, 6.28, 6); return sum(a * math.sin(6.283 * q * t + p) for a, q, p in zip((1, .55, .30, .16, .07), (.23, .61, 1.07, 1.9, 3.3), ph)) / 1.5

@@ -51,12 +51,15 @@ B0 = AT["blackout"]; hum = loop(2138, 5, a=5); e = env((0, 0), (B0 + .2, 0), (B0
 for i in range(9): world.put(rec((2595, 2594, 1455)[i % 3], 0, .9, 1.0 - .04 * i), B0 + .32 + .07 * i, .12, r.uniform(-.8, .8), .3)
 for i in range(8): t = B0 + 1.5 + .235 * i; g = .62 * .86**i; q = (-1)**i * .55; world.put(rec(1686, 0, 1.6, .75 - .03 * i, fo=.8), t, g, q, .7); world.put(rec(2856, 0, .8, .45), t - .03, g * .35, q, .6); world.put(rec(2939, .2, 1.8, .7 - .03 * i, fo=1), t + .05, g * .20, q, .5)
 # ---- flying up with the kite: the wind climbs, then nothing
-A0 = AT["ascent"]; top = A0 + 7.25
-for f0, f1, g in ((180, 700, .55), (500, 2200, .42)):
-    x = loop(2658, 8.2, a=2) if f0 < 300 else loop(1175, 8.2); m = 12; out = np.zeros(len(x)); u = np.arange(len(x)) / SR / 7.25
+A0 = AT["ascent"]; top = A0 + 6.55
+for f0, f1, g in ((180, 700, .95), (500, 2200, .72)):
+    x = loop(2658, 8.2, a=2) if f0 < 300 else loop(1175, 8.2); m = 12; out = np.zeros(len(x)); u = np.arange(len(x)) / SR / 6.55
     for k in range(m): fc = f0 * (f1 / f0)**(k / (m - 1)); y = filt(x, fc * .6, min(fc * 1.7, 20000)); out += y * np.exp(-((np.clip(u, 0, 1) * (m - 1) - k) / 1.1)**2)
-    world.put(out * np.interp(u * 7.25, [0, .8, 4, 6.9, 7.25, 7.33, 9], [0, .12, .5, 1.25, 1.35, 0, 0]), A0, g, 0, .15, .7)
-beast.put(rec(3117, 0, 2.5, .30, hi=1200, fi=1, fo=2), A0 + 2.4, .30, .3, .7, .4); beast.put(rec(1976, .3, 4, .36, hi=700, fi=.6, fo=1), A0 + 4.2, .55, 0, .5, .5); beast.d[int((top - T0) * SR):int((A0 + 8 - T0) * SR)] *= .05; beast.w[int((top - T0) * SR):int((A0 + 8 - T0) * SR)] *= .05
+    world.put(out * np.interp(u * 6.55, [0, .8, 3.6, 5.2, 6.35, 6.55, 6.66, 9], [0, .12, .5, .95, 1.2, 1.3, 0, 0]), A0, g, 0, .15, .7)
+beast.put(rec(3117, 0, 2.5, .30, hi=1200, fi=1, fo=2), A0 + 2.4, .30, .3, .7, .4); beast.put(rec(1976, .3, 4, .36, hi=700, fi=.6, fo=1), A0 + 3.6, .42, 0, .5, .5)
+gt = np.arange(0, 8, 1 / 8); gp = [(ST.basis("ascent", q), ST.where(ST.clock("ascent", q))) for q in gt]; close = lambda off: (T, A0 + gt, [min(1., (105 / np.linalg.norm(b[0] - c - np.array(off))) ** 2.2) for b, c in gp]); pan_ = lambda off, q: float(np.clip((lambda b, c: (c + np.array(off) - b[0]) @ b[1] / 110)(ST.basis("ascent", q), ST.where(ST.clock("ascent", q))), -1, 1)); ga = np.where((T > A0) & (T < top), 1, 0)          # each part of it is loud only as we pass
+bed(beast, loop(1331, 10, speed=.45, hi=1400), np.interp(*close((0, -10, 40))) * ga * (.62 + .38 * np.sin(6.283 * (T - A0) * .95) ** 6), .6, .3); beast.put(rec(1296, .2, 2.6, .7, hi=300, fi=.3, fo=.9), A0 + 4.25, .60, pan_((0, -10, 40), 4.6), .4, .5)
+beast.put(rec(2231, 0, 2.2, .42, hi=1800, fi=.25, fo=.7), A0 + 4.75, .62, pan_((0, -60, 78), 5.), .35, .4); beast.put(rec(3117, .2, 1.6, .24, hi=700, fi=.15, fo=.6), A0 + 5.0, .30, .2, .4, .4); score.put(rec(2297, 0, 3, .5, fi=.12, fo=.5), A0 + 5.55, .62, 0, .4, .5); beast.d[int((top - T0) * SR):int((A0 + 8 - T0) * SR)] *= .05; beast.w[int((top - T0) * SR):int((A0 + 8 - T0) * SR)] *= .05
 # ---- wings: huge locks opening one after another, a street of people beneath
 U0 = AT["unfold"]; d0 = .9
 for i in range(15): t = U0 + .3 + d0 + 3.5 * (i / 15)**.85; s = (-1)**i * r.uniform(.3, .9); beast.put(rec((201, 2980, 200, 2857, 2858)[i % 5], 0, 2, r.uniform(.28, .46), hi=2600, fo=.6), t, r.uniform(.26, .42), s, .9); beast.put(rec(1975, 0, 1.2, .6, fo=.6), t, .30, s * .5, .6)
