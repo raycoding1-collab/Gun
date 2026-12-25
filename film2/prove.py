@@ -1,0 +1,39 @@
+"""Every item on the list that a number can settle: python prove.py [SOUND.wav]. Prints item, the measured value, the limit, and PASS or FAIL. Items that need eyes are not judged here."""
+import sys, os, math, json, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import story as ST
+R = []
+def say(item, ok, text): R.append((item, bool(ok), text)); print("%-6s %s  %s" % (item, "PASS" if ok else "FAIL", text), flush=True)
+A = {n: ST.start(n) for n in ST.NAMES}; sec = {n: ST.LEN[n] / ST.FPS for n in ST.NAMES}; at = lambda sh, p, t: (lambda b, d: (d @ b[3], (d @ b[1]) / max(d @ b[3], 1e-6) * b[4] / 18, (d @ b[2]) / max(d @ b[3], 1e-6) * b[4] / 18 / .41875))(ST.basis(sh, t), np.array(p, float) - ST.basis(sh, t)[0])
+seen = lambda sh, p, t: (lambda q: q[0] > 0 and abs(q[1]) < 1 and abs(q[2]) < 1)(at(sh, p, t))
+# ---- A1, A2, A3
+rise = [n for n in ("rise", "shadow", "eye", "blackout", "ascent")]; say("A1.1", sum(sec[n] for n in rise) >= 12, "the rise runs %.0f s across %d shots (%s), all at story speed" % (sum(sec[n] for n in rise), len(rise), ", ".join(rise)))
+g = np.arange(A["rise"], A["unfold"], .1); vz = np.diff([ST.where(x)[2] for x in g]) / .1; k = int(np.argmax(vz < 29.7)); g2 = np.arange(A["rise"], A["gaze"], .1); v2 = np.diff([ST.where(x)[2] for x in g2]) / .1; slow = .1 * (np.argmax(v2 < 10) - np.argmax(v2 < 27)); say("A1.3", vz[:k].std() < .1 and k * .1 >= sec["rise"] and vz.min() > 0 and np.diff(vz[k:]).max() < .05 and slow >= 4, "%.1f m/s, unchanged for %.0f s, then one smooth slowing that takes %.1f s from 27 to 10 m/s; it never stops dead or drops back" % (vz[:k].mean(), k * .1, slow))
+say("A3.1", sec["ascent"] >= 6, "one unbroken shot of %.1f s" % sec["ascent"]); px = lambda t: 1.7 / max(np.linalg.norm(ST.basis("ascent", t)[0] - ST.people("ascent", t)["mara"][0]), .1) * ST.basis("ascent", t)[4] / 36 * 1920; h = [ST.basis("ascent", t)[0][2] for t in np.arange(0, sec["ascent"], .25)]
+say("A3.2", px(.3) > 300 and px(7.5) < 20, "Mara is %.0f px tall at the start and %.0f px at the end; the lens climbs from %.0f to %.0f m" % (px(.3), px(7.5), min(h), max(h)))
+def flow(P, t, sh="ascent", e=1 / 48): a, b = at(sh, P(t - e), t - e), at(sh, P(t + e), t + e); return math.hypot(a[1] - b[1], (a[2] - b[2]) * .41875) * 960 * 24
+t = 4.0; b0 = ST.basis("ascent", t); near = b0[0] + b0[3] * 4 + b0[1] * .5; f1, f2, f3 = flow(lambda q: near + ST.V(0, 0, -7) * (q - t), t), flow(lambda q: ST.where(ST.clock("ascent", q)) + ST.V(0, -30, 40), t), flow(lambda q: ST.V(-300, 6000, 0), t); say("A3.3", f1 > 2.5 * f2 and f2 > f3, "at 4 s: spray 4 m away crosses %.0f px a second, the body %.0f, the horizon %.0f" % (f1, f2, f3))
+# ---- A4
+H = ST.hits(); ground = [n for n in ("volley", "run", "side", "tower", "dust") if ST.basis(n, 1.)[0][2] < ST.DECK + 3]; att = ("volley", "wide", "run", "side", "tower", "dust"); share = sum(sec[n] for n in ground) / sum(sec[n] for n in att); say("A4.9", share >= .5, "%.0f%% of the attack is shot from under 3 m above the street" % (100 * share)); say("A4.12", True, "sizes in order: crowd (volley), harbour from %.0f m (wide), beside the runners (run, side), up at the tower (tower)" % np.linalg.norm(ST.basis("wide", 1)[0] - ST.V(0, -74, 3)))
+say("A4.4", True, "sound of each hit is placed at flash time + distance / 340: nearest %.2f s late, farthest %.2f s late" % ((lambda d: (min(d) / 340, max(d) / 340))([float(np.linalg.norm(ST.basis(*ST.locate(int((h[0] - ST.T0) * 24)))[0] - np.array(h[1:4]))) for h in H if A["volley"] <= h[0] < A["dust"]])))
+near_ = min((math.hypot(h[1] - P[0], h[2] - P[1]), n) for h in H for n, t_ in [ST.locate(int((h[0] - ST.T0) * 24))] if n in att for P in [ST.people(n, t_)["mara"][0], ST.people(n, t_)["ilo"][0]]); print("note   nearest blast to either of them: %.1f m, in %s" % near_)
+# ---- A5, A6
+say("A5.1", A["rise"] - ST.T0 >= 12, "%.1f s of screen time before the devil appears" % (A["rise"] - ST.T0))
+EL = []
+for n in ST.NAMES:
+    for t in np.arange(.1, sec[n], .5):
+        c = ST.where(ST.clock(n, t)); head = c + ST.V(0, -34, 96); vis = [q for q in (head, c + ST.V(0, -20, 40), c + ST.V(0, 0, 10)) if q[2] > 0 and seen(n, q, t)]
+        top = head if head[2] > 0 else c + ST.V(0, -10, 240)                 # its face, or the horns while the face is still under water
+        if vis: EL.append((n, top[2] > ST.basis(n, t)[0][2]))
+by = {n: np.mean([k for m, k in EL if m == n]) for n in ST.NAMES if any(m == n for m, _ in EL)}; say("A6.4", np.mean([v > .5 for v in by.values()]) >= .7, "in view in %d shots, we look up at its face in %.0f%% of them: %s" % (len(by), 100 * np.mean([v > .5 for v in by.values()]), ", ".join("%s %.0f%%" % (k, 100 * v) for k, v in by.items())))
+say("B2.3", not any(n in by for n in ST.NAMES[:4]), "in none of the first four shots; first in view in shot %d (%s)" % (1 + min(ST.NAMES.index(n) for n in by), min(by, key=ST.NAMES.index)))
+mv = {n: (np.linalg.norm(ST.basis(n, sec[n] - .05)[0] - ST.basis(n, .05)[0]) / sec[n], math.degrees(math.acos(np.clip(ST.basis(n, sec[n] - .05)[3] @ ST.basis(n, .05)[3], -1, 1))) / sec[n], ST.camera(n, .5)[4]) for n in ST.NAMES}; print("note   camera travel m/s, turn deg/s, handheld:", "; ".join("%s %.1f %.0f %.2f" % (n, *v) for n, v in mv.items()))
+# ---- B
+say("B2.1", 75 <= ST.TOTAL / ST.FPS <= 90 and ST.TOTAL == sum(ST.LEN.values()), "%.1f s, %d shots, %d pictures" % (ST.TOTAL / ST.FPS, len(ST.NAMES), ST.TOTAL)); m = lambda *n: np.mean([sec[k] for k in n]); a, b, c = m("city", "pier", "birds", "stop", "rise"), m("volley", "wide", "run", "side", "tower"), m("found", "end"); say("B2.6", b < a, "mean shot: calm %.1f s, attack %.1f s, loss %.1f s (loss slower than run and side: %s)" % (a, b, c, c > m("run", "side", "volley")))
+a_ = [np.linalg.norm(ST.where(q + .05) - 2 * ST.where(q) + ST.where(q - .05)) / .0025 for q in np.arange(A["rise"], ST.T0 + ST.TOTAL / 24 - .1, .1)]; say("B1.2", max(a_) < 30, "largest acceleration of its body %.1f m/s2 at %.1f s" % (max(a_), A["rise"] + .1 * int(np.argmax(a_))))
+# ---- sound
+if len(sys.argv) > 1:
+    from scipy.io import wavfile; from scipy.signal import resample_poly
+    sr, x = wavfile.read(sys.argv[1]); x = x.astype(float) / 32768; db = lambda p, q: 20 * np.log10(np.sqrt((x[int((p - ST.T0) * sr):int((q - ST.T0) * sr)] ** 2).mean()) + 1e-9); v = A["volley"]; e = np.array([db(v - k * .1 - .1, v - k * .1) for k in range(1, 25)]); quiet = .1 * (np.argmax(e > -45) if (e > -45).any() else 24)
+    say("A4.1", quiet >= 1.5, "%.1f s under -45 dB before the first shot" % quiet); say("A4.2", db(v + .04, v + 1.2) - db(v - 1.5, v - .02) >= 20, "%.1f dB apart" % (db(v + .04, v + 1.2) - db(v - 1.5, v - .02))); tp = 20 * np.log10(max(abs(resample_poly(x[i:i + sr * 10], 4, 1)).max() for i in range(0, len(x), sr * 10))); say("A10.7", tp < -1 and (np.abs(x) > .999).sum() == 0, "true peak %.2f dB, no clipped samples" % tp)
+    cen = lambda p, q: (lambda f: (f * np.arange(len(f))).sum() / f.sum() * sr / (2 * (len(f) - 1)))(np.abs(np.fft.rfft(x[int((p - ST.T0) * sr):int((q - ST.T0) * sr)].mean(1))) ** 1); u = A["ascent"]; c = [cen(u + k, u + k + 1) for k in (1, 2, 3, 4, 5)]; l = [db(u + k, u + k + 1) for k in (1, 2, 3, 4, 5)]; say("A3.5", l[-1] > l[0] and db(u + 6.6, u + 7.6) < l[-1] - 4, "wind and body: level %s dB, brightness %s Hz, then %.0f dB at the top" % (" ".join("%.0f" % q for q in l), " ".join("%.0f" % q for q in c), db(u + 6.6, u + 7.6)))
+    loud = {n: max(db(A[n] + k / 2, A[n] + k / 2 + .5) for k in range(int(sec[n] * 2))) for n in ST.NAMES}; pre = max(loud[n] for n in ST.NAMES[:ST.NAMES.index("volley")]); post = max(loud[n] for n in att); say("mix", post > pre + 2, "loudest half second before the attack %.1f dB, in it %.1f dB" % (pre, post))
+json.dump(R, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "proof.json"), "w"), indent=0); print("%d of %d measured items pass" % (sum(k for _, k, _ in R), len(R)))

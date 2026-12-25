@@ -126,7 +126,9 @@ def wide(A, g, t, s, o, sky):
             u = a / 1.15
             for j in range(2): A.puff(X + UP * S * (.2 + (.9 + .5 * j) * u**.6) + np.array([h01(i, 6 + j) - .5, h01(i, 8 + j) - .5, 0]) * S * (.4 + 1.1 * u), S * (.55 + 1.05 * u**.5) * (1 - .25 * j), .16 * (1 - u)**.6 + .02, (.17, .14, .12), 2.7 * (1 - u)**1.2, e * 9 + j)
         A.puff(X + UP * (S * .4 + 9 * a**.8) + WIND * a * 1.6, S * (.75 + .85 * a**.55), .034 * min(a * 3, 1) * math.exp(-a / 4.5), DUST * (.5 + .3 * e), max(.42 - .16 * a, 0), e * 7 + 3)
-        if a > .4: A.light(X + UP * 6, FIRE, 1500 * (S / 13) * (.8 + .3 * math.sin(g * 19 + i)), 10)
+        if a > .4: A.light(X + UP * 6, FIRE, (5200 if h01(i, 11) < .55 else 1500) * (S / 13) * (.8 + .2 * math.sin(g * 19 + i) + .1 * math.sin(g * 31 + 2 * i)), 10)
+        if a > .5 and h01(i, 11) < .55:                                        # it goes on burning
+            for j in range(2): ph = math.modf(g * (.9 + .3 * h01(i, 12 + j)) + j * .5 + e)[0]; A.puff(X + UP * S * (.10 + .85 * ph) + WIND * 2.4 * ph + np.array([h01(i, 14 + j) - .5, h01(i, 16 + j) - .5, 0]) * S * .7, S * (.34 + .26 * ph), .15 * ss(.5, 1.1, a) * math.sin(math.pi * min(ph * 1.15 + .1, 1)), (.16, .13, .11), 2.1 * (1 - ph)**.8, e * 5 + j * 3 + math.floor(g * .9 + j * .5 + e))
     fr = int(g * 24); r = np.random.default_rng(fr)                          # rounds in flight, each on its way to a blast that is about to happen
     nx = np.flatnonzero((q < 0) & (q > -1.35))
     for i in nx:

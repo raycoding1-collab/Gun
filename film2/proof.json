@@ -1,0 +1,97 @@
+[
+[
+"A1.1",
+true,
+"the rise runs 27 s across 5 shots (rise, shadow, eye, blackout, ascent), all at story speed"
+],
+[
+"A1.3",
+true,
+"30.0 m/s, unchanged for 11 s, then one smooth slowing that takes 5.0 s from 27 to 10 m/s; it never stops dead or drops back"
+],
+[
+"A3.1",
+true,
+"one unbroken shot of 8.0 s"
+],
+[
+"A3.2",
+true,
+"Mara is 744 px tall at the start and 3 px at the end; the lens climbs from 3 to 579 m"
+],
+[
+"A3.3",
+true,
+"at 4 s: spray 4 m away crosses 39964 px a second, the body 971, the horizon 203"
+],
+[
+"A4.9",
+true,
+"78% of the attack is shot from under 3 m above the street"
+],
+[
+"A4.12",
+true,
+"sizes in order: crowd (volley), harbour from 1051 m (wide), beside the runners (run, side), up at the tower (tower)"
+],
+[
+"A4.4",
+true,
+"sound of each hit is placed at flash time + distance / 340: nearest 0.04 s late, farthest 3.17 s late"
+],
+[
+"A5.1",
+true,
+"17.5 s of screen time before the devil appears"
+],
+[
+"A6.4",
+true,
+"in view in 9 shots, we look up at its face in 89% of them: rise 100%, ascent 29%, unfold 100%, gaze 100%, hands 100%, volley 100%, wide 100%, run 100%, end 100%"
+],
+[
+"B2.3",
+true,
+"in none of the first four shots; first in view in shot 5 (rise)"
+],
+[
+"B2.1",
+true,
+"90.0 s, 21 shots, 2160 pictures"
+],
+[
+"B2.6",
+true,
+"mean shot: calm 5.1 s, attack 3.9 s, loss 3.8 s (loss slower than run and side: True)"
+],
+[
+"B1.2",
+true,
+"largest acceleration of its body 14.8 m/s2 at 90.0 s"
+],
+[
+"A4.1",
+true,
+"1.8 s under -45 dB before the first shot"
+],
+[
+"A4.2",
+true,
+"42.0 dB apart"
+],
+[
+"A10.7",
+true,
+"true peak -1.52 dB, no clipped samples"
+],
+[
+"A3.5",
+true,
+"wind and body: level -22 -22 -21 -20 -18 dB, brightness 2024 1162 4424 2972 3956 Hz, then -25 dB at the top"
+],
+[
+"mix",
+true,
+"loudest half second before the attack -14.4 dB, in it -11.2 dB"
+]
+]

@@ -23,7 +23,7 @@ def clock(shot, t): return CLOCK.get(shot, start(shot)) + t
 # ---------------------------------------------------------------- the creature: one continuous performance over film time g
 RISE = 30.0
 def where(g):
-    zl = -250 + RISE * (g - start("rise")); s = 38.0; z = 330 - s * math.log1p(math.exp(min((330 - zl) / s, 40))); br = ss(40, 48, g); bk = ss(start('dust') - .5, start('end') + 2.6, g); return V(20 * ss(34, 50, g) - 8 * bk, 760 - 470 * ss(33, 51, g) + 170 * bk, z + br * 4 * math.sin(g * .55) - 150 * bk)
+    zl = -250 + RISE * (g - start("rise")); s = 52.0; z = 330 - s * math.log1p(math.exp(min((330 - zl) / s, 40))); br = ss(40, 48, g); bk = ss(start('dust') - .5, start('end') + 2.6, g); return V(20 * ss(34, 50, g) - 8 * bk, 760 - 470 * ss(33, 51, g) + 170 * bk, z + br * 4 * math.sin(g * .55) - 150 * bk)
 def state(g):
     """same fields as the first film's creature rig"""
     v, r, tw, en = start("volley"), start("run"), start("tower"), start("end"); z0 = start("gaze"); p = where(g); fire = 1.0 if v + .02 < g < en - 1 else 0.0; kick = math.exp(-(g - v) * 2.2) if g > v else 0
@@ -94,7 +94,7 @@ def camera(shot, t):
         k = kite(shot, t); q = ss(.2, 2.8, t); a = V(.2, 153.6, DECK + 1.3); o = V(k[0] - c[0], k[1] - c[1], 0); o /= np.linalg.norm(o); up = ss(4.9, 7.7, t); d2 = V(-95, 95, 0) - k * [1, 1, 0]; d2 /= np.linalg.norm(d2); e = d2 * up - o * (1 - up); e /= np.linalg.norm(e); s_ = V(e[1], -e[0], 0); b = k - e * lerp(9.5, 9, up) + s_ * lerp(4, 2.5, up) + V(0, 0, lerp(-4, 9.5, ss(4.7, 6.3, t))); ax = V(c[0], c[1], 0)
         b2 = ax * .42 + (k * [1, 1, 0]) * .58 + V(0, 0, k[2] + lerp(26, 6, ss(1.5, 4, t))); b2 = b2 * (1 - up) + (V(-95, 95, 60) * .55 + (c + V(0, -60, 88)) * .45) * up; return a * (1 - q) + b * q, lerp(V(.6, 175, DECK + 3.2), b2, q), lerp(32, 21, q), lerp(0, 6, ss(2, 6, t)) - 5 * ss(6, 8, t), .3 + .5 * q, 0
     if shot == "unfold": return V(1.3, -79.5, DECK + 1.35), V(c[0] * .6, c[1], lerp(14, 372, ss(.5, 4.7, t))), 24, 0, .3, 0
-    if shot == "hands": h = HAND + V(-.02, -73.9, DECK); return h + V(.085, lerp(-.60, -.50, ss(-.2, 1.4, t)), -.235), h + V(.050, 1.0, lerp(.27, .455, ss(.1, 1.0, t))), 29, 0, .22, 0
+    if shot == "hands": h = HAND + V(-.02, -73.9, DECK); return h + V(.055, lerp(-.56, -.43, ss(-.2, 1.7, t)), -.215), h + V(.035, 1.0, lerp(.40, .60, ss(.1, 1.0, t))), 32, 0, .22, 0
     if shot == "gaze": h = where(start(shot) + t); e = ss(-.6, 4.4, t); return V(h[0] - 30 + 16 * e, h[1] - 262 + 52 * e, h[2] + 58 - 6 * e), V(h[0], h[1] - 34, h[2] + 106 - 12 * e), 37, 0, .35, 0
     if shot == "face": e = ss(-.5, 4.5, t); return m + V(.36 - .12 * e, lerp(1.36, 1.16, e), 1.49), m + V(.015, .10, 1.515), 85, 0, .30, 0
     if shot == "wide": e = ss(-1, 7, t); return V(lerp(930, 900, e), lerp(424, 398, e), 12 + 3 * e), V(-13, lerp(52, 40, e), 262), 16.5, 0, .25, 0

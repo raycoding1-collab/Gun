@@ -103,8 +103,11 @@ def pier(G):
     be = MB(); [be.box((0, x, .45), (.09, .0, .0), 0) for x in ()]; [be.box((-.18 + .11 * k, 0, .45), (.09, 1.7, .035), 0) for k in range(4)]; [be.box((.25 + .03 * k, 0, .62 + .13 * k), (.03, 1.7, .10), 0) for k in range(3)]; [be.box((x, s * .7, h / 2), (.06, .05, h), 1) for s in (-1, 1) for x, h in ((-.16, .44), (.24, .95))]; be = be.obj("bench", [G["wood"], G["iron"]], .005, 30); be.location.z = -100
     for y in (36, 70, 92, 128): s = 1 if y % 4 else -1; inst(be, "benchP", None, T(s * 4.2, y, D) @ R("Z", 0 if s > 0 else 180))
     lb = MB(); th = np.linspace(0, 2 * np.pi, 41); m = tubes([np.stack([.34 * np.cos(th), 0 * th, .34 * np.sin(th)], 1)], .065, G["cloth"][2], G, "buoy", 10); m.location.z = -100; [inst(m, "buoyP", None, T(sx * 4.74, y, D + .74) @ R("Z", 90)) for sx, y in ((1, 44), (-1, 82), (1, 122), (-1, 148))]
+def land():
+    """yards and lots behind the houses: packed earth, old concrete and grass in large quiet patches"""
+    m = NT("land"); v = m.geo(); a, b = m.noise(v, .045, 5, .6), m.noise(v, .9, 5, .65); c = m.mix(m.ramp(a, [(.42, 0.), (.56, 1.)]), (.105, .100, .092), (.040, .052, .026)); c = m.mix(m.ramp(b, [(.35, 0.), (.7, .45)]), c, (.060, .055, .048)); m.l(c, m.b.inputs["Base Color"]); m.b.inputs["Roughness"].default_value = .88; return m.mat
 def street(G):
-    m = MB(); m.box((0, -350, D - .10), (22, 656, .2), 0); m.box((0, -11, D - .10), (900, 22, .2), 0); m.obj("road", [G["asphalt"]], 0, 0); m = MB(); [m.box((sx * 13.5, -350, D + .02), (5, 650, .28), 0) for sx in (-1, 1)]; m.box((0, -.55, D + .06), (900, 1.1, .5), 0); m.box((0, -1600, D - 2.2), (6000, 3150, 4), 0); m.obj("pavements", [G["pave"]], .02, 0); m = MB(); y = -30
+    m = MB(); m.box((0, -350, D - .10), (22, 656, .2), 0); m.box((0, -11, D - .10), (900, 22, .2), 0); m.obj("road", [G["asphalt"]], 0, 0); m = MB(); [m.box((sx * 13.5, -350, D + .02), (5, 650, .28), 0) for sx in (-1, 1)]; m.box((0, -.55, D + .06), (900, 1.1, .5), 0); m.obj("pavements", [G["pave"]], .02, 0); m = MB(); m.box((0, -1600, D - 2.2), (6000, 3150, 4), 0); m.obj("land", [land()], 0, 0); m = MB(); y = -30
     while y > -640: m.box((0, y, D + .006), (.14, 2.4, .006), 0); y -= 6
     [m.box((sx * 7.4, -350, D + .006), (.10, 650, .006), 0) for sx in (-1, 1)]; [m.box((x, -25.5, D + .006), (.55, 3, .006), 0) for x in np.arange(-10, 10.5, 1.1)]; m.obj("lines", [G["line"]], 0, 0); r = np.random.default_rng(31); P = []
     for y in np.arange(-44, -560, -17.): a, b, h0, h1 = -16, 16, r.uniform(8, 13), r.uniform(8, 13); u = np.linspace(0, 1, 22); y1 = y + r.uniform(-9, 9); [P.append(np.stack([a + (b - a) * u, y + (y1 - y) * u + k * .3, D + h0 + (h1 - h0) * u - (1.1 + .4 * k) * 4 * u * (1 - u)], 1)) for k in range(int(r.integers(1, 4)))]
@@ -141,4 +144,5 @@ def build(town_l=None, far=True):
             continue
         else: continue
         o.color = (0, r.random(), 0, 1); out.append((o, b))
+    if far: import blocks; out += blocks.add(G, town_l or town.layout(), CA)
     return G, out, cars
