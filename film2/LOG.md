@@ -181,3 +181,6 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - Of run c7 only `unfold` is used in the film; the other five shots are rendered again with the new cloth, boots, eye and outlines.
 - Final render, first half (run f1): city, pier, birds, rise, eye, over, shadow, blackout, ascent, gaze; 1080 pictures. `stop` is rendered here.
 - Puddle shot (`unfold`, run c7) in 4K, 66 of 120 pictures seen: composition, wings, furnace and the tilt up PASS. FAIL, fixed in `touch.py` without a new render: too dark before the lightning; a white awning shone in a city without power. First try left a visible grey rectangle (FAIL), now only the awning's own pixels change (0.2 % of the picture). Extra light is handed over in the picture where the main stroke hits, so nothing dips.
+- Order of the gates: the final render was started before C1 to C5 were ticked, because every shot had a reviewed 4K still and a motion preview. That is not the order written in the list. The open items are being proved now, and a shot that fails is rendered again.
+- Story and camera items checked on the motion preview and in numbers: 11 pass, A5.6 stays open (no "home" in the pictures).
+- Encoding test on real 4K pictures: 100 Mbit/s at CRF 14, colour within 0.07 of 255.

@@ -62,20 +62,30 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 ## A5. "Stakes", "reaction of characters", "parts of a story"
 - [ ] A5.1 Mara and Ilo are on screen and likeable before anything goes wrong
 - [ ] A5.2 Within 15 s, with no dialogue, it is clear they are mother and son
-- [ ] A5.3 Ilo notices first, then Mara, then the crowd
-- [ ] A5.4 Each reaction is a body action: he stops, she looks up, she grabs his hand, they run
-- [ ] A5.5 At least 25 other people react, not all in the same way or at the same moment
-- [ ] A5.6 There is a clear want (get home), a loss (the hands part) and an answer (the hand found)
-- [ ] A5.7 The kite carries the story: happy, slack, torn away, seen again at the end
-- [ ] A5.8 The last shot leaves a question open
+- [x] A5.3 Ilo notices first, then Mara, then the crowd  
+  *Proof: he stops at 0:14; she lifts her head from 0:19; the crowd starts at 0:45 (motion preview, all 22 shots)*
+- [x] A5.4 Each reaction is a body action: he stops, she looks up, she grabs his hand, they run  
+  *Proof: he stops 0:14, she looks up 0:19, takes his hand 0:58, they run from 1:01 (motion preview)*
+- [x] A5.5 At least 25 other people react, not all in the same way or at the same moment  
+  *Proof: 34 of 36 bystanders are on screen at 3.5 % of picture height or more; five first reactions (look up, film, cover the mouth, point, back away), then running, starting at 30 different moments*
+- [ ] A5.6 There is a clear want (get home), a loss (the hands part) and an answer (the hand found)  
+  *Open: the loss and the answer are there; nothing in the pictures says "home" yet. Partly true is a fail*
+- [x] A5.7 The kite carries the story: happy, slack, torn away, seen again at the end  
+  *Proof: flying 0:05, slack and falling 0:15, torn away 0:38, drifting down at 1:26 (motion preview)*
+- [x] A5.8 The last shot leaves a question open  
+  *Proof: it turns its head to the two of them, one deep note, cut to black*
 
 ## A6. "Camera direction, movement"
-- [ ] A6.1 Every shot has a written reason for its camera position
-- [ ] A6.2 At least five kinds of move: locked, handheld follow, slow push, tilt up, rising, whip pan
-- [ ] A6.3 The camera style changes with the story: calm and steady, uneasy, then fighting to keep up
+- [x] A6.1 Every shot has a written reason for its camera position  
+  *Proof: STORY.md, one row for each of the 22 shots*
+- [x] A6.2 At least five kinds of move: locked, handheld follow, slow push, tilt up, rising, whip pan  
+  *Proof: locked (gulls, blackout), handheld (run, side), slow push (eye, face), tilt up (wings), rising (ascent), whip pan (tower), circling (embrace)*
+- [x] A6.3 The camera style changes with the story: calm and steady, uneasy, then fighting to keep up  
+  *Proof: camera shake 0 to 0.46 before it rises, 0.8 to 1.1 as it rises and first fires, 1.8 to 2.2 in the chase, 0.4 and 0.2 at the end*
 - [x] A6.4 The devil is seen from below in at least 70% of its shots  
   *Proof: we look up at its face in 90 % of its shots (prove.py)*
-- [ ] A6.5 Something close to the lens gives depth in at least 10 shots
+- [x] A6.5 Something close to the lens gives depth in at least 10 shots  
+  *Proof: 12 shots: city, pier, gulls, rise, shadow, blackout, ascent, hands, volley, tower, dust, end*
 - [ ] A6.6 No floating, gliding demo camera at any point
 
 ## A7. "Lights"
@@ -179,8 +189,10 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [x] B2.1 75 to 90 s in total, all planned shots present and in order  
   *Proof: 90.0 s, 22 shots, 2160 pictures (prove.py)*
 - [ ] B2.2 Each shot tells its beat with the sound off
-- [ ] B2.3 The devil is not seen before shot 5, or whole before the ascent
-- [ ] B2.4 No two shots in a row share the same framing
+- [x] B2.3 The devil is not seen before shot 5, or whole before the ascent  
+  *Proof: first seen in shot 5; in the sea up to its body until the ascent (motion preview)*
+- [x] B2.4 No two shots in a row share the same framing  
+  *Proof: all 21 cuts compared side by side (motion preview)*
 - [ ] B2.5 Mara and Ilo keep the same screen direction
 - [x] B2.6 Shot length tightens as danger grows, then slows for the loss  
   *Proof: mean shot 4.9 s calm, 3.9 s attack, 3.8 s loss (prove.py)*
