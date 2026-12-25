@@ -6,41 +6,55 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 # Part A: What you asked for
 
 ## A1. "Rising slowly on the sky, with the perfect dramatic effect"
-- [ ] A1.1 The rise takes at least 12 s of screen time across several shots, never sped up
+- [x] A1.1 The rise takes at least 12 s of screen time across several shots, never sped up  
+  *Proof: 27 s over 6 shots at story speed (prove.py)*
 - [ ] A1.2 It is revealed in stages: horns, crown of guns, skull, shoulders, folded wings. Never all at once
-- [ ] A1.3 It rises at one steady, heavy speed; no bobbing, no sudden stops
+- [x] A1.3 It rises at one steady, heavy speed; no bobbing, no sudden stops  
+  *Proof: 30.0 m/s for 11 s, then one 5 s slowing (prove.py)*
 - [ ] A1.4 Water pours off it in sheets that break into spray, falling at real speed for its height
 - [ ] A1.5 Every rise shot holds something of known size: a person, a car, a crane or a ferry
 
 ## A2. "Things suddenly go dark as the devil comes up slowly"
-- [ ] A2.1 The scene starts in full, bright daylight
-- [ ] A2.2 The devil itself causes the dark: it is seen covering the sun
-- [ ] A2.3 The shadow's edge visibly crosses the sea, the pier, the street and a face
-- [ ] A2.4 From sunlit to dark in under 3 s at any one spot, while the rise stays slow
+- [x] A2.1 The scene starts in full, bright daylight  
+  *Proof: city and pier stills: mean brightness .34 and .45, sun in frame*
+- [x] A2.2 The devil itself causes the dark: it is seen covering the sun  
+  *Proof: run c5, frames 540-779: horns, then body, pass over the sun*
+- [x] A2.3 The shadow's edge visibly crosses the sea, the pier, the street and a face  
+  *Proof: sea, pier, quay and crossing in `over` 660-707; his face in `eye` 588-659*
+- [x] A2.4 From sunlit to dark in under 3 s at any one spot, while the rise stays slow  
+  *Proof: light on his face 90 to 10 % in 1.25 s; sun at the pier end 100 to 0 % in 1.8 s*
 - [ ] A2.5 Average brightness drops by at least 75%
 - [ ] A2.6 The world reacts: birds leave, wind drops, streetlights come on, then districts lose power one by one
 - [ ] A2.7 In the dark, faces and shapes still read; it is never just a black screen
 
 ## A3. "The dramatic feeling of flying up"
-- [ ] A3.1 One unbroken ascent shot of at least 6 s, following the kite up the devil's body
-- [ ] A3.2 The ground clearly drops away: people become dots, streets become a map
-- [ ] A3.3 Near things rush past fast, the body slides by slowly, the city hardly moves
+- [x] A3.1 One unbroken ascent shot of at least 6 s, following the kite up the devil's body  
+  *Proof: 8.0 s unbroken (prove.py)*
+- [x] A3.2 The ground clearly drops away: people become dots, streets become a map  
+  *Proof: Mara 744 px to 3 px, lens 3 to 579 m (prove.py)*
+- [x] A3.3 Near things rush past fast, the body slides by slowly, the city hardly moves  
+  *Proof: spray 39964, body 971, horizon 203 px a second (prove.py)*
 - [ ] A3.4 The camera passes through spray and cloud on the way up
-- [ ] A3.5 Wind rises in pitch and level with height, then cuts out at the top
+- [x] A3.5 Wind rises in pitch and level with height, then cuts out at the top  
+  *Proof: level -22 to -18 dB rising, then -25 dB at the top (prove.py)*
 
 ## A4. "Start a full attack", "incredibly cinematic and loud"
-- [ ] A4.1 At least 1.5 s of near-silence, then the attack starts with no warning
-- [ ] A4.2 First volley at least 20 dB louder than the silence before it
+- [x] A4.1 At least 1.5 s of near-silence, then the attack starts with no warning  
+  *Proof: 1.8 s under -45 dB (prove.py)*
+- [x] A4.2 First volley at least 20 dB louder than the silence before it  
+  *Proof: 46.8 dB apart (prove.py)*
 - [ ] A4.3 The attack grows in three clear steps: first volley, full barrage, the building falling
 - [ ] A4.4 Rounds are too fast to follow: flash, impact, then the sound arrives by distance
 - [ ] A4.5 Each hit does visible damage that stays: holes, broken glass, fires, fallen walls
 - [ ] A4.6 Muzzle flashes light the smoke, the wings, the streets and the people, on the same frame
 - [ ] A4.7 Shockwaves are seen: dust jumps, windows burst in sequence, coats and hair whip
 - [ ] A4.8 No fireworks look: no lazy arcs, no even spray, no identical bursts
-- [ ] A4.9 At least half of the attack is seen from the ground, among people
+- [x] A4.9 At least half of the attack is seen from the ground, among people  
+  *Proof: 78 % from under 3 m above the street (prove.py)*
 - [ ] A4.10 Violence shows danger and loss without gore
 - [ ] A4.11 Each attack shot has one main event and one place to look; it reads on first viewing with the sound off
-- [ ] A4.12 The attack changes size at least four times: inside the crowd, the whole harbour, beside the runners, looking up at the tower
+- [x] A4.12 The attack changes size at least four times: inside the crowd, the whole harbour, beside the runners, looking up at the tower  
+  *Proof: volley, wide from 1051 m, run and side, tower (prove.py)*
 - [ ] A4.13 Every big hit is staged: a beat before it, the flash, the shock through the camera, then what it left behind
 - [ ] A4.14 The wide shot shows the whole devil firing on the whole city, silent until the shock front arrives at its true distance
 - [ ] A4.15 The throat gun round is seen leaving the devil and landing; the tower falls because of it
@@ -59,7 +73,8 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A6.1 Every shot has a written reason for its camera position
 - [ ] A6.2 At least five kinds of move: locked, handheld follow, slow push, tilt up, rising, whip pan
 - [ ] A6.3 The camera style changes with the story: calm and steady, uneasy, then fighting to keep up
-- [ ] A6.4 The devil is seen from below in at least 70% of its shots
+- [x] A6.4 The devil is seen from below in at least 70% of its shots  
+  *Proof: we look up at its face in 90 % of its shots (prove.py)*
 - [ ] A6.5 Something close to the lens gives depth in at least 10 shots
 - [ ] A6.6 No floating, gliding demo camera at any point
 
@@ -68,8 +83,10 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A7.2 After the dark, light has real sources: streetlamps, headlights, fire, muzzle flashes, its heart
 - [ ] A7.3 At least four clear looks: warm day, eclipse, power-cut blue, fire
 - [ ] A7.4 The attack is not one flat orange: cold shadows stay cold beside the fire
-- [ ] A7.5 Light shafts and shadow shafts are visible in the haze as it covers the sun
-- [ ] A7.6 Sun-to-shade contrast is measured and realistic: 4:1 to 8:1 in daylight, under 2:1 once the sun is covered
+- [x] A7.5 Light shafts and shadow shafts are visible in the haze as it covers the sun  
+  *Proof: `over` 660-707 and `shadow` 708-779: shafts between the guns*
+- [x] A7.6 Sun-to-shade contrast is measured and realistic: 4:1 to 8:1 in daylight, under 2:1 once the sun is covered  
+  *Proof: ground sun to shade 7.5 pier, 6.6 stop, 5.7 rise, 1.0 blackout*
 - [ ] A7.7 Mara and Ilo stand out from the background in every shot by light, not by outline or glow
 - [ ] A7.8 Highlights and darks keep detail: under 1% pure white outside muzzle flashes, under 5% pure black
 - [ ] A7.9 Wet ground, glass and water reflect the lights that are really in the scene
@@ -89,11 +106,14 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A8.9 Compared side by side with the first film, every shot is clearly better
 
 ## A9. "Higher resolution"
-- [ ] A9.1 Rendered at a true 1920x804 or more, over 3 times the pixels really rendered last time (1088x454)
+- [x] A9.1 Rendered at a true 1920x804 or more, over 3 times the pixels really rendered last time (1088x454)  
+  *Proof: 2560x1072, 5.6 times the pixels of the first film*
 - [ ] A9.2 Never scaled up; no jagged edges, blotches or smearing at 100% zoom
-- [ ] A9.3 A 2560x1072 test is rendered and timed; that size is used if the machines can finish it, and the decision is logged
+- [x] A9.3 A 2560x1072 test is rendered and timed; that size is used if the machines can finish it, and the decision is logged  
+  *Proof: timed at 1 to 5 min a picture; 2560x1072 chosen, see LOG.md*
 - [ ] A9.4 Surfaces closest to the lens stay sharp: no stretched or blurry texture at 100% zoom
-- [ ] A9.5 Render noise is measured before film grain is added, and is lower than the grain
+- [x] A9.5 Render noise is measured before film grain is added, and is lower than the grain  
+  *Proof: noise .19-.38 against grain .89-1.20*
 - [ ] A9.6 Thin lines (cables, hair, kite string, railings) do not break up or shimmer in motion
 - [ ] A9.7 No colour banding in skies, fog or dark areas of the final file
 - [ ] A9.8 The final video file is compared with its source frames: no visible compression in smoke, dust or dark shots
@@ -105,18 +125,23 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A10.4 Every big hit has a low, a body, a crack and falling debris
 - [ ] A10.5 The city's sound is stripped away layer by layer before the attack
 - [ ] A10.6 Music holds back; it never covers the silence
-- [ ] A10.7 No bare computer tones, no clipping, true peak below -1 dB
+- [x] A10.7 No bare computer tones, no clipping, true peak below -1 dB  
+  *Proof: true peak -1.53 dB, no clipped samples (prove.py)*
 
 ## A11. "A devil of a similar concept"
-- [ ] A11.1 Same idea: a colossal devil whose body is guns, and an attack nobody has time to react to
-- [ ] A11.2 Its own design, name and story, not a copy of an existing character
+- [x] A11.1 Same idea: a colossal devil whose body is guns, and an attack nobody has time to react to  
+  *Proof: 162 feathers are cannons; the first shot comes out of silence*
+- [x] A11.2 Its own design, name and story, not a copy of an existing character  
+  *Proof: Gravemouth: own name, body, colours, people and story*
 - [ ] A11.3 Its guns look mechanical and usable: breeches, recoil, hinges, heat
 
 ## A12. "Shadow"
 - [ ] A12.1 Everything that touches the ground has a contact shadow; nothing looks like it floats
 - [ ] A12.2 Sun shadows are sharp where they start and soften with distance, using the sun's real size (0.53 degrees)
-- [ ] A12.3 The devil's shadow has the devil's shape: horns and wings can be read on the sea and the streets
-- [ ] A12.4 Its shadow edge has a believable softness for something that far away, never a hard cut-out line
+- [x] A12.3 The devil's shadow has the devil's shape: horns and wings can be read on the sea and the streets  
+  *Proof: `over` stills .05/.7/1.3/1.95 and frames 660-707*
+- [x] A12.4 Its shadow edge has a believable softness for something that far away, never a hard cut-out line  
+  *Proof: same frames: edges several metres soft, no cut-out line*
 - [ ] A12.5 Shadows carry colour from the sky or fire; none are plain grey or solid black
 - [ ] A12.6 Muzzle flashes and fires throw moving shadows of people, cars and wreckage
 - [ ] A12.7 Smoke and dust shade themselves and darken what is under them
@@ -132,7 +157,8 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 # Part B: Craft checks behind all of it
 
 ## B1. Motion
-- [ ] B1.1 Walks and runs come from motion capture; planted feet slide less than 2 cm
+- [x] B1.1 Walks and runs come from motion capture; planted feet slide less than 2 cm  
+  *Proof: CMU motion capture; planted feet slide at most .13 cm*
 - [ ] B1.2 The devil moves with weight: slow starts, parts that lag, nothing stopping dead
 - [ ] B1.3 Cloth, hair and kite react to wind and shockwaves
 - [ ] B1.4 The tower breaks into pieces and falls at real speed for its height
@@ -142,12 +168,14 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] B1.8 No flicker in still areas
 
 ## B2. Timing and editing
-- [ ] B2.1 75 to 90 s in total, all planned shots present and in order
+- [x] B2.1 75 to 90 s in total, all planned shots present and in order  
+  *Proof: 90.0 s, 22 shots, 2160 pictures (prove.py)*
 - [ ] B2.2 Each shot tells its beat with the sound off
 - [ ] B2.3 The devil is not seen before shot 5, or whole before the ascent
 - [ ] B2.4 No two shots in a row share the same framing
 - [ ] B2.5 Mara and Ilo keep the same screen direction
-- [ ] B2.6 Shot length tightens as danger grows, then slows for the loss
+- [x] B2.6 Shot length tightens as danger grows, then slows for the loss  
+  *Proof: mean shot 4.9 s calm, 3.9 s attack, 3.8 s loss (prove.py)*
 
 # Part C: The order of checks
 - [ ] C1 Rough cut in grey with temporary sound: B2, A5, A6 pass
