@@ -180,3 +180,4 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - Measured 4K cost per picture on the render machines (two at a time): stop 3.4 min, pier 5.3, unfold 6.5, tower 10, found 20, eye 28.
 - Of run c7 only `unfold` is used in the film; the other five shots are rendered again with the new cloth, boots, eye and outlines.
 - Final render, first half (run f1): city, pier, birds, rise, eye, over, shadow, blackout, ascent, gaze; 1080 pictures. `stop` is rendered here.
+- Puddle shot (`unfold`, run c7) in 4K, 66 of 120 pictures seen: composition, wings, furnace and the tilt up PASS. FAIL, fixed in `touch.py` without a new render: too dark before the lightning; a white awning shone in a city without power. First try left a visible grey rectangle (FAIL), now only the awning's own pixels change (0.2 % of the picture). Extra light is handed over in the picture where the main stroke hits, so nothing dips.
