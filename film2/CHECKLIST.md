@@ -127,8 +127,8 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A9.1 Rendered at a true 1920x804 or more, over 3 times the pixels really rendered last time (1088x454)  
   *Reopened: proof was 2560x1072*
 - [ ] A9.2 Never scaled up; no jagged edges, blotches or smearing at 100% zoom
-- [ ] A9.3 The largest size is rendered and timed (first 2560x1072, now 3840x1608); it is used if the machines can finish it, and the decision is logged  
-  *Reopened: size is now 3840x1608*
+- [x] A9.3 The largest size is rendered and timed (first 2560x1072, now 3840x1608); it is used if the machines can finish it, and the decision is logged  
+  *Proof: rendered and timed: a 3840x1608 picture takes 5 to 15 minutes on one machine, the whole film fits, so this size is used for all 2,160 pictures. Decision and test in LOG.md*
 - [ ] A9.4 Surfaces closest to the lens stay sharp: no stretched or blurry texture at 100% zoom
 - [ ] A9.5 Render noise is measured before film grain is added, and is lower than the grain  
   *Reopened: measured with the old, coarser grain*
@@ -180,7 +180,8 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 
 ## A14. Added after the 15-second clip: "eyes still a bit artificial", "higher resolution", "creative camera angle"
 - [ ] A14.1 The eye close-up holds up as a real eye at 100% zoom: wet, layered iris, veins, soft lid edges, pores and fine hairs in the skin
-- [ ] A14.2 A true 3840x1608 render is tested against 2560x1072 at equal machine time, and the sharper one is used
+- [x] A14.2 A true 3840x1608 render is tested against 2560x1072 at equal machine time, and the sharper one is used  
+  *Proof: picture 1900 at equal machine time (363 s and 345 s), both against a very clean 3840 picture with four times the samples: 3840 keeps 87 % of the finest detail, 2560 scaled up 63 %; total error is the same (2.80 of 255). 3840 is used*
 - [ ] A14.3 Fine detail is visible at the final size in every shot: nothing looks soft unless it is out of focus or moving
 - [ ] A14.4 At least eight shots use an angle that could only belong to this story, each with a written reason
 - [ ] A14.6 His eye acts: it reads as shock and fear at first sight, never as sleepy or bored
