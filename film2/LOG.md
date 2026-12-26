@@ -245,3 +245,10 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - `unfold`: FAIL, found late. The furnace is the same yellow-green as in the attack, from the moment it opens (1150-1187); my search for green pixels had missed it. Test with the corrected fire at 1920 px (1130, 1160, 1175, 1185): orange coals, warm light on ribs and jaw: PASS. The shot is printed again.
 - "Stairs" beside the hood in `rise` 570-574: square breeches of the guns against the sky, moving with the body. No fault.
 - Second print is now 924 pictures (unfold, face, hands, volley, wide, run, side, tower, found, end) in four parts f5a-f5d. Each part uses at most 5 machines and starts only when 5 of the 20 are free, so the sum stays at 20 or below and no machine waits for the last piece of f4.
+
+**26 Dec, 13:50 UTC. The pier shot is made new.**
+- `pier` looked at once more at 100 % in finished 4K pictures: FAIL A8.3. For about two seconds mother and son are sharp, lit flat from the front and seen face-on, and they look like figures from a game. This is where the audience meets them, so it is not kept.
+- New camera: straight down from above the kite. The kite fills the frame, slides away, and shows two small people whose long shadows walk hand in hand. The shadows stand upright in the picture. It prepares the moment the hands part (`hands`, `dust`) and the reunion (`found`).
+- Two faults found in the tests and fixed: sky mirrored in the water shone up through the gaps between the planks as white dashes (the space under the deck is dark now, only in this shot), and thin gaps broke into dashed lines at 4K (the dark layer lies right under the planks).
+- 4K tests at 0.4, 1.9 and 4.3 s: PASS. The kite lies flat overhead as a real one does. Largest change of camera speed between two pictures 0.11 m/s.
+- The 120 pictures are spread over the quarters f5b, f5c and f5d. The second print is now 1,044 pictures. `prove.py` 14 of 14.

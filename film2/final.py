@@ -129,7 +129,7 @@ def do_kite(shot, t, o):
     k = ST.kite(shot, t); g = ST.clock(shot, t); KO.hide_render = k is None; km.b.inputs["Emission Strength"].default_value = {"ascent": .055, "blackout": .02}.get(shot, 0.)      # thin paper: the sky behind it shines through
     if STR[0]: me = STR[0].data; bpy.data.objects.remove(STR[0]); bpy.data.meshes.remove(me); STR[0] = None
     if k is None: return
-    KO.location = k; KO.rotation_euler = (-.5 + .25 * math.sin(g * 3), .25 * math.sin(g * 2.2), .25 * math.sin(g * 1.7)); M = KO.rotation_euler.to_matrix(); tail0 = np.array(k) + np.array(M @ Vector((0, 0, -.56))); u = np.linspace(0, 1, 26); wind = np.array([.35, .8, -.55]); tail = tail0 + np.outer(u * 1.9, wind / np.linalg.norm(wind)) + np.stack([.10 * np.sin(u * 9 - g * 9) * u, .05 * np.cos(u * 8 - g * 8) * u, .09 * np.sin(u * 7 - g * 7) * u], 1); L = [tail]
+    KO.location = k; KO.rotation_euler = ((1.10 if shot == "pier" else -.5) + .25 * math.sin(g * 3), .25 * math.sin(g * 2.2), .25 * math.sin(g * 1.7)); M = KO.rotation_euler.to_matrix(); tail0 = np.array(k) + np.array(M @ Vector((0, 0, -.56))); u = np.linspace(0, 1, 26); wind = np.array([.35, .8, -.55]); tail = tail0 + np.outer(u * 1.9, wind / np.linalg.norm(wind)) + np.stack([.10 * np.sin(u * 9 - g * 9) * u, .05 * np.cos(u * 8 - g * 8) * u, .09 * np.sin(u * 7 - g * 7) * u], 1); L = [tail]
     if shot in ("city", "pier", "birds", "stop"): h = cast.fist["ilo"] + [0, 0, .024]; s = np.linspace(0, 1, 40)[:, None]; sag = .12 + .9 * (ST.ss(1, 3.4, t) if shot == "stop" else 0); L.append(h * (1 - s) + np.array(k) * s - np.array([0, 0, 1]) * sag * 4 * s * (1 - s))
     STR[0] = W2.tubes(L, .0035, G2["cloth"][0], G2, "string", 5)
 # ---- light rig that follows the story
@@ -141,8 +141,14 @@ for o in SO:
     if me.name in names: continue
     names[me.name] = len(ms_); v = np.zeros(len(me.vertices) * 3, "f4"); me.vertices.foreach_get("co", v); me.calc_loop_triangles(); q = np.zeros(len(me.loop_triangles) * 3, "i4"); me.loop_triangles.foreach_get("vertices", q); vs.append(v); ts.append(q + nv); ms_.append(nt); mc.append(len(q) // 3); nv += len(v) // 3; nt += len(q) // 3
 geo = [np.concatenate(vs), np.concatenate(ts).astype("i4"), np.array(ms_, "i4"), np.array(mc, "i4")]; imesh = np.array([names[o.data.name] for o in SO], "i4"); print("ready %.0fs, %.2fM triangles, %d objects" % (time.time() - T0, nt / 1e6, len(SO)), flush=True)
+DARK = []
+def underdeck(on):
+    """seen from straight above, sky mirrored in the water shines up through the gaps between the planks as white dashes. Under a real deck it is dark"""
+    if on and not DARK: me = bpy.data.meshes.new("underdeck"); me.from_pydata([(-4.4, 1, ST.DECK - .088), (4.4, 1, ST.DECK - .088), (4.4, 166, ST.DECK - .088), (-4.4, 166, ST.DECK - .088)], [], [(0, 1, 2, 3)]); mt = bpy.data.materials.new("underdeck"); mt.use_nodes = True; b_ = mt.node_tree.nodes["Principled BSDF"]; b_.inputs["Base Color"].default_value = (.012, .014, .014, 1); b_.inputs["Roughness"].default_value = 1.; b_.inputs["Specular IOR Level"].default_value = 0.; me.materials.append(mt); DARK.append(bpy.data.objects.new("underdeck", me)); link(DARK[0])
+    if DARK: DARK[0].hide_render = not on
 CY = {}
 def pose(shot, t, g, c):
+    underdeck(shot == "pier")
     o = place(shot, t); do_kite(shot, t, o); ey_ = shot == "eye"; PO["ilo", "skin"].hide_render = ey_; PO["ilo", "hood"].hide_render = ey_; PUD.update(shot, t); EYE.update(ey_, ST.people(shot, t)["ilo"][0] + ST.EYE_ILO, 1., *ST.fright(t)); fa_ = shot == "face"; rd_ = RD[0] = shot in RIDE; HO.hide_render = fa_ or rd_; KID.update(rd_, None, CH.FIT["ilo"][1], base=CH.ride(o, "ilo", cast.b["ilo"]) if rd_ else None, **CH.feel(shot, "ilo", t)); ac = ST.acting(t); rs = ac.pop("rise"); m_ = ST.people(shot, t)["mara"][0]; FACE.update(True, None, 1., base=CH.ride(o, "mara", cast.b["mara"]), **CH.feel(shot, "mara", t)) if rd_ else FACE.update(fa_, m_ + MEYE + [0, 0, .024 + rs], 1., turn=math.pi, **ac); GM.pose(C, G, shot, c); four_eyes(c); w = ST.where(c); C["root"].matrix_world = Matrix.Translation((w[0], w[1], 0)) @ C["root"].matrix_world
     for ob, b in BLD: ob.color[0] = LK.power_at(b, g); ob.color[2] = .12 + min(.55, .16 * sum(1 for h in FX.HIT if h[0] < g and abs(h[2] - b["y"]) < 9 and h[1] * b["x"] > 0)) if abs(b["x"]) < 40 else .12
     ROAD.color[0] = ST.ss(ST.start("blackout"), ST.start("unfold"), g); ROAD.color[1] = ST.ss(ST.start("tower") + 3.4, ST.start("dust") + .5, g)                 # soaked by the devil's water, dulled when the dust comes down

@@ -6,7 +6,7 @@ Original story and characters. 90 seconds, 24 fps, 2.39:1.
 | Time | Shot | Camera | Story beat | Sound |
 |---|---|---|---|---|
 | 0:00.0 | Harbour city in bright afternoon sun, ferries, gulls | Slow drift at roof height | A normal day | Gulls, water, distant traffic |
-| 0:05.0 | Mara and Ilo walk the pier under their red kite | Starts beside the kite, slides down its string and stops above the two of them and their long shadows | We like them. The string ties him to the thing he loves, and later he loses it | Footsteps, kite flutter, his laugh-like breath |
+| 0:05.0 | Mara and Ilo walk the pier under their red kite | Straight down from above the kite: it fills the picture, slides away, and there are the two of them, small, with long shadows standing upright and hand in hand. No face is seen, the hands are the story: later they part, and find each other again | We like them. The string ties him to the thing he loves, and later he loses it | Footsteps, kite flutter, his laugh-like breath |
 | 0:10.0 | Gulls leave all at once; water slides back from the pier | Low, locked off | Something is wrong | Gulls stop. Sound thins out |
 | 0:14.0 | Ilo stops. The kite string goes slack | Flat on the planks behind his boots, creeping closer, long shadows reaching towards us | He sees it first. From down here he is a giant, for the last time | One low note, barely there |
 | 0:17.5 | Horns, then a skull, lift in front of the sun | Long lens, from behind their heads | It rises, slowly | Deep groan, water pouring |

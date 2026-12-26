@@ -58,7 +58,8 @@ def people(shot, t):
 def kite(shot, t):
     """kite position; None when it is out of the story"""
     g = clock(shot, t); fl = V(.5 * math.sin(g * 1.7) + .2 * math.sin(g * 4.1), .4 * math.sin(g * 1.1), .4 * math.sin(g * 2.3)); p = people(shot, t)["ilo"][0]
-    if shot in ("city", "pier"): return p + V(1.3, 6.5, 6.3) + fl
+    if shot == "pier": return p + V(1.0, 3.4, 8.0) + fl
+    if shot == "city": return p + V(1.3, 6.5, 6.3) + fl
     if shot == "birds": return p + V(1.3, 6.5, 6.3 - 1.0 * ss(3, 5, t)) + fl * .6
     if shot == "stop": k = ss(.8, 3.4, t); return p + V(1.2, 6.2, lerp(5.3, 1.0, k)) + fl * .4 * (1 - k)
     if shot in ("rise", "eye", "blackout", "over", "shadow"): return p + V(1.25, 2.3, .72) + .12 * fl
@@ -88,8 +89,8 @@ def acting(t):
 def camera(shot, t):
     u = t / (LEN[shot] / FPS); g = clock(shot, t); P = people(shot, t); m, i = P["mara"][0], P["ilo"][0]; c = where(g)
     if shot == "city": return V(lerp(-13, -9, u), lerp(-168, -158, u), lerp(47, 44, u)), V(lerp(3, 1, u), 40, lerp(24, 25, u)), 27, 0, .10, 0
-    if shot == "pier":                                                         # we come down the kite's own string, from the thing he loves to the two of them, and stop above their heads, close enough to hear them
-        k = ss(.35, 5.3, t); a = kite(shot, t) + V(.62, 1.55, 1.15); b = i + V(.75, 5.3, 2.75); return lerp(a, b, k) + V(.5 * math.sin(math.pi * k), 0, -.55 * math.sin(math.pi * k)), lerp(i + V(-.1, -.3, .9), .5 * (m + i) + V(0, 0, 1.0), k), lerp(22, 32, k), lerp(-7, 0, ss(.2, 3.2, t)), .35 + .3 * k, 0
+    if shot == "pier":                                                         # from behind his kite, straight down: two small people, and their long shadows walking hand in hand. We never see a face; their hands are the story
+        k = ss(-.4, 4.2, t); n_ = ss(2.2, 6.4, t); a = kite(shot, t) + V(.55, 1.15, 1.55); c_ = .5 * (m + i); b = V(c_[0] + .35, c_[1] + .1, DECK + 11.8 - 2.5 * n_); return lerp(a, b, k), lerp(i + V(.2, -1.0, .9), V(c_[0] + .25, c_[1] - 2.45, DECK), k), lerp(24, 22, k), lerp(-13, 4, ss(-.3, 5.6, t)), .30, 0
     if shot == "birds": return V(-7.6, 118, 1.0), V(-1.5, 140, 1.9), 28, 0, 0, 0
     if shot == "stop": return i + V(lerp(.62, .52, u), lerp(-2.75, -2.10, ss(0, 3.4, t)), .17), i + V(lerp(.50, .62, u), 6, lerp(2.35, 1.95, ss(.6, 3.2, t))), 20, lerp(-3.5, -1, u), .16, 0      # flat on the planks behind his boots: he is a giant here, for the last time
     if shot == "rise": return V(.05, lerp(153.3, 153.8, u), DECK + .92), V(.05, 760, lerp(78, 122, ss(.5, 7.5, t))), 33, 0, .22, 0
