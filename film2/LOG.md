@@ -257,3 +257,5 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 **26 Dec, 14:00 UTC. Strict pass on finished pictures.**
 - A7.5, A7.6, A7.11: PASS, proof in the checklist.
 - A8.8 in `shadow` 716-745: FAIL. While the day goes out the sun loses its halo and becomes a flat white dot with a hard edge. All other daylight shots keep the halo. Fixed on the finished pictures with `sunhalo.py`: scattered light only from the part of the disc that is uncovered, so it goes as guns and horns cross it. Twelve pictures tested at 100 %: PASS. It runs over all 72 when they are here.
+- `dust` (62 of 72 pictures here): FAIL A8.8. The embers are large, round and all equally bright, like fairy lights. The same fault was fixed in `found` and `end` this morning; I had left `dust` as it was, which was wrong. Now the same ash in all three shots: most of it faint and small, a few bright. Four tests: PASS. The 72 pictures are printed again as f5e when machines come free; no delay expected, f5d ends later.
+- `blackout` 817 seen whole: windows, lamps and their reflections right, PASS.
