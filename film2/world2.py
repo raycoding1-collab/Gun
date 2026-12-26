@@ -107,7 +107,9 @@ def pier(G):
 def land():
     """yards and lots behind the houses: packed earth, old concrete and grass in large quiet patches"""
     m = NT("land"); v = m.geo(); a, b = m.noise(v, .045, 5, .6), m.noise(v, .9, 5, .65); c = m.mix(m.ramp(a, [(.42, 0.), (.56, 1.)]), (.105, .100, .092), (.040, .052, .026)); c = m.mix(m.ramp(b, [(.35, 0.), (.7, .45)]), c, (.060, .055, .048)); m.l(c, m.b.inputs["Base Color"]); m.b.inputs["Roughness"].default_value = .88; return m.mat
+CLUTTER = []                                                                   # x, y and half sizes of the bins, boxes and signs, for whoever runs past them
 def street(G):
+    CLUTTER.clear()
     m = MB(); m.box((0, -350, D - .10), (22, 656, .2), 0); m.box((0, -11, D - .10), (900, 22, .2), 0); m.obj("road", [G["asphalt"]], 0, 0); m = MB(); [m.box((sx * 13.5, -348.45, D + .02), (5, 653.1, .28), 0) for sx in (-1, 1)]; [m.box((sx * 233, -24.6, D + .02), (434, 5.4, .28), 0) for sx in (-1, 1)]; m.box((0, -.55, D + .06), (900, 1.1, .5), 0); m.obj("pavements", [G["pave"]], .02, 0); m = MB()
     m.box((0, -.55, D / 2 - 3.2), (900, .7, D + 6.0), 0); m.box((0, -.12, D - .52), (900, .30, .34), 0); [m.box((x, -.06, D / 2 - 2.6), (.34, .30, D + 4.9), 1) for x in np.arange(-448, 449, 4.8) if abs(x) > 5.4]; m.obj("quaywall", [G["pile"], G["wood"]], .02, 0); m = MB(); m.box((0, -1600, D - 2.2), (6000, 3150, 4), 0); m.obj("land", [land()], 0, 0); m = MB(); y = -30
     while y > -640: m.box((0, y, D + .006), (.14, 2.4, .006), 0); y -= 6
@@ -123,6 +125,7 @@ def street(G):
     wash.obj("washing", G["cloth"], 0, 60); m = MB()
     for y in np.arange(-33, -600, -7.3):
         for sx in (-1, 1): k = r.random(); x = sx * r.uniform(11.6, 12.6); 
+        CLUTTER.append((x, y, .36, .46))
         if k < .40: m.lathe([(.26, 0, 0), (.30, .85, 0), (.33, .87, 0), (.28, .98, 0), (0, 1.02, 0)], 14, 0, o=(x, y, D + .15))
         elif k < .62: m.box((x, y, D + .15 + .55), (.5, .75, 1.1), 0); m.box((x - sx * .02, y, D + 1.3), (.6, .85, .08), 0)
         elif k < .8: m.box((x, y, D + 1.45), (.06, .06, 2.7), 0); m.box((x, y, D + 2.6), (.05, .6, .6), 1)

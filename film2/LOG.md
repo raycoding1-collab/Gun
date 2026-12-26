@@ -203,3 +203,10 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - First half: 1,026 of 1,080 pictures in, one machine still working. Eye repair applied to all 19 pictures from 640 to 658; veins, grain and iris unchanged.
 - Measured on the finished pictures: daylight 29.1, blackout 2.3 (linear light, percent), a drop of 92 %. No pure white; pure black at most 0.94 %.
 - Fault found at full size in `birds` and `blackout`: the sloping braces under the pier met in mid-air with no post. A middle post now stands at every row. Checked in four stills. `birds` and `blackout` are added to run f3 (now 1,368 pictures); no other finished shot sees under the pier.
+
+**26 Dec, 07:05 UTC. Three more faults found at full size, before the attack was rendered.**
+- *People inside things.* A runner in `volley` stood waist-deep in a parked car. Counted over every picture of the attack: 16 collisions with cars and lamp posts, 394 runner-pictures. New `crowdpath.py`: each runner picks a side, swerves early and turns with the swerve. Counted again: 0 with cars, lamps and bins, 0 with each other, 0 with Mara and Ilo. The strollers of the daytime shots (5 more cases) use the same rule: 0.
+- *Rubble that balanced.* 852 of 1,053 stones came to rest on a corner or an end, 196 of them standing upright. They now topple until their weight can get no lower: 7 slightly unstable, 0 upright. 32 stones that would have come to lie inside parked cars are left out from the start.
+- *Checked in stills:* city, volley, run, side, tower, dust, found, end.
+- Eye pictures 639 and 659 repaired; 659 had the longest scratches. `stop`, `rise`, `eye`, `ascent`, `unfold`, `gaze`, `hands` are complete, 792 pictures, none missing.
+- Run f3 (51910051880) was stopped by me after a few minutes because it had started without these fixes. Run f4 has the same 1,368 pictures, in 40 pieces on at most 20 machines at once, so that a slow machine cannot reach the time limit.

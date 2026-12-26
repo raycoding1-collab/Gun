@@ -1,5 +1,5 @@
 """Solid damage: holes that stay in the walls, rubble that lands and lies there, and the tower as pieces with their own weight."""
-import bpy, bmesh, numpy as np, math, story as ST, fx2 as FX, world2 as W2
+import bpy, bmesh, numpy as np, math, story as ST, fx2 as FX, world2 as W2, town
 from scene import MB, NT; from mathutils import Matrix, Euler, Vector, Quaternion, noise as mnoise
 link = lambda o: bpy.context.scene.collection.objects.link(o)
 def rock(name, seed, mats, sub=2, amp=.35):
@@ -66,18 +66,38 @@ class Wreck:
         if not hasattr(s, "_h"): s._h = {}; r = np.random.default_rng(2); q = r.normal(0, 1, (160, 3)); s._q = q / np.linalg.norm(q, axis=1)[:, None]
         if me.name not in s._h: V = np.array([v.co for v in me.vertices]); s._h[me.name] = V[np.unique((V @ s._q.T).argmax(0))]
         return s._h[me.name]
+    def incar(s):
+        """lumps that would come to lie inside a parked car are left out from the start"""
+        if not hasattr(s, "_c"):
+            C = np.array([(b["x"], b["y"]) for b in town.layout() if b["kind"] == "car"]); s._c = set()
+            for i, (o, t0, X, v, w, sz) in enumerate(s.D):
+                zf = ST.DECK + sz * .22 + (.16 if abs(X[0]) > 11 else 0); tl = (v[2] + math.sqrt(max(v[2]**2 + 2 * 9.81 * (X[2] - zf), 0))) / 9.81; q = np.abs(C - (X + v * (tl + .4))[:2])
+                if sz > .2 and ((q[:, 0] < .93 + sz * .4) & (q[:, 1] < 2.2 + sz * .4)).any(): s._c.add(i)
+        return s._c
+    def flat(s, i, o, w, tl):
+        """how a thrown lump lies in the end: it topples from the way it lands until its weight can get no lower. Returns axis times angle, in the world"""
+        if not hasattr(s, "_f"): s._f = {}
+        if i not in s._f:
+            E = s.hull(o.data) * np.array(o.scale); E = E - E.mean(0); Rf = np.array(Euler(tuple(w * (tl + .4))).to_matrix()); d0 = -Rf[2]; r = np.random.default_rng(i); D = np.vstack([d0[None], d0 + r.normal(0, .55, (11, 3))]); D /= np.linalg.norm(D, axis=1)[:, None]; best, bh = d0, 9e9
+            for step in np.geomspace(.09, .0015, 170):
+                q = D @ E.T; c = E[q.argmax(1)]; h = q.max(1); j = int(h.argmin())
+                if h[j] < bh: best, bh = D[j].copy(), h[j]
+                gr = c - (c * D).sum(1)[:, None] * D; D = D - step * gr / (np.linalg.norm(gr, axis=1)[:, None] + 1e-9); D /= np.linalg.norm(D, axis=1)[:, None]
+            v = Rf @ best; ax = np.cross(v, [0, 0, -1.]); n = np.linalg.norm(ax); s._f[i] = ax / (n + 1e-9) * math.atan2(n, -v[2])
+        return s._f[i]
     def update(s, shot, t):
         g = ST.start(shot) + t; tw = g - FX.TW; whole = tw < -1.2; s.tower.hide_render = not whole
         for o, t0 in s.W: o.hide_render = g < t0 + .03; o.color = (max(0, min(1, 1.3 - (g - t0) * .10)) if g > t0 else 0, 0, 0, 1)
-        for o, t0, X, v, w, sz in s.D:
-            a = g - t0; o.hide_render = a < 0
-            if a < 0: continue
+        for i_, (o, t0, X, v, w, sz) in enumerate(s.D):
+            a = g - t0; o.hide_render = a < 0 or i_ in s.incar()
+            if o.hide_render: continue
             zf = ST.DECK + sz * .22 + (.16 if abs(X[0]) > 11 else 0); tl = (v[2] + math.sqrt(max(v[2]**2 + 2 * 9.81 * (X[2] - zf), 0))) / 9.81
             if a < tl: p = X + v * a - np.array([0, 0, 4.905 * a * a]); ang = a
-            else: b = a - tl; vz = min(abs(v[2] - 9.81 * tl) * .28, 3.2); th = 2 * vz / 9.81; k = .4 * (1 - math.exp(-b * 2.6)); p = X + v * (tl + k); p[2] = zf + (max(vz * b - 4.905 * b * b, 0) if b < th else 0); ang = tl + k
+            else: b = a - tl; vz = min(abs(v[2] - 9.81 * tl) * .28, 3.2); th = 2 * vz / 9.81; k = .4 * (1 - math.exp(-b * 2.6)); p = X + v * (tl + k); p[2] = zf + (max(vz * b - 4.905 * b * b, 0) if b < th else 0); ang = tl + .4 * (1 - math.exp(-b * 4.5))
             p[0] = max(min(p[0], 15.4), -15.4); o.rotation_euler = e_ = tuple(w * ang)
-            if a >= tl:                                                          # rests on its real lowest corner, a little sunk in
-                E = s.hull(o.data) * np.array(o.scale); lo = float((E @ np.array(Euler(e_).to_matrix())[2]).min()); k = min((a - tl) / .12, 1); up = p[2] - zf; p[2] = p[2] * (1 - k) + k * (ST.DECK + (.165 if abs(p[0]) > 11 else 0) - .02 - .05 * sz - lo + up)
+            if a >= tl:                                                          # topples onto a flat side and rests on it, a little sunk in
+                q_ = s.flat(i_, o, w, tl) * float(ST.ss(0, .65, a - tl)); M_ = np.array((Quaternion(Vector(q_).normalized(), float(np.linalg.norm(q_))) if np.linalg.norm(q_) > 1e-6 else Quaternion()).to_matrix()) @ np.array(Euler(e_).to_matrix()); o.rotation_euler = Matrix(M_.tolist()).to_euler("XYZ")
+                E = s.hull(o.data) * np.array(o.scale); lo = float((E @ M_[2]).min()); k = min((a - tl) / .12, 1); up = p[2] - zf; p[2] = p[2] * (1 - k) + k * (ST.DECK + (.165 if abs(p[0]) > 11 else 0) - .02 - .05 * sz - lo + up)
             o.location = p
         for o, c in s.T:
             o.hide_render = whole; [setattr(k, "hide_render", whole) for k in o.children]
