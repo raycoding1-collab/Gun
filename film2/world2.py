@@ -93,6 +93,7 @@ def pier(G):
     o = m.obj("deck", [G["wood"]], .006, 30); m = MB(); [m.box((sx * x, ST.PIER_END / 2, D - .28), (.24, ST.PIER_END, .38), 0) for sx in (-1, 1) for x in (1.6, 4.5)]; [m.box((0, y, D - .58), (10, .30, .30), 0) for y in np.arange(4, 168, 8)]
     for sx in (-1, 1):
         for y in np.arange(4, 168, 8.): m.lathe([(.27, -9, 0), (.27, .4, 0), (.25, D - .4, 0)], 16, 0, o=(sx * 4.4 + r.normal(0, .04), y, 0)); m.box((sx * 2.2, y, D - 1.7), (4.6, .14, .16), 0, np.array([[math.cos(.45), 0, -sx * math.sin(.45)], [0, 1, 0], [sx * math.sin(.45), 0, math.cos(.45)]]))
+    for y in np.arange(4, 168, 8.): m.lathe([(.24, -9, 0), (.24, .5, 0), (.22, D - .4, 0)], 16, 0, o=(0, y, 0))      # middle post: the sloping braces meet here
     m.obj("piles", [G["pile"]], 0, 45); m = MB()
     for sx in (-1, 1):
         for y in np.arange(2, 168, 2.4): m.box((sx * 4.86, y, D + .54), (.075, .075, 1.08), 0); m.box((sx * 4.86, y, D + 1.10), (.11, .11, .04), 0)

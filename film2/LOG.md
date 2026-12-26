@@ -197,3 +197,9 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - Strollers who walk on past the pavement hovered 15 cm over the quay: fixed.
 - Because of this `city`, `pier`, `over` and `shadow` (360 pictures) are rendered again together with the second half: run f3, 1176 pictures. Runs f2 and the first f3 were cancelled by me while still waiting, nothing was lost.
 - My street test used too much memory here and one of the two hands renders was stopped by the system. No finished picture was lost; its last eight run again. Rule: no other scene next to two 4K renders.
+
+**26 Dec, 06:40 UTC. Hands finished; floating braces under the pier.**
+- `hands`: all 60 pictures present, no jumps, checked at full size: PASS.
+- First half: 1,026 of 1,080 pictures in, one machine still working. Eye repair applied to all 19 pictures from 640 to 658; veins, grain and iris unchanged.
+- Measured on the finished pictures: daylight 29.1, blackout 2.3 (linear light, percent), a drop of 92 %. No pure white; pure black at most 0.94 %.
+- Fault found at full size in `birds` and `blackout`: the sloping braces under the pier met in mid-air with no post. A middle post now stands at every row. Checked in four stills. `birds` and `blackout` are added to run f3 (now 1,368 pictures); no other finished shot sees under the pier.
