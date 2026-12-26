@@ -220,8 +220,8 @@ def knit(img, z, inv, raw=None):
     EDGE.clear()
     if not n: return img
     z1 = np.minimum(cv2.erode(zc.astype("f4"), np.ones((3, 3))), zc)[y, x]; A, B = np.zeros((n, 3)), np.zeros((n, 3)); ca, cb, ia, ib = (np.zeros(n) for _ in range(4))
-    for r in (1, 2, 3):
-        ta, tb = ca == 0, cb == 0
+    for r in (1, 2, 3, 5, 7, 10):                                              # loose hair can fill more than three pixels: then what is behind it lies further off
+        ta, tb = (ca == 0) & (r < 4), cb == 0
         for j in range(-r, r + 1):
             for i in range(-r, r + 1):
                 if max(abs(i), abs(j)) != r: continue
