@@ -42,7 +42,9 @@ kf = (.5 + .5 * np.sin(6.283 * 11 * T + 3 * np.sin(6.283 * .7 * T))) * np.clip(.
 fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), "steps.json"); steps = json.load(open(fn)) if os.path.exists(fn) else []
 dn = lambda t: 1. if not Pi <= t < Bi else .22 + .78 * float(np.clip((t - Pi - .8) / 3.2, 0, 1))      # on the pier we start up beside the kite: their steps reach us as we come down its string
 for t, who, kind in steps: k = int(r.integers(4)); w = who == "ilo"; dg = dn(t); near.put(rec(1269, .2 + 1.05 * k, .5 + 1.05 * k, 1.25 if w else .95, lo=140, fo=.12) + 0, t, dg * (.10 if kind == "walk" else .22) * (.7 if w else 1), .25 if w else -.25, .15); near.put(rec(1975, 0, .25, 1.6 if w else 1.2, fo=.15), t, dg * (.05 if kind == "walk" else .13) * (.6 if w else 1), 0, .1)
-# ---- it rises: seen first, heard 1.8 s later
+# ---- its voice comes first: a groan from far out, under the water, metal in it. It is why the boy stops and looks at the sea
+beast.put(rec(90, .6, 1.38, .24, hi=210, fi=1.0, fo=1.0), So + .10, .62, .10, .9, .55); beast.put(rec(1972, 0, .66, .25, hi=320, fi=1.0, fo=1.0), So + .60, .26, .15, .9, .7)
+# ---- it rises: seen at once, and its full voice reaches the pier 1.8 s later
 R0 = AT["rise"]; far = lambda g: np.linalg.norm(ST.where(g) - ST.V(.5, 157, 4)) / C; a0 = R0 + far(R0) - (ST.clock("rise", 0) - R0)
 score.put(rec(1177, 20, 34, .7, fi=3, fo=3), So + .4, .10, 0, .3, .6); score.put(rec(2297, 0, 7, .5, fi=2, fo=4), 21.0, .22, 0, .4, .6)
 beast.put(rec(90, .6, 4.4, .30, fi=1.0, fo=2.5), a0, .62, .05, .8, .5); beast.put(rec(2958, 0, 6, .42, hi=260, fi=.6, fo=3), a0 + .4, .55, 0, .6, .6); beast.put(rec(2231, .4, 1.9, .28, hi=900, fi=.8, fo=1.6), a0 + 4.6, .30, 0, .9, .5); beast.put(rec(1972, 0, 4, .33, hi=420, fi=1.0, fo=4), 29.6, .60, .1, .9, .6); beast.put(rec(1976, .3, 4, .27, hi=350, fi=1.5, fo=4), 35.4, .45, -.1, .9, .6)
