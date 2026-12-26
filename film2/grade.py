@@ -1,5 +1,6 @@
 """Lens and film: python grade.py IN OUT. Depth of field, camera motion blur, glare, tone curve, colour by story time, grain."""
 import numpy as np, cv2, glob, os, sys, math, ctypes as ct, story as ST, look as LK
+def ss(a, b, x): u = np.clip((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u)
 def soft(a, s):
     """a wide blur holds no fine detail, so it is worked out on a smaller copy: same light, a fraction of the time"""
     f = int(s // 6)
@@ -61,8 +62,8 @@ def clean(vel, z):
     out[y, x] = np.where(m[:, None] > 0, a / np.maximum(m, 1)[:, None], 0); return out
 def shutter(img, z, shot, t, vel=None):
     """a 180 degree shutter: the camera's travel and every object's own travel, blurred with respect for who is in front"""
-    h, w = z.shape; vel = clean(vel, z) if vel is not None else None; p, r, u, f, le = ST.basis(shot, t); tx = 18 / le; ty = tx * h / w; X, Y = np.meshgrid((np.arange(w) + .5) / w * 2 - 1, 1 - (np.arange(h) + .5) / h * 2); Q = p + z[..., None] * (f + (X * tx)[..., None] * r + (Y * ty)[..., None] * u); q = []
-    for s in (-.5, .5): p2, r2, u2, f2, l2 = ST.basis(shot, max(t + s * .5 / 24, 0)); d = Q - p2 + (vel * s if vel is not None else 0); k = np.maximum(d @ f2, .02); q.append(np.stack([((d @ r2) / k / (18 / l2) + 1) * w / 2, (1 - (d @ u2) / k / (18 / l2 * h / w)) * h / 2], -1))
+    op = float(os.environ.get('SHUT', 0)) or ST.SHUT.get(shot, .5); h, w = z.shape; vel = clean(vel, z) if vel is not None else None; p, r, u, f, le = ST.basis(shot, t); tx = 18 / le; ty = tx * h / w; X, Y = np.meshgrid((np.arange(w) + .5) / w * 2 - 1, 1 - (np.arange(h) + .5) / h * 2); Q = p + z[..., None] * (f + (X * tx)[..., None] * r + (Y * ty)[..., None] * u); q = []
+    for s in (-.5, .5): p2, r2, u2, f2, l2 = ST.basis(shot, max(t + s * op / 24, 0)); d = Q - p2 + (vel * s * (op / .5) if vel is not None else 0); k = np.maximum(d @ f2, .02); q.append(np.stack([((d @ r2) / k / (18 / l2) + 1) * w / 2, (1 - (d @ u2) / k / (18 / l2 * h / w)) * h / 2], -1))
     v = (q[1] - q[0]).astype("f4"); L = np.linalg.norm(v, axis=-1); cap = w * .045; v = np.ascontiguousarray(v * np.minimum(1, cap / np.maximum(L, 1e-6))[..., None], "f4"); mx = float(np.minimum(L, cap).max())
     if mx < .5: return img
     zn = np.minimum(z, 3e4).astype("f4"); lo = cv2.erode(zn, np.ones((3, 3))); rim = zn > lo * 1.05 + .04                    # a pixel on the outline carries light of the near thing: it travels with it, or it stays behind as a bright thread
@@ -71,6 +72,10 @@ def shutter(img, z, shot, t, vel=None):
         for j in (-1, 0, 1):
             for i in (-1, 0, 1): Y, X = np.clip(yy + j, 0, h - 1), np.clip(xx + i, 0, w - 1); m = zn[Y, X] < bz; bz[m] = zn[Y, X][m]; by_[m], bx_[m] = Y[m], X[m]
         m = np.linalg.norm(v[by_, bx_] - v[yy, xx], axis=-1) > 1.5; yy, xx, by_, bx_ = yy[m], xx[m], by_[m], bx_[m]; vn, zv = v[by_, bx_], z[by_, bx_]; v = v.copy(); z = z.astype("f4").copy(); v[yy, xx] = vn; z[yy, xx] = zv
+        # light grazing an outline sits in one pixel, in steps. Smeared sideways the steps become a comb: even it out along the outline first, near side only
+        K = w / 3840; ks = np.ones((max(int(round(9 * K)) | 1, 3),) * 2, "u1"); l9 = cv2.erode(zn, ks); band = cv2.dilate(rim.astype("u1"), ks).astype(bool) & (L > .8 * K)
+        if band.any():
+            nr = ((zn < l9 * 1.05 + .04) | rim).astype("f4"); s_ = max(2.4 * K, .7); den = cv2.GaussianBlur(nr, (0, 0), s_); ev = cv2.GaussianBlur(np.minimum(img, 60).astype("f4") * nr[..., None], (0, 0), s_) / np.maximum(den, 1e-3)[..., None]; k = (band & (nr > 0)).astype("f4") * np.clip((L / K - .8) / 1.6, 0, 1); img = img * (1 - k[..., None]) + ev * k[..., None]
     a, o, zz = np.ascontiguousarray(img, "f4"), np.zeros_like(img, "f4"), np.ascontiguousarray(z, "f4"); v = np.ascontiguousarray(v, "f4"); _L.mblur(fp(a), fp(v), fp(zz), w, h, int(np.clip(mx, 9, 41)), ct.c_float(mx), fp(o)); return o
 def streaks(img, z, q, shot, lens, t):
     """rain, sparks and rounds. They carry their own travel, so they go in after the shutter; out of focus they get wider and dimmer"""
@@ -104,8 +109,12 @@ def edges(c):
         for sg in (-1, 1): out += g * cv2.remap(c, X + (sg * d * tx).astype("f4"), Y + (sg * d * ty).astype("f4"), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         tot += 2 * g
     k = k[..., None].astype("f4"); return c * (1 - k) + out / tot * k
+def ember(img, dark):
+    """glowing metal and coals are orange right up to white heat; the raw picture gave their hottest parts too much green, which the tone curve turns to lime"""
+    if dark < .4: return img
+    r, g, b = img[..., 0], img[..., 1], img[..., 2]; k = ss(.8, 2.5, r) * ss(.60, .42, b / np.maximum(r, 1e-4)) * min((dark - .4) / .3, 1); lim = np.maximum(r * (.34 + .20 * ss(3, 40, r)), 1.9 * b); out = img.copy(); out[..., 1] = g + (np.minimum(g, lim + .10 * np.maximum(g - lim, 0)) - g) * k; return out
 def finish(img, z, shot, t, fid, vel=None, q=None, e=None, ek=None):
-    img, z = img.astype("f4"), z.astype("f4"); img = plainsea(img, z, shot, t); h, w = z.shape; K = w / 1920; L = LK.look(shot, t); le = ST.basis(shot, t)[4]; img = sunglare(streaks(shutter(dof(img, z, shot, le, t, e, ek), z, shot, t, vel), z, q, shot, le, t), z, L, K) * L["expo"]; img = img * .925 + .035 * soft(np.minimum(img, 40), 9 * K) + .040 * soft(np.minimum(img, 40), 48 * K); hot = np.minimum(np.maximum(img - 1.0, 0), 130); img = img + sum(g * soft(hot, s * K) for s, g in ((3, .07), (10, .045), (32, .030), (95, .018))); img[..., 0] += .03 * cv2.GaussianBlur(hot[..., 0], (0, 0), 6 * K); y, x = np.mgrid[0:h, 0:w].astype("f4"); img *= (1 - .30 * (((x / w - .5) * 1.8)**2 + ((y / h - .5) * 1.1)**2)**1.3)[..., None]
+    img, z = img.astype("f4"), z.astype("f4"); img = plainsea(img, z, shot, t); h, w = z.shape; K = w / 1920; L = LK.look(shot, t); le = ST.basis(shot, t)[4]; img = sunglare(streaks(shutter(dof(img, z, shot, le, t, e, ek), z, shot, t, vel), z, q, shot, le, t), z, L, K) * L["expo"]; img = ember(img, L["dark"]); img = img * .925 + .035 * soft(np.minimum(img, 40), 9 * K) + .040 * soft(np.minimum(img, 40), 48 * K); hot = np.minimum(np.maximum(img - 1.0, 0), 130); img = img + sum(g * soft(hot, s * K) for s, g in ((3, .07), (10, .045), (32, .030), (95, .018))); img[..., 0] += .03 * cv2.GaussianBlur(hot[..., 0], (0, 0), 6 * K); y, x = np.mgrid[0:h, 0:w].astype("f4"); img *= (1 - .30 * (((x / w - .5) * 1.8)**2 + ((y / h - .5) * 1.1)**2)**1.3)[..., None]
     lm = (img @ np.array([.2126, .7152, .0722], "f4"))[..., None]; ov = np.clip(np.log2(np.maximum(lm, 1e-4)) / 8, 0, .38); img = img * (1 - ov) + lm * np.array([1.05, 1., .93], "f4") * ov; c = tone(shoulder(img * .80)); l = (c @ np.array([.2126, .7152, .0722], "f4"))[..., None]; e = 255 * l[..., 0].astype("f4") ** (1 / 2.2); kk = np.ones((max(int(9 * K), 5),) * 2, "u1"); BURN[0] = 100 * float(((e > 240) & (cv2.dilate(e, kk) - cv2.erode(e, kk) < .75)).mean()); d = L["dark"]; sh = LK.mixa([.95, 1.0, 1.07], [.82, .98, 1.18], d); hi = LK.mixa([1.03, .995, .92], [1.05, .99, .93], d); c = l + (c - l) * (1.06 - .06 * d); c = np.clip(c * (sh * (1 - l) + hi * l) * (1 - np.array([0, .035, .15], "f4") * l ** 5), 0, 1)**(1 / 2.2); c = c + .045 * (c - .5) * (1 - np.abs(2 * c - 1)) * 2; c = edges(crisp(c, K)); r = np.random.default_rng(fid); gr = cv2.GaussianBlur(r.standard_normal((h, w)).astype("f4"), (0, 0), .52 * max(K, .7)); gr /= gr.std() * 2.6; c = c + (gr[..., None] * .021 * (1 - .6 * l)); return np.clip(c * 255 + r.random((h, w, 1)) - .5, 0, 255).astype("u1")
 def one(f, out):
     """finish one rendered picture"""

@@ -222,3 +222,10 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - `wide`: the spray that hits the lens is drawn as ruled lines, like in the ascent: to be repaired with the same method once all pictures are in.
 - `end`: the furnace goes yellow-green: to be corrected in the finished pictures.
 - PASS in overview: city, pier, birds (posts and braces right), over, shadow, blackout, volley, run, side, tower, dust, found.
+
+**26 Dec, 09:50 UTC. The attack gets a second, better print.** Looking at the f4 pictures of the attack at 100 % led to four changes in the finish, each compared before/after on raw 4K pictures:
+- **Shutter.** Volley, wide, run, side and tower were blurred by the film-standard 180 degrees; with the camera running along, both faces were smeared in every second picture (up to 31 px). Now 90 to 120 degrees, as war films do it (`ST.SHUT`): faces, bricks and flying stones are readable. The blur itself was honest: fresh render and machine order give the same speeds.
+- **Water in the air** (`vol2.cpp`): ruled white lines -> faint, uneven drops with soft ends. First try beaded like pearls (FAIL), second smooth (PASS). This replaces the repair afterwards (`widefix.py`, kept as a fallback).
+- **Rim light** on shoulders and hoods stood like a comb after the blur; it is now evened out along the outline first. First try left five teeth (threshold too high), second none.
+- **Ember colour** (`grade.ember`): the hottest parts of furnace and cannon slots had 80 to 100 % as much green as red and turned lime. First try yellow, second pink on the wet road (FAIL), third orange with the road unchanged (PASS).
+- Shots to print again with this: face, volley, wide, run, side, tower, end (660 pictures).

@@ -37,9 +37,9 @@ def patch(im, L, half, w, h):
 
 def samp(im, x, y): return cv2.remap(im, np.asarray(x, "f4").reshape(-1, 1), np.asarray(y, "f4").reshape(-1, 1), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).reshape(-1, 3)
 
-def redo(im, t):
+def redo(im, t, old=None, more=None, e_t=None, n0=240, guard=False):
     h, w = im.shape[:2]; K = w / 3840; o = im.astype("f4"); low = cv2.GaussianBlur(o, (0, 0), 1.4 * K); grain = o - low; info = []
-    old = lines(t, 0, 240, w, h)
+    if old is None: old, more = lines(t, 0, 240, w, h), lines(t, 240, 1500, w, h); e_t = float(ST.ss(.8, 2, t) * (1 - .6 * ST.ss(5, 8, t)))
     for k, nd, x0, y0, x1, y1, R, z in old:                                      # 1. take the ruled lines out
         R = max(R, .55); half = R * 2.1 + 2.5 * K; g = patch(o, (x0, y0, x1, y1), half, w, h)
         if g is None: continue
@@ -48,11 +48,15 @@ def redo(im, t):
         info.append((k, nd, x0, y0, x1, y1, R, max(seen, 0)))
         if seen < .8: continue
         e = np.clip((half - np.abs(c)) / (1.6 * K), 0, 1)[:, None] * np.clip((np.minimum(s, l - s) + half) / (1.6 * K), 0, 1)[:, None]
-        gs = samp(grain, xx + 2 * off * nx, yy + 2 * off * ny) * 1.05; new = bg + gs; o[yy, xx] = o[yy, xx] * (1 - e) + new * e
-    base = cv2.GaussianBlur(o, (0, 0), 30 * K, borderType=cv2.BORDER_REPLICATE); e_t = float(ST.ss(.8, 2, t) * (1 - .6 * ST.ss(5, 8, t))); light = np.maximum(base.reshape(-1, 3).mean(0), 26); light = light * .45 + light.mean() * .55     # the drops take the colour of the light around them
-    more = [(k, nd, x0, y0, x1, y1, max(R, .55), 0.) for k, nd, x0, y0, x1, y1, R, z in lines(t, 240, 1500, w, h)]
+        gs = samp(grain, xx + 2 * off * nx, yy + 2 * off * ny) * 1.05; new = bg + gs
+        if guard:                                                                 # fire, rounds in flight and the edges of things are not water: there only the drop's own light is taken off
+            d_ = (low[yy, xx] - bg).mean(1); own = np.abs(A - B).max(1) > 1.0 * seen + 12; D3 = low[yy, xx] - bg; hot = D3[:, 2] - D3[:, 0] > 10 + .30 * np.maximum(d_, 0); seen = min(seen, 70.); fire = hot | (d_ > 2.0 * seen + 9) | (low[yy, xx].max(1) > 165); off_ = np.minimum(seen, np.maximum(d_, 0)) * np.clip(R + .8 - np.abs(c), 0, 1) * (s > -1) * (s < l + 1); keep_ = own | fire | (d_ < -10)
+            new = np.where(keep_[:, None], o[yy, xx] - (off_ * ~fire)[:, None], new)
+        o[yy, xx] = o[yy, xx] * (1 - e) + new * e
+    base = cv2.GaussianBlur(o, (0, 0), 30 * K, borderType=cv2.BORDER_REPLICATE); light = np.maximum(base.reshape(-1, 3).mean(0), 26); light = light * .45 + light.mean() * .55     # the drops take the colour of the light around them
+    more = [(k, nd, x0, y0, x1, y1, max(R, .55), 0.) for k, nd, x0, y0, x1, y1, R, z in more]
     for k, nd, x0, y0, x1, y1, R, seen in info + more:                           # 2. and draw water
-        big = h01(np.array([k]), 61)[0]; f = h01(np.array([k]), 62)[0]; first = k < 240
+        big = h01(np.array([k]), 61)[0]; f = h01(np.array([k]), 62)[0]; first = k < n0
         near = np.clip(1.6 / max(nd, .3), 0, 1.6); sg = (R * .62 + (2.6 * near + .55) * K) * (1 if first else .8); g = patch(o, (x0, y0, x1, y1), sg * 3 + 2, w, h)
         if g is None: continue
         yy, xx, s, c, l, _ = g
