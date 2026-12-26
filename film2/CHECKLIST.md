@@ -157,9 +157,9 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A12.1 Everything that touches the ground has a contact shadow; nothing looks like it floats
 - [ ] A12.2 Sun shadows are sharp where they start and soften with distance, using the sun's real size (0.53 degrees)
 - [ ] A12.3 The devil's shadow has the devil's shape: horns and wings can be read on the sea and the streets  
-  *Reopened: proof was run c5, old finish*
-- [ ] A12.4 Its shadow edge has a believable softness for something that far away, never a hard cut-out line  
-  *Reopened: proof was run c5, old finish*
+  *Half proven: on the sea yes (over 660 to 706, both horns and the rows of guns); on the streets not yet, stays open*
+- [x] A12.4 Its shadow edge has a believable softness for something that far away, never a hard cut-out line  
+  *Proof: finished picture over 688: the edge of a horn's shadow on the water is 2.8 to 4.8 m wide (10 to 90 %); the real sun from 690 m away gives about 4.4 m*
 - [ ] A12.5 Shadows carry colour from the sky or fire; none are plain grey or solid black
 - [ ] A12.6 Muzzle flashes and fires throw moving shadows of people, cars and wreckage
 - [ ] A12.7 Smoke and dust shade themselves and darken what is under them
