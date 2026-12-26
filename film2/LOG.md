@@ -298,4 +298,4 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - **Reunion finished (84 pictures).** No damage, steps even over all joins of the prints. PASS.
 - **The film is complete.** 22 shots, 2160 pictures, 90.0 s, 3840x1608, 24 fps, 1.41 GB. Every picture at its place, 42 to 47 dB to its source, sound offset 0.00 ms, true peak -1.30 dB. Seen whole from the finished file at two pictures a second.
 - **What stays open** is written under each open point of CHECKLIST.md. Nothing was ticked because it was nearly right.
-- **Delivered:** 1920x804 (212 MB) and true 3840x1608 (479 MB, at most 44 Mbit/s, 36.3 to 43.5 dB to its sources, grain kept 94 to 101 %). The 1.41 GB master is too big for the upload limit of 500 MB.
+- **Delivered:** 1920x804 (212 MB) and true 3840x1608 (400 MB, at most 35 Mbit/s, 35.7 to 43.0 dB to its sources, grain kept 93 to 101 %). The 1.41 GB master is too big for the upload limit of 400 MiB.
