@@ -13,6 +13,9 @@ def rec(i, a=0, b=None, speed=1.0, lo=None, hi=None, fi=.004, fo=.08, rev=False)
     if speed != 1: x = np.interp(np.arange(int(len(x) / speed)) * speed, np.arange(len(x)), x)
     if lo or hi: x = filt(x, lo, hi)
     n = int(.4 * SR); e = np.sqrt((lambda c: (c[n:] - c[:-n]).max() / n)(np.concatenate([[0], np.cumsum(x**2)])) if len(x) > n else (x**2).mean() + 1e-12); x = x / (e + 1e-9) * .2; k = np.ones(len(x)); q = min(int(fi * SR), len(x) // 2); p = min(int(fo * SR), len(x) // 2); k[:q] = np.linspace(0, 1, q) if q else 1; k[len(x) - p:] = np.linspace(1, 0, p) if p else 1; return x * k
+def hit(x, pre=.012):
+    """a recording cut so that it starts with its hit, not with the breath before it"""
+    h = 240; n = len(x) // h; e = np.sqrt((x[:n * h].reshape(n, h)**2).mean(1)); x = x[max(0, int(np.argmax(e >= .6 * e.max())) * h - int(pre * SR)):].copy(); q = int(pre * SR); x[:q] *= np.linspace(0, 1, q)**2; return x
 def loop(i, L, xf=.6, **k):
     x = rec(i, fi=.001, fo=.001, **k); f = int(xf * SR); f = min(f, len(x) // 3); out = np.zeros(int(L * SR) + len(x)); w = np.ones(len(x)); w[:f] = np.sqrt(np.linspace(0, 1, f)); w[-f:] = np.sqrt(np.linspace(1, 0, f)); p = 0
     while p < L * SR: out[p:p + len(x)] += x * w; p += len(x) - f
@@ -80,7 +83,7 @@ beast.put(rec(2958, 0, 6, .55, hi=700, fi=1, fo=2), U0 + 1.4, .34, 0, .8, .6); b
 # ---- it looks at them: bone grinding round, four strikes as the eyes open, the throat gun running out on its slide, a hum that climbs
 Gz, Fa, WD = AT["gaze"], AT["face"], AT["wide"]; far_ = Bus()
 beast.put(rec(2958, 0, 6, .33, hi=420, fi=.3, fo=2), Gz - .3, .60, 0, .8, .5); beast.put(rec(2231, .4, 1.9, .24, hi=1100, fi=.3, fo=1.4), Gz + .1, .34, 0, .9, .5)
-for k in range(4): t = Gz + .75 + .46 * k; q = (-.5, .5, -.25, .25)[k]; beast.put(rec(1686, 0, 1.8, .62 - .03 * k, fo=1.0), t, .62 + .06 * k, q, .7); beast.put(rec(2856, 0, .8, .40 + .03 * k), t - .02, .26, q, .6); beast.put(rec(2594, 0, .9, .55), t, .10, q, .5)
+for k in range(4): t = Gz + .75 + .46 * k; q = (-.5, .5, -.25, .25)[k]; g_ = (1., 1.05, 1.15, 1.55)[k]; beast.put(hit(rec(1686, 0, 1.8, .62 - .03 * k, fo=1.0)), t - .010, .72 * g_, q, .7); beast.put(hit(rec(2856, 0, .8, .40 + .03 * k)), t - .012, .30 * g_, q, .6); beast.put(hit(rec(2594, 0, .9, .55)), t - .012, .10, q, .5); beast.put(hit(rec(2782, 0, 1.2, .52 - .03 * k, hi=3200, fi=.001, fo=.8), .004), t - .004, .36 * g_, q, .6)
 for k, i in enumerate((2980, 200, 2857)): beast.put(rec(i, 0, 2, .34 + .05 * k, hi=3200, fo=.6), Gz + 2.25 + .38 * k, .40 + .05 * k, 0, .9)
 hb = loop(2138, 6, a=5); u_ = np.arange(len(hb)) / SR; hb = np.interp(np.cumsum(.45 + .75 * np.clip(u_ / 2.4, 0, 1)**1.6) / SR, u_, hb); beast.put(hb * np.interp(u_, [0, 1.9, 2.4, 4.6], [0, .9, .45, 0]), Gz + 2.1, .34, 0, .6, .7)
 # ---- her face: everything far away except her own breath and blood
