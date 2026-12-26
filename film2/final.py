@@ -195,7 +195,9 @@ def speeds(snap, k):
     """travel in metres while the shutter is open, written on each object and on each point of the actors' clothes and skin"""
     bpy.context.view_layer.update(); S, V = snap
     for o in bpy.data.objects:
-        if o.name not in S: continue
+        if o.name not in S:                                                    # not measured in this shot: it must not keep the speed it had in the last one
+            if o.name in VEL0: o["vel"] = [0., 0., 0.]; o.update_tag()
+            continue
         M = np.array(o.matrix_world, "f8"); c = np.append(np.mean(np.array([v[:] for v in o.bound_box]), 0), 1.); d = ((M - S[o.name]) @ c)[:3] * k; d = d if np.linalg.norm(d) < 9 else d * 0
         if np.abs(d).max() > 1e-5 or o.name in VEL0: o["vel"] = [float(x) for x in d]; VEL0[o.name] = 1; o.update_tag()
     for q, o in PO.items():
