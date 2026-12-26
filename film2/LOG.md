@@ -186,3 +186,5 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - Encoding test on real 4K pictures: 100 Mbit/s at CRF 14, colour within 0.07 of 255.
 - Finished in 4K: `unfold` (120 pictures) and `stop` (84). Both seen in motion and at 100 %: no gaps, no jumps except the two lightning flashes. PASS.
 - Run f1 started 23:31 UTC, but GitHub gives it 9 machines instead of 20. `hands` is rendered here in the meantime, so the second half is smaller.
+- Hands shot at 100 % in 4K: FAIL. Hatching in the light along the moving fingers and a bright dotted thread where the outline had been. My first two explanations (skin, too few steps for 4K) were wrong; tested step by step on the raw picture, it was the motion blur: steps landing unevenly on a light one or two pixels wide, and outline pixels counted as standing still. Fixed in `vol2.cpp` (`mblur`: two steps per pixel, spread) and `grade.py` (`shutter`: outline pixels travel with the thing they belong to).
+- Old against new blur on six fast 4K shots: at most 0.18 % of a picture changes, nothing worse. `ascent` and `gaze` look the same, so run f1 stands.

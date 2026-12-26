@@ -65,7 +65,13 @@ def shutter(img, z, shot, t, vel=None):
     for s in (-.5, .5): p2, r2, u2, f2, l2 = ST.basis(shot, max(t + s * .5 / 24, 0)); d = Q - p2 + (vel * s if vel is not None else 0); k = np.maximum(d @ f2, .02); q.append(np.stack([((d @ r2) / k / (18 / l2) + 1) * w / 2, (1 - (d @ u2) / k / (18 / l2 * h / w)) * h / 2], -1))
     v = (q[1] - q[0]).astype("f4"); L = np.linalg.norm(v, axis=-1); cap = w * .045; v = np.ascontiguousarray(v * np.minimum(1, cap / np.maximum(L, 1e-6))[..., None], "f4"); mx = float(np.minimum(L, cap).max())
     if mx < .5: return img
-    a, o, zz = np.ascontiguousarray(img, "f4"), np.zeros_like(img, "f4"), np.ascontiguousarray(z, "f4"); _L.mblur(fp(a), fp(v), fp(zz), w, h, int(np.clip(mx, 9, 41)), ct.c_float(mx), fp(o)); return o
+    zn = np.minimum(z, 3e4).astype("f4"); lo = cv2.erode(zn, np.ones((3, 3))); rim = zn > lo * 1.05 + .04                    # a pixel on the outline carries light of the near thing: it travels with it, or it stays behind as a bright thread
+    if vel is not None and rim.any():
+        yy, xx = np.nonzero(rim); bz, by_, bx_ = np.full(len(yy), 9e9), yy.copy(), xx.copy()
+        for j in (-1, 0, 1):
+            for i in (-1, 0, 1): Y, X = np.clip(yy + j, 0, h - 1), np.clip(xx + i, 0, w - 1); m = zn[Y, X] < bz; bz[m] = zn[Y, X][m]; by_[m], bx_[m] = Y[m], X[m]
+        m = np.linalg.norm(v[by_, bx_] - v[yy, xx], axis=-1) > 1.5; yy, xx, by_, bx_ = yy[m], xx[m], by_[m], bx_[m]; vn, zv = v[by_, bx_], z[by_, bx_]; v = v.copy(); z = z.astype("f4").copy(); v[yy, xx] = vn; z[yy, xx] = zv
+    a, o, zz = np.ascontiguousarray(img, "f4"), np.zeros_like(img, "f4"), np.ascontiguousarray(z, "f4"); v = np.ascontiguousarray(v, "f4"); _L.mblur(fp(a), fp(v), fp(zz), w, h, int(np.clip(mx, 9, 41)), ct.c_float(mx), fp(o)); return o
 def streaks(img, z, q, shot, lens, t):
     """rain, sparks and rounds. They carry their own travel, so they go in after the shutter; out of focus they get wider and dimmer"""
     if q is None or not len(q): return img
