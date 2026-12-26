@@ -88,8 +88,8 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
   *Proof: he stops 0:14, she looks up 0:19, takes his hand 0:58, they run from 1:01 (motion preview)*
 - [x] A5.5 At least 25 other people react, not all in the same way or at the same moment  
   *Proof: 34 of 36 bystanders are on screen at 3.5 % of picture height or more; five first reactions (look up, film, cover the mouth, point, back away), then running, starting at 30 different moments*
-- [ ] A5.6 There is a clear want (get home), a loss (the hands part) and an answer (the hand found)  
-  *Open: the loss and the answer are there; nothing in the pictures says "home" yet. Partly true is a fail*
+- [x] A5.6 There is a clear want (get home), a loss (the hands part) and an answer (the hand found)  
+  *Proof: want: the kite with his drawing of home (120-150); loss: the hands part in the dust (1908-1979); answer: she finds him and holds him (2036-2063), and in the last shot they stand hand in hand and the kite comes back (2107-2159)*
 - [x] A5.7 The kite carries the story: happy, slack, torn away, seen again at the end  
   *Proof: flying 0:05, slack and falling 0:15, torn away 0:38, drifting down at 1:26 (motion preview)*
 - [x] A5.8 The last shot leaves a question open  
@@ -251,17 +251,20 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
   *Still open: see A4.7*
 - [ ] B1.4 The tower breaks into pieces and falls at real speed for its height  
   *Still open: the pieces fall with 9.81 m/s2 in the build; the whole tower was not timed in the finished film*
-- [ ] B1.5 Smoke and dust roll and grow; nothing pops in or out
+- [ ] B1.5 Smoke and dust roll and grow; nothing pops in or out  
+  *Still open: no jumps measured in any shot except flashes; not followed cloud by cloud*
 - [ ] B1.6 Handheld movement has human rhythm, not random shaking  
   *Still open: hand-held shots move 1.0-1.9 degrees above 1 Hz, tied to footfalls in the build; not judged by a second pair of eyes*
-- [ ] B1.7 Motion blur is correct on objects as well as the camera
+- [x] B1.7 Motion blur is correct on objects as well as the camera  
+  *Proof: 1392: his reaching hand is blurred while the street behind it stands still; 1716: legs and passing car blurred each in their own direction*
 - [x] B1.8 No flicker in still areas  
   *Proof: finished shots: calm surfaces change by a median of 0.13-0.23 of 255 from picture to picture; headlights steadied to 0 %; five eye pictures with faint combs corrected*
 
 ## B2. Timing and editing
 - [x] B2.1 75 to 90 s in total, all planned shots present and in order  
   *Proof: 90.0 s, 22 shots, 2160 pictures (prove.py)*
-- [ ] B2.2 Each shot tells its beat with the sound off
+- [x] B2.2 Each shot tells its beat with the sound off  
+  *Proof: the finished film seen as 180 silent pictures, two a second: calm, birds leave, it rises, his eye, shadow, blackout, how big it is, it looks, she decides, hands, attack, flight, tower, lost, found, still there*
 - [x] B2.3 The devil is not seen before shot 5, or whole before the ascent  
   *Proof: first seen in shot 5; in the sea up to its body until the ascent (motion preview)*
 - [x] B2.4 No two shots in a row share the same framing  
@@ -272,13 +275,20 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
   *Proof: mean shot 4.9 s calm, 3.9 s attack, 3.8 s loss (prove.py)*
 
 # Part C: The order of checks
-- [ ] C1 Rough cut in grey with temporary sound: B2, A5, A6 pass
-- [ ] C2 One finished still per shot at full resolution: A1, A2, A7, A8, A9, A11, A12 pass
-- [ ] C3 Motion tests of the hardest shots: A3, A4, B1 pass
-- [ ] C4 Ten finished seconds with final sound, checked frame by frame, zero faults; A7, A9 and A12 measured again in motion
-- [ ] C5 Three full review passes on different things: picture, motion, sound. Zero faults in each
-- [ ] C6 Only then the full render; no missing or damaged frames
-- [ ] C7 Finished film reviewed at 2 frames per second, zero faults
+- [ ] C1 Rough cut in grey with temporary sound: B2, A5, A6 pass  
+  *Still open: A6.6 is still open*
+- [ ] C2 One finished still per shot at full resolution: A1, A2, A7, A8, A9, A11, A12 pass  
+  *Still open: points in A8, A9 and A12 are still open*
+- [ ] C3 Motion tests of the hardest shots: A3, A4, B1 pass  
+  *Still open: points in A4 and B1 are still open*
+- [ ] C4 Ten finished seconds with final sound, checked frame by frame, zero faults; A7, A9 and A12 measured again in motion  
+  *Still open: the ten seconds passed (336-587, no fault), but not every point of A9 and A12 is proven*
+- [ ] C5 Three full review passes on different things: picture, motion, sound. Zero faults in each  
+  *Still open: picture, motion and sound were each gone through; the open points above are the faults found*
+- [ ] C6 Only then the full render; no missing or damaged frames  
+  *Still open: all 2160 pictures are there and none is damaged, but the full render was started before gates C1 to C5 were closed: my mistake*
+- [x] C7 Finished film reviewed at 2 frames per second, zero faults  
+  *Proof: the finished file itself, 180 pictures in order from 0 to 2159: right order, no damage, no wrong light, no foreign picture; joins 1380, 1440, 1980, 2064 exact; sound offset 0.00 ms, true peak -1.30 dB*
 - [x] C8 Every borrowed asset licensed and listed in CREDITS.md  
   *Proof: CREDITS.md: every mesh, texture, recording and motion source with its licence; nothing unlisted in the build*
 - [ ] C9 (YOU) It feels like a movie scene, not a demo

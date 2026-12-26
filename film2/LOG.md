@@ -294,3 +294,7 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - **Eye finished (72 pictures).** A scratch in 647 and lines in 646, 648, 659 (a lamp post mirrored in the white) taken out with `eyefix.py`. Faint combs in 607, 611, 625, 626, 627, one picture each, would have flickered: measured in all 72 (8.1 to 16.7 against 6 to 7 of the neighbours), corrected in those five only (now 3.9 to 5.4), iris and skin untouched. PASS.
 - **Face finished (96 pictures).** Headlights steady (step 4 % to 0 %). The feeling reads; at full size the skin still looks computer-made, so A13.2 stays open.
 - **Ending finished (96 pictures).** No damage, largest jump 1.7, white 0 %, black at most 0.06 %. Seen in order and the last picture large: smoke clears, devil comes out of it, kite reaches the two, hands held throughout. PASS.
+- **Hands finished (60 pictures).** 1438 and 1439 printed here (1439 also came from a machine), steps to their neighbours as everywhere (1.4 to 1.6). Reaching, missing, gripping reads at once, guns glowing soft behind. PASS.
+- **Reunion finished (84 pictures).** No damage, steps even over all joins of the prints. PASS.
+- **The film is complete.** 22 shots, 2160 pictures, 90.0 s, 3840x1608, 24 fps, 1.41 GB. Every picture at its place, 42 to 47 dB to its source, sound offset 0.00 ms, true peak -1.30 dB. Seen whole from the finished file at two pictures a second.
+- **What stays open** is written under each open point of CHECKLIST.md. Nothing was ticked because it was nearly right.
