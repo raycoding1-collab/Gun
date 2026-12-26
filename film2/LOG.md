@@ -184,3 +184,5 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - Order of the gates: the final render was started before C1 to C5 were ticked, because every shot had a reviewed 4K still and a motion preview. That is not the order written in the list. The open items are being proved now, and a shot that fails is rendered again.
 - Story and camera items checked on the motion preview and in numbers: 11 pass, A5.6 stays open (no "home" in the pictures).
 - Encoding test on real 4K pictures: 100 Mbit/s at CRF 14, colour within 0.07 of 255.
+- Finished in 4K: `unfold` (120 pictures) and `stop` (84). Both seen in motion and at 100 %: no gaps, no jumps except the two lightning flashes. PASS.
+- Run f1 started 23:31 UTC, but GitHub gives it 9 machines instead of 20. `hands` is rendered here in the meantime, so the second half is smaller.
