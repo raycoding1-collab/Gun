@@ -79,7 +79,8 @@ def tower(w, d, h, seed, G):
     z = h
     if r.random() < .6: a = r.uniform(.5, .8); k = r.uniform(5, 14); m.box((0, 0, h + k / 2), (w * a, d * a, k), 0); z = h + k
     m.box((0, 0, h + .5), (w + .3, d + .3, 1.2), 0); [m.box((r.uniform(-.35, .35) * w, r.uniform(-.35, .35) * d, z + 1.2), (r.uniform(2, 6), r.uniform(2, 6), 2.6), int(r.choice([2, 0]))) for _ in range(5)]; l = r.uniform(6, 20); m.box((r.uniform(-.2, .2) * w, 0, z + l / 2), (.22, .22, l), 5); return m.obj(f"twr{seed}", [G["walls"][3 if st else 0], G["glass"], G["trim"], G["dark"], G["sign"], G["iron"]], 0, 0)
-from cars import car                                                        # noqa: E402
+if os.environ.get("OLD_SET"): from cars1 import car                         # noqa: E402   the cars as they were when most of `side`, `found`, `face` was printed: gaps in those shots are filled with the same ones
+else: from cars import car                                                  # noqa: E402
 def lamp(G, h=8.2, arm=1.6):
     m = MB(); m.lathe([(.17, 0, 0), (.17, .5, 0), (.11, .6, 0), (.085, 1.2, 0), (.05, h, 0), (0, h, 0)], 12); m.box((arm / 2, 0, h - .05), (arm, .06, .06), 0); m.box((arm, 0, h - .06), (.62, .24, .10), 0); m.box((arm, 0, h - .125), (.50, .18, .03), 1); return m.obj("lampA", [G["iron"], G["bulb"]], .006, 40)
 def tubes(P, r0, mat, G, name, n=6):

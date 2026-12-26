@@ -6,7 +6,7 @@ for x in job["frames"]:
     if ":" in x: s, t = x.split(":"); F.append(ST.frame(s, float(t)))
     elif "-" in x: r, _, k = x.partition("/"); a, b = map(int, r.split("-")); F += range(a, b + 1, int(k or 1))
     else: F.append(int(x))
-F = sorted(set(F))[part::of]; n = job.get("procs", 2); P = []; t0 = time.time(); print("part", part, "has", len(F), "frames", flush=True)
+os.environ.update({"OLD_SET": "1"} if job.get("old") else {}); F = sorted(set(F))[part::of]; n = job.get("procs", 2); P = []; t0 = time.time(); print("part", part, "has", len(F), "frames", flush=True)
 for i in range(min(n, len(F))): P.append(subprocess.Popen([sys.executable, "-W", "ignore", D + "/final.py", assets, out + "/hdr", "--list", ",".join(map(str, F[i::n])), "--w", str(job["w"]), "--spp", str(job["spp"]), "--threads", str(4 // n), "--budget", str(job.get("minutes", 300) * 60)]))
 os.makedirs(out + "/png", exist_ok=True); import glob
 while F:                                                                     # finish each picture as soon as it is whole, then drop its raw file: a raw 4K picture is about 90 MB

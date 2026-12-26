@@ -46,7 +46,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6
           pip install -q bpy==5.3.1 numpy==2.5.5 opencv-python-headless==5.1.0.95 OpenEXR==3.5.5 scikit-image==0.26.0 scipy==1.18.1
-          g++ -O3 -march=native -ffast-math -fopenmp -shared -fPIC -o "$VOL2_SO" film2/vol2.cpp
+          src=film2/vol2.cpp; if grep -q '"old": true' film2/render_jobs.json; then src=film2/vol2a.cpp; fi; echo "engine $src"
+          g++ -O3 -march=native -ffast-math -fopenmp -shared -fPIC -o "$VOL2_SO" "$src"
           gh release download "$TAG" -p '*_mara.npz' -p '*_ilo.npz' -D film2/data/cloth; ls film2/data/cloth | wc -l
       - name: Render
         run: python -W ignore film2/share.py film2/render_jobs.json "$PART" ${{ needs.plan.outputs.of }} film2/data out
