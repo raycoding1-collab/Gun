@@ -252,3 +252,4 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - Two faults found in the tests and fixed: sky mirrored in the water shone up through the gaps between the planks as white dashes (the space under the deck is dark now, only in this shot), and thin gaps broke into dashed lines at 4K (the dark layer lies right under the planks).
 - 4K tests at 0.4, 1.9 and 4.3 s: PASS. The kite lies flat overhead as a real one does. Largest change of camera speed between two pictures 0.11 m/s.
 - The 120 pictures are spread over the quarters f5b, f5c and f5d. The second print is now 1,044 pictures. `prove.py` 14 of 14.
+- A7.6 measured on raw light in the new pier shot: sun to shade 2.9:1 and 2.5:1, FAIL (needs 4:1 to 8:1). Half the sky light, a little more exposure: 4.7:1 and 4.0:1, PASS, and the two shadows read better. The 16 pier pictures already running in f5b have the old light and will not be used; they are printed again in f5c and f5d.

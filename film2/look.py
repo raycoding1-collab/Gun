@@ -2,7 +2,7 @@
 import numpy as np, math, story as ST
 A = lambda *v: np.array(v, float)
 mixa = lambda a, b, u: np.asarray(a) * (1 - u) + np.asarray(b) * u
-PUSH = dict(blackout=1.35, rise=.70, city=.78, stop=.80, birds=.90, shadow=.82, over=1.7, gaze=1.95, face=1.25, wide=1.25, ascent=1.75, unfold=1.6, hands=1.5, tower=1.9, pier=2.6, run=.80, side=.62, dust=1.05, volley=.55, found=1.5, end=1.2)                 # exposure the operator would set for the shot
+PUSH = dict(blackout=1.35, rise=.70, city=.78, stop=.80, birds=.90, shadow=.82, over=1.7, gaze=1.95, face=1.25, wide=1.25, ascent=1.75, unfold=1.6, hands=1.5, tower=1.9, pier=3.1, run=.80, side=.62, dust=1.05, volley=.55, found=1.5, end=1.2)                 # exposure the operator would set for the shot
 def pale(c, k=.42):
     """fire bright enough to light a street is pale amber, not orange: keep its brightness, take out part of its colour"""
     y = c @ np.array([.2126, .7152, .0722]); return c * (1 - k) + k * y[:, None] * np.array([1.18, .97, .72])
