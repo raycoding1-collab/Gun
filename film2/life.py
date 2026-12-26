@@ -107,7 +107,7 @@ class Crowd:
         return False
     def update(s, shot, t):
         g = ST.start(shot) + t; n = 0; blast = ST.start("volley")
-        def put(o, sex, act, k, x, y, hd, col, sc=1.): o.hide_render = False; o.data = s.mesh(sex, act, k); o.location = (x, y, ST.DECK + .024 + (.15 if abs(x) > 11.2 else 0)); o.rotation_euler.z = math.radians(180 - hd); o.scale = (sc,) * 3; o.color = col
+        def put(o, sex, act, k, x, y, hd, col, sc=1.): o.hide_render = False; o.data = s.mesh(sex, act, k); o.location = (x, y, ST.DECK + .024 + (.15 if abs(x) > 11.2 and y < -21.9 else 0)); o.rotation_euler.z = math.radians(180 - hd); o.scale = (sc,) * 3; o.color = col
         for i, o in enumerate(s.O):
             o.hide_render = True
             if shot == "hands": continue                                           # nobody else in the picture: only the two hands
