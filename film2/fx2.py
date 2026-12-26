@@ -69,12 +69,12 @@ def compute_(shot, t):
         return pack(A)
     # ---- the guns: a new handful of the 162 barrels fires on every frame
     if s["fire"]:
-        F = TL.feathers(s); fr = int(g * 24); r = np.random.default_rng(fr); n = 44 if g - V0 < .5 else int(ST.lerp(12, 30, ss(V0 + 1.0, TW, g)))
+        F = TL.feathers(s); fr = int(g * 24); r = np.random.default_rng(fr); n = 44 if g - V0 < .5 else int(ST.lerp(12, 30, ss(V0 + 1.0, TW, g))); q_ = float(1 - ss(S_('found') - .2, S_('found') + 2.1, g)); n = int(round(n * q_)); q_ *= .10 if shot == 'found' else 1      # while the two find each other the guns fall silent one by one, as in the sound
         for age in range(4):
             rr = np.random.default_rng(fr - age); 
             if fr - age < int(V0 * 24): continue
-            for i in rr.integers(0, len(F), n if age == 0 else n // 2): f = F[i]; m = f[0] + f[1] * f[2] + o; sz = 1.0 if f[5] == 0 else .55; k = age / 4; A.puff(m + f[1] * sz * 13 * (1 + 1.6 * k), sz * 12 * (.8 + .6 * k), .34 * (1 - .6 * k), (.4, .36, .33), 3.0 * (1 - k) ** 1.3, float(rr.uniform(0, 9))); A.light(m + f[1] * 10, FIRE, 1.1e5 * sz * (1 - k) ** 2, 16) if age < 2 else None; A.streak(m, m + f[1] * sz * 34, sz * 1.9, np.array([24, 11, 3.4]) * (age == 0)) if age == 0 else None
-        k = np.arange(90); ph = np.modf(g / 6 + h01(k, 60))[0]; f = (h01(k, 61) * len(F)).astype(int); m = np.array([F[j][0] + F[j][1] * (F[j][2] + 14) for j in f]) + o; A.puff(m + UP * (26 * ph)[:, None] + WIND * (22 * ph)[:, None], 13 + 34 * ph, .024 * np.sin(np.pi * ph) * ss(V0 + .2, V0 + 3, g), (.20, .19, .185), 0, h01(k, 62) * 9)
+            for i in rr.integers(0, len(F), n if age == 0 else n // 2): f = F[i]; m = f[0] + f[1] * f[2] + o; sz = 1.0 if f[5] == 0 else .55; k = age / 4; A.puff(m + f[1] * sz * 13 * (1 + 1.6 * k), sz * 12 * (.8 + .6 * k), .34 * (1 - .6 * k), (.4, .36, .33), 3.0 * (1 - k) ** 1.3, float(rr.uniform(0, 9))); A.light(m + f[1] * 10, FIRE, 1.1e5 * q_ * sz * (1 - k) ** 2, 16) if age < 2 else None; A.streak(m, m + f[1] * sz * 34, sz * 1.9, np.array([24, 11, 3.4]) * (age == 0)) if age == 0 else None
+        k = np.arange(90); ph = np.modf(g / 6 + h01(k, 60))[0]; f = (h01(k, 61) * len(F)).astype(int); m = np.array([F[j][0] + F[j][1] * (F[j][2] + 14) for j in f]) + o; A.puff(m + UP * (26 * ph)[:, None] + WIND * (22 * ph)[:, None], 13 + 34 * ph, .024 * np.sin(np.pi * ph) * ss(V0 + .2, V0 + 3, g) * (1 - ss(S_('found') - .2, S_('found') + 2.1, g)), (.20, .19, .185), 0, h01(k, 62) * 9)
     # ---- impacts: flash, fireball, dust that rolls outward and up, sparks
     q = g - HA[:, 0]; on = np.flatnonzero((q >= 0) & (q < 8.5))
     for i in on:
