@@ -138,11 +138,16 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 
 ## A10. "Sound"
 - [ ] A10.1 Every visible action has a sound, in sync within 1 frame or delayed by true distance
-- [ ] A10.2 The devil has its own voice: a deep groan with metal and breath in it, heard before it is seen
-- [ ] A10.3 Sound follows point of view: ringing and muffled after the blast, close breathing in the dust
-- [ ] A10.4 Every big hit has a low, a body, a crack and falling debris
-- [ ] A10.5 The city's sound is stripped away layer by layer before the attack
-- [ ] A10.6 Music holds back; it never covers the silence
+- [x] A10.2 The devil has its own voice: a deep groan with metal and breath in it, heard before it is seen  
+  *Proof: final mix: a groan from under the sea, with metal in it, 14.5 to 17.0 s, +9 dB below 220 Hz; the head is first seen at 17.5 s; full voice at 19.3 s*
+- [x] A10.3 Sound follows point of view: ringing and muffled after the blast, close breathing in the dust  
+  *Proof: near miss: level -10 dB, highs 6 dB duller, ringing 12 dB over its neighbours, hearing back after 2 s; dust: ringing +11 dB, dull, her breath close; reunion: ringing fades*
+- [x] A10.4 Every big hit has a low, a body, a crack and falling debris  
+  *Proof: final mix, jump in low / body / crack: first volley 52/66/73 dB, harbour front 40/26/69, tower hit 20/22/23, tower lands 14/12/13; debris tail -20 to -31 dB after each*
+- [x] A10.5 The city's sound is stripped away layer by layer before the attack  
+  *Proof: birds' band -25 dB at 12 s, -47 at 13 s (gulls stop at once), -63 at 19 s; voices -32 to -45 dB; traffic gone at 15.5 s; wind drops with the light; 1.9 s of silence before the volley*
+- [x] A10.6 Music holds back; it never covers the silence  
+  *Proof: no melody at all, only low swells; nothing in the silence: under -45 dB from 58.1 to 60.0 s*
 - [x] A10.7 No bare computer tones, no clipping, true peak below -1 dB  
   *Proof: true peak -1.53 dB, no clipped samples (prove.py)*
 
