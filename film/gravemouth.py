@@ -61,10 +61,10 @@ def bone_mat():
 def sinew_mat():
     m = NT("sinew"); f = m.noise(m.coord((1, 1, .2)), .9, 6, .7); m.l(m.mix(m.ramp(f, [(.35, 0.), (.65, 1.)]), (.030, .006, .006), (.17, .022, .016)), m.b.inputs["Base Color"]); m.b.inputs["Roughness"].default_value = .28; m.b.inputs["Coat Weight"].default_value = .6; m.bump(f, .7, .5); return m.mat
 def heart_mat():
-    m = NT("heart"); v = m.coord(); w = m.noise(v, .085, 7, .66); crack = m.ramp(w, [(.40, 0.), (.50, 1.), (.60, 0.)]); hot = m.mix(crack, (.16, .012, .001), (1.0, .46, .13)); m.l(hot, m.b.inputs["Emission Color"]); m.b.inputs["Base Color"].default_value = (.02, .01, .008, 1); m.b.inputs["Emission Strength"].default_value = 20; return m.mat
+    m = NT("heart"); v = m.coord(); w = m.noise(v, .085, 7, .66); crack = m.ramp(w, [(.40, 0.), (.50, 1.), (.60, 0.)]); hot = m.mix(crack, (.16, .012, .001), (1.0, .30, .055)); m.l(hot, m.b.inputs["Emission Color"]); m.b.inputs["Base Color"].default_value = (.02, .01, .008, 1); m.b.inputs["Emission Strength"].default_value = 20; return m.mat
 def materials():
     G = dict(iron=metal("iron", (.040, .042, .046), (.082, .084, .088), (.085, .036, .018), .54, .70, (.25, .55), .09), wear=metal("wear", (.34, .32, .29), (.20, .19, .175), (.10, .07, .05), .6, .8, (.22, .42), .3), bone=bone_mat(), sinew=sinew_mat(), core=heart_mat(),
-             eye=emis("eye", (1.0, .17, .025), 0), hot=emis("hot", (1.0, .42, .12), 0), bore=NT("bore").mat)
+             eye=emis("eye", (1.0, .17, .025), 0), hot=emis("hot", (1.0, .23, .035), 0), bore=NT("bore").mat)
     b = G["bore"].node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (.004, .004, .004, 1); b.inputs["Roughness"].default_value = .9; return G
 
 # ---------------------------------------------------------------- build
