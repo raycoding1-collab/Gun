@@ -8,24 +8,30 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 ## A1. "Rising slowly on the sky, with the perfect dramatic effect"
 - [x] A1.1 The rise takes at least 12 s of screen time across several shots, never sped up  
   *Proof: 27 s over 6 shots at story speed (prove.py)*
-- [ ] A1.2 It is revealed in stages: horns, crown of guns, skull, shoulders, folded wings. Never all at once
+- [x] A1.2 It is revealed in stages: horns, crown of guns, skull, shoulders, folded wings. Never all at once  
+  *Proof: finished 4K pictures 450 (horn tips), 480-510 (crown of guns), 540 (horns), 585 (skull), 730-779 (shoulders, folded wings)*
 - [x] A1.3 It rises at one steady, heavy speed; no bobbing, no sudden stops  
   *Proof: 30.0 m/s for 11 s, then one 5 s slowing (prove.py)*
-- [ ] A1.4 Water pours off it in sheets that break into spray, falling at real speed for its height
-- [ ] A1.5 Every rise shot holds something of known size: a person, a car, a crane or a ferry
+- [x] A1.4 Water pours off it in sheets that break into spray, falling at real speed for its height  
+  *Proof: rise 560-584 at 100 %: sheets under the horns tear into spray, lit from behind; drops fall with 9.81 m/s2 (fx2.py)*
+- [x] A1.5 Every rise shot holds something of known size: a person, a car, a crane or a ferry  
+  *Proof: finished pictures: Mara, Ilo and a lamp post (rise), pier and boats (over), houses and boats (shadow), people, boats, then the kite and the city below (ascent)*
 
 ## A2. "Things suddenly go dark as the devil comes up slowly"
-- [ ] A2.1 The scene starts in full, bright daylight  
-  *Reopened: daylight stills are from the old pier camera*
-- [ ] A2.2 The devil itself causes the dark: it is seen covering the sun  
-  *Reopened: proof was run c5, old finish*
-- [ ] A2.3 The shadow's edge visibly crosses the sea, the pier, the street and a face  
-  *Reopened: proof was run c5, and the eye has been rebuilt*
-- [ ] A2.4 From sunlit to dark in under 3 s at any one spot, while the rise stays slow  
-  *Reopened: measured on the old eye*
-- [ ] A2.5 Average brightness drops by at least 75%
-- [ ] A2.6 The world reacts: birds leave, wind drops, streetlights come on, then districts lose power one by one
-- [ ] A2.7 In the dark, faces and shapes still read; it is never just a black screen
+- [x] A2.1 The scene starts in full, bright daylight  
+  *Proof: finished 4K pictures of city, pier, birds, stop: mean level 104 of 255, sun in frame*
+- [x] A2.2 The devil itself causes the dark: it is seen covering the sun  
+  *Proof: finished pictures 565 (sun in the crown), 585 (behind the skull), 730-779 (gone, and the land goes dark)*
+- [x] A2.3 The shadow's edge visibly crosses the sea, the pier, the street and a face  
+  *Proof: finished pictures: over 663-700 (sea, pier, shore street), eye 588-627 (Ilo's face)*
+- [x] A2.4 From sunlit to dark in under 3 s at any one spot, while the rise stays slow  
+  *Proof: measured on the finished eye shot: light on the face falls 86 % in 1.6 s, while the rise stays at 30 m/s*
+- [x] A2.5 Average brightness drops by at least 75%  
+  *Proof: finished pictures: mean level 104.5 in daylight, 14.4 at the end of the blackout = 86 % less*
+- [x] A2.6 The world reacts: birds leave, wind drops, streetlights come on, then districts lose power one by one  
+  *Proof: finished pictures: birds leave (240-335), the kite string goes slack (390), windows and lamps come on (770-816), districts go out one after another (816-870)*
+- [x] A2.7 In the dark, faces and shapes still read; it is never just a black screen  
+  *Proof: finished pictures 845-930: piles, houses, people and tail readable at mean level 14; pure black at most 0.9 % of the picture*
 
 ## A3. "The dramatic feeling of flying up"
 - [x] A3.1 One unbroken ascent shot of at least 6 s, following the kite up the devil's body  
@@ -34,7 +40,8 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
   *Proof: Mara 744 px to 3 px, lens 3 to 579 m (prove.py)*
 - [x] A3.3 Near things rush past fast, the body slides by slowly, the city hardly moves  
   *Proof: spray 39964, body 971, horizon 203 px a second (prove.py)*
-- [ ] A3.4 The camera passes through spray and cloud on the way up
+- [x] A3.4 The camera passes through spray and cloud on the way up  
+  *Proof: finished ascent pictures: spray streaks 925-995, cloud 1010-1060*
 - [x] A3.5 Wind rises in pitch and level with height, then cuts out at the top  
   *Proof: level -22 to -18 dB rising, then -25 dB at the top (prove.py)*
 
