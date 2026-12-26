@@ -240,3 +240,8 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 **26 Dec, 11:55 UTC. First half of f4 checked (354 pictures: city, pier, birds, over, shadow, blackout, dust, found).** None damaged, all full size. Light from picture to picture: four jumps.
 - `pier` 177: a lamp post leaves the frame. `birds` 285-290: birds cross the sun. `blackout` 819-823: the power stutters before it dies. All three are meant.
 - `found`: FAIL. The far guns kept strobing through the reunion and were cut off in the middle of the embrace: the road jumped by up to 20 %, the whole picture fell 5.8 levels at 2040. In the sound the last burst comes 2.5 s into the dust. Now the guns, their smoke and the glow in the throat fade out together over the first two seconds. Test at 960 px: the picture moves at most 1.5 levels at the start and 1.9 at 2040, and the road rises and falls in waves like fire: PASS.
+
+**26 Dec, 12:05 UTC. Strict pass on finished pictures, first round.** 11 items of A1-A3 ticked with proof; 40 of 128 done with the stare (A13.1).
+- `unfold`: FAIL, found late. The furnace is the same yellow-green as in the attack, from the moment it opens (1150-1187); my search for green pixels had missed it. Test with the corrected fire at 1920 px (1130, 1160, 1175, 1185): orange coals, warm light on ribs and jaw: PASS. The shot is printed again.
+- "Stairs" beside the hood in `rise` 570-574: square breeches of the guns against the sky, moving with the body. No fault.
+- Second print is now 924 pictures (unfold, face, hands, volley, wide, run, side, tower, found, end) in four parts f5a-f5d. Each part uses at most 5 machines and starts only when 5 of the 20 are free, so the sum stays at 20 or below and no machine waits for the last piece of f4.

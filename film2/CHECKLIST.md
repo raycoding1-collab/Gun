@@ -165,7 +165,8 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A12.8 No light leaks, blotches or flicker in any shadow from frame to frame
 
 ## A13. Added this session: "don't stop at little mistakes", "focus on the big picture"
-- [ ] A13.1 The stare: the devil looks straight at us, its four eyes open one after another, and it reads as alive
+- [x] A13.1 The stare: the devil looks straight at us, its four eyes open one after another, and it reads as alive  
+  *Proof: finished pictures 1192 (four slits), 1212 (first), 1222 (second), 1236 (third), 1252 (all four, looking at us)*
 - [ ] A13.2 Mara's face: fear, then a decision, told by eyes, breath and mouth only; it holds up as a real face in close-up
 - [ ] A13.3 In the stare and on her face, the light comes from the devil's furnace and the cold sky, and changes as its eyes open
 - [ ] A13.4 Cars hold up beside the runners: door gaps, lacquer, dirt, dark glass
