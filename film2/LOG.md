@@ -253,3 +253,7 @@ Needed for A12.3: horns readable on the sea and the streets. Four tries.
 - 4K tests at 0.4, 1.9 and 4.3 s: PASS. The kite lies flat overhead as a real one does. Largest change of camera speed between two pictures 0.11 m/s.
 - The 120 pictures are spread over the quarters f5b, f5c and f5d. The second print is now 1,044 pictures. `prove.py` 14 of 14.
 - A7.6 measured on raw light in the new pier shot: sun to shade 2.9:1 and 2.5:1, FAIL (needs 4:1 to 8:1). Half the sky light, a little more exposure: 4.7:1 and 4.0:1, PASS, and the two shadows read better. The 16 pier pictures already running in f5b have the old light and will not be used; they are printed again in f5c and f5d.
+
+**26 Dec, 14:00 UTC. Strict pass on finished pictures.**
+- A7.5, A7.6, A7.11: PASS, proof in the checklist.
+- A8.8 in `shadow` 716-745: FAIL. While the day goes out the sun loses its halo and becomes a flat white dot with a hard edge. All other daylight shots keep the halo. Fixed on the finished pictures with `sunhalo.py`: scattered light only from the part of the disc that is uncovered, so it goes as guns and horns cross it. Twelve pictures tested at 100 %: PASS. It runs over all 72 when they are here.

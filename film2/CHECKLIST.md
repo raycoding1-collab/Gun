@@ -100,15 +100,16 @@ Items marked (YOU) need a human eye or ear and are never ticked on your behalf.
 - [ ] A7.2 After the dark, light has real sources: streetlamps, headlights, fire, muzzle flashes, its heart
 - [ ] A7.3 At least four clear looks: warm day, eclipse, power-cut blue, fire
 - [ ] A7.4 The attack is not one flat orange: cold shadows stay cold beside the fire
-- [ ] A7.5 Light shafts and shadow shafts are visible in the haze as it covers the sun  
-  *Reopened: proof was run c5, old finish*
-- [ ] A7.6 Sun-to-shade contrast is measured and realistic: 4:1 to 8:1 in daylight, under 2:1 once the sun is covered  
-  *Reopened: measured with the old pier and stop cameras*
+- [x] A7.5 Light shafts and shadow shafts are visible in the haze as it covers the sun  
+  *Proof: finished 4K pictures: rise 546 and 575 (bright shaft beside dark ones from horns and guns), shadow 735 to 765*
+- [x] A7.6 Sun-to-shade contrast is measured and realistic: 4:1 to 8:1 in daylight, under 2:1 once the sun is covered  
+  *Proof: raw light, final cameras: pier 4.7:1 and 4.0:1, stop 5.5:1, rise 5.7:1; blackout 1.0:1*
 - [ ] A7.7 Mara and Ilo stand out from the background in every shot by light, not by outline or glow
 - [ ] A7.8 Highlights and darks keep detail: under 1% pure white outside muzzle flashes, under 5% pure black
 - [ ] A7.9 Wet ground, glass and water reflect the lights that are really in the scene
 - [ ] A7.10 Thin things glow when lit from behind: raincoat, kite, ears, smoke edges
-- [ ] A7.11 When the dark hits, exposure adapts over about 1 s, like an eye or a camera
+- [x] A7.11 When the dark hits, exposure adapts over about 1 s, like an eye or a camera  
+  *Proof: finished eye shot: level falls 118 to 47 in 1.6 s, then opens up again to 62 (skin 51 to 78) within 1 s*
 - [ ] A7.12 Light on people matches light on the city around them, in colour and direction
 
 ## A8. "Not artificial", "not some demo", "actual movie quality"
