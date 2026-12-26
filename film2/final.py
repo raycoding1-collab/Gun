@@ -46,10 +46,33 @@ def slit_eye(m):
     def M(op, a, c=None): q = N.new("ShaderNodeMath"); q.operation = op; [K.new(v, q.inputs[i]) if hasattr(v, "links") else setattr(q.inputs[i], "default_value", v) for i, v in enumerate((a, c)) if v is not None]; return q.outputs[0]
     ang = M("ARCCOSINE", M("MULTIPLY", sp.outputs[1], -1.)); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 5.; no.inputs["Detail"].default_value = 7; vm = N.new("ShaderNodeMapping"); vm.inputs["Scale"].default_value = (2.2, .4, 1.); K.new(nz.outputs[0], vm.inputs[0]); K.new(vm.outputs[0], no.inputs["Vector"]); slit = M("ADD", M("MULTIPLY", M("ABSOLUTE", sp.outputs[0]), 1.), M("MULTIPLY", M("POWER", M("ABSOLUTE", sp.outputs[2]), 2.), .32)); r = N.new("ShaderNodeValToRGB"); K.new(slit, r.inputs[0]); E = r.color_ramp.elements; E[0].position, E[0].color = .085, (.0, .0, .0, 1); E[1].position, E[1].color = .125, (1, 1, 1, 1); rr = N.new("ShaderNodeValToRGB"); K.new(M("DIVIDE", ang, 1.6), rr.inputs[0]); E = rr.color_ramp.elements; E[0].position, E[0].color = 0., (1., .62, .16, 1); E[1].position, E[1].color = 1., (.06, .004, .0, 1); q = E.new(.38); q.color = (1., .26, .03, 1); q = E.new(.60); q.color = (.35, .035, .003, 1); mx = N.new("ShaderNodeVectorMath"); mx.operation = "MULTIPLY"; K.new(r.outputs[0], mx.inputs[0]); K.new(rr.outputs[0], mx.inputs[1]); m2 = N.new("ShaderNodeVectorMath"); m2.operation = "SCALE"; K.new(mx.outputs[0], m2.inputs[0]); K.new(M("ADD", M("MULTIPLY", M("POWER", no.outputs[0], 2.6), 5.), .22), m2.inputs["Scale"]); K.new(m2.outputs[0], b.inputs["Emission Color"]); b.inputs["Base Color"].default_value = (.01, .006, .004, 1); b.inputs["Roughness"].default_value = .12
 for _m in EM: slit_eye(_m)
+def eyelids(shot, up_, lo_):
+    """a lid of old hide and bone over each ball, grown into the skull. On the way up the eyes are still shut, with a smouldering crack; in the last shot they look at us, half open"""
+    from mathutils import noise as MN
+    L_ = []; nb, na = 150, 300
+    for k, o in enumerate(o for o in bpy.data.objects if o.name.split(".")[0] == "eye" and o.type == "MESH"):
+        q = max(o.dimensions) / 2; sx = math.copysign(1, o.location.x); ax = np.array([sx * .80, -.60, .05] if shot == "ascent" else [sx * .34, -.92, -.16]); ax /= np.linalg.norm(ax); up = np.array([sx * (-.16 if shot == "ascent" else -.42), .0, 1.]); up -= ax * (up @ ax); up /= np.linalg.norm(up); h = np.cross(ax, up); r_ = np.random.default_rng(40 + k); ph = r_.uniform(0, 6.28, 8); V = []; psi0 = .66; flat_ = .62
+        for i in range(nb):
+            b = math.pi * (.008 + .984 * i / (nb - 1)); sb = math.sin(b); wob = .016 * math.sin(3.1 * b + ph[0]) + .008 * math.sin(7.3 * b + ph[1]); tp = max(1 - (math.cos(b) / .80) ** 2, 0) ** .85; a0, a1 = up_ * tp + wob * sb ** 2 + .002, lo_ * tp - wob * sb ** 2 + .002
+            for j in range(na):
+                v = .5 - .5 * math.cos(math.pi * j / (na - 1)); al = a0 + (2 * math.pi - a0 - a1) * v; s_ = min(al - a0, 2 * math.pi - a1 - al); low = al > math.pi; n = math.cos(b) * h + sb * (math.cos(al) * ax + math.sin(al) * up); c_ = float(np.clip(n @ ax, -1, 1)); psi = math.acos(c_); e = n - ax * c_; e /= max(np.linalg.norm(e), 1e-6); th = math.atan2(e @ up, e @ h)
+                fold = (math.sin(s_ * 21 + 1.9 * math.sin(b * 2.3 + ph[2 + low]) + ph[4]) + .5 * math.sin(s_ * 47 + 3 * math.sin(b * 3.1 + ph[3]))) * math.exp(-s_ / .75); R = q * (1.075 + .060 * math.exp(-(s_ / .08) ** 2) + .045 * fold * sb - .075 * math.exp(-s_ / .022))
+                x = max(psi - psi0, 0) / (math.pi - psi0); brow = max(math.sin(th + .25), 0) ** 1.5; crease = .075 * math.sin(th * 9 + 2.2 * math.sin(th * 2 + ph[5]) + 7 * x) * math.sin(min(x * 7, math.pi / 2)) * math.exp(-x * 1.6) + .06 * math.sin(th * 4 + ph[6] + 11 * x) * min(x * 4, 1)
+                if psi > psi0: p_ = ax * R * (math.cos(psi0) - .95 * x ** 1.25 - 2.6 * x ** 2.6 + (.62 * brow + .16) * math.sin(min(x * 4.2, math.pi)) + crease) + e * R * (math.sin(psi0) + (2.05 + .55 * brow + .22 * math.sin(th * 3 + ph[1]) + .13 * math.sin(th * 5 + ph[2])) * x)      # leaves the ball and runs out into the bone, heavier above: a brow
+                else: p_ = n * R
+                z_ = MN.fractal(Vector((p_ / q * 2.6 + ph[7]).tolist()), .8, 2.1, 5); p_ = p_ + n * q * .055 * z_ * min(s_ * 8, 1); V.append(p_ - ax * (p_ @ ax) * (1 - flat_))
+        F = [(i * na + j, i * na + j + 1, (i + 1) * na + j + 1, (i + 1) * na + j) for i in range(nb - 1) for j in range(na - 1)]; me = bpy.data.meshes.new("eyelid"); me.from_pydata([tuple(map(float, p)) for p in V], [], F); me.polygons.foreach_set("use_smooth", [True] * len(F)); me.materials.append(G["bone"]); l_ = bpy.data.objects.new("eyelid", me); link(l_); l_.parent = o.parent; l_.location = o.location; l_.hide_render = True
+        R_ = np.stack([-h, -ax, up], 1); A = R_ @ np.diag([1, flat_, 1]); m0 = o.matrix_basis.copy(); m1 = m0.copy(); sh = np.array(o.location) + ax * q * .22                                                    # iris towards the crack, the ball as flat as its lid
+        for a_ in range(3):
+            for b_ in range(3): m1[a_][b_] = float(A[a_, b_])
+            m1[a_][3] = float(sh[a_])
+        l_.location = Vector(sh.tolist()); L_.append((shot, l_, o, m0, m1))
+    return L_
+LIDS = eyelids("ascent", .105, .060) + eyelids("end", .34, .26)
 def four_eyes(g):
     """they open one after another, each with a hard strike of light"""
     z = ST.start('gaze')
-    for k, m in enumerate(EM): q = g - (z + .75 + .46 * k); GM.emi(m, 4.6 * (.028 * ST.ss(37, 40, g) + (0 if q < 0 else 1 + 2.2 * math.exp(-q * 7))) * (1 + 2.5 * ST.ss(ST.start("end") + 1.0, ST.start("end") + 3.2, g)))
+    for k, m in enumerate(EM): q = g - (z + .75 + .46 * k); GM.emi(m, 4.6 * ((.085 + .025 * math.sin(g * 2.3 + k) if g < ST.start("unfold") else .028) * ST.ss(37, 40, g) + (0 if q < 0 else 1 + 2.2 * math.exp(-q * 7))) * (1 + 2.5 * ST.ss(ST.start("end") + 1.0, ST.start("end") + 3.2, g)))
 _c = 28.; GM.pose(C, G, "rise", _c); bpy.context.view_layer.update(); _r = np.array(C["root"].matrix_world.translation); _E = []
 for _o in bpy.data.objects:
     _p = _o
@@ -149,6 +172,8 @@ def underdeck(on):
 CY = {}
 def pose(shot, t, g, c):
     underdeck(shot == "pier")
+    for sh_, l_, o_, m0, m1 in LIDS: l_.hide_render = shot != sh_; o_.matrix_basis = m0
+    for sh_, l_, o_, m0, m1 in LIDS: o_.matrix_basis = m1 if shot == sh_ else o_.matrix_basis
     o = place(shot, t); do_kite(shot, t, o); ey_ = shot == "eye"; PO["ilo", "skin"].hide_render = ey_; PO["ilo", "hood"].hide_render = ey_; PUD.update(shot, t); EYE.update(ey_, ST.people(shot, t)["ilo"][0] + ST.EYE_ILO, 1., *ST.fright(t)); fa_ = shot == "face"; rd_ = RD[0] = shot in RIDE; HO.hide_render = fa_ or rd_; KID.update(rd_, None, CH.FIT["ilo"][1], base=CH.ride(o, "ilo", cast.b["ilo"]) if rd_ else None, **CH.feel(shot, "ilo", t)); ac = ST.acting(t); rs = ac.pop("rise"); m_ = ST.people(shot, t)["mara"][0]; FACE.update(True, None, 1., base=CH.ride(o, "mara", cast.b["mara"]), **CH.feel(shot, "mara", t)) if rd_ else FACE.update(fa_, m_ + MEYE + [0, 0, .024 + rs], 1., turn=math.pi, **ac); GM.pose(C, G, shot, c); four_eyes(c); w = ST.where(c); C["root"].matrix_world = Matrix.Translation((w[0], w[1], 0)) @ C["root"].matrix_world
     for ob, b in BLD: ob.color[0] = LK.power_at(b, g); ob.color[2] = .12 + min(.55, .16 * sum(1 for h in FX.HIT if h[0] < g and abs(h[2] - b["y"]) < 9 and h[1] * b["x"] > 0)) if abs(b["x"]) < 40 else .12
     ROAD.color[0] = ST.ss(ST.start("blackout"), ST.start("unfold"), g); ROAD.color[1] = ST.ss(ST.start("tower") + 3.4, ST.start("dust") + .5, g)                 # soaked by the devil's water, dulled when the dust comes down
